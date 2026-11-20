@@ -3,19 +3,19 @@
 class CourseExperience {
     constructor(courseData) {
         this.course = courseData;
-        this.currentModuleIndex = 0;
+        this.currentModuleIndex = -1; // Start with module selection view
         this.currentModule = null;
         this.completedModules = new Set();
         this.selectedAnswer = null;
         this.answered = false;
+        this.showingModuleSelection = true;
 
         this.init();
     }
 
     async init() {
         await this.loadProgress();
-        this.renderModules();
-        this.loadModule(this.currentModuleIndex);
+        this.showModuleSelection();
     }
 
     async loadProgress() {
@@ -29,8 +29,56 @@ class CourseExperience {
         }
     }
 
+    showModuleSelection() {
+        this.showingModuleSelection = true;
+        const container = document.getElementById('modulesContainer');
+        container.innerHTML = '';
+        
+        // Create module selection grid
+        const selectionGrid = document.createElement('div');
+        selectionGrid.className = 'module-selection-grid';
+
+        this.course.modules.forEach((module, index) => {
+            const card = document.createElement('div');
+            card.className = 'module-card';
+            if (this.completedModules.has(module.id)) card.classList.add('completed');
+            
+            const icon = module.icon || '📚';
+            const completedBadge = this.completedModules.has(module.id) 
+                ? '<div class="completed-badge">✓</div>' 
+                : '';
+            
+            card.innerHTML = `
+                <div class="module-card-header">
+                    <div class="module-card-icon">${icon}</div>
+                    ${completedBadge}
+                </div>
+                <h3 class="module-card-title">${module.title}</h3>
+                <p class="module-card-description">${module.content || module.description || 'Click to begin'}</p>
+                <div class="module-card-footer">
+                    <span class="module-number">Module ${index + 1}</span>
+                </div>
+            `;
+
+            card.addEventListener('click', () => {
+                this.loadModule(index);
+            });
+            
+            selectionGrid.appendChild(card);
+        });
+
+        const activityPanel = document.getElementById('activityPanel');
+        activityPanel.style.display = 'none';
+        container.appendChild(selectionGrid);
+        
+        this.updateProgress();
+    }
+
     renderModules() {
         const container = document.getElementById('modulesContainer');
+        const existing = container.parentElement.querySelector('.module-selection-grid');
+        if (existing) existing.remove();
+        
         container.innerHTML = '';
 
         this.course.modules.forEach((module, index) => {
@@ -42,7 +90,14 @@ class CourseExperience {
             item.innerHTML = `
                 <span class="module-number">${index + 1}</span>
                 <span class="module-name">${module.title}</span>
+                <span class="module-selector" title="Back to module list">≡</span>
             `;
+
+            const selector = item.querySelector('.module-selector');
+            selector.addEventListener('click', (e) => {
+                e.stopPropagation();
+                this.showModuleSelection();
+            });
 
             item.addEventListener('click', () => this.loadModule(index));
             container.appendChild(item);
@@ -63,12 +118,17 @@ class CourseExperience {
     }
 
     loadModule(index) {
+        this.showingModuleSelection = false;
         this.currentModuleIndex = index;
         this.currentModule = this.course.modules[index];
         this.selectedAnswer = null;
         this.answered = false;
 
         this.renderModules();
+        
+        const activityPanel = document.getElementById('activityPanel');
+        activityPanel.style.display = 'block';
+        
         this.displayActivity();
     }
 
