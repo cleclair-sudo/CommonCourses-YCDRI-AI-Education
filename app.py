@@ -1,13 +1,13 @@
 from flask import Flask, render_template, jsonify, request, session
-from flask_session import Session
 import os
 from datetime import datetime
 from plugin_loader import PluginLoader
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'ai-education-event-2027'
-app.config['SESSION_TYPE'] = 'filesystem'
-Session(app)
+# Using flask's built-in session instead of flask-session to avoid dependency issues
+app.config['SESSION_PERMANENT'] = False
+app.config['SESSION_TYPE'] = 'null'
 
 # Load courses from plugins
 loader = PluginLoader('plugins')
