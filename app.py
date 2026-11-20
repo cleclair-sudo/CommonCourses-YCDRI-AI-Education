@@ -1,5 +1,6 @@
 from flask import Flask, render_template, jsonify, request, session
 import os
+import json
 from datetime import datetime
 from plugin_loader import PluginLoader
 
@@ -8,6 +9,10 @@ app.config['SECRET_KEY'] = 'ai-education-event-2027'
 # Using flask's built-in session instead of flask-session to avoid dependency issues
 app.config['SESSION_PERMANENT'] = False
 app.config['SESSION_TYPE'] = 'null'
+
+# Load configuration
+with open('config.json', 'r') as f:
+    CONFIG = json.load(f)
 
 # Load courses from plugins
 loader = PluginLoader('plugins')
@@ -33,6 +38,11 @@ def course(course_id):
         return render_template('resource_simulator.html', course=data, current_module=mod)
     
     return render_template('course.html', course=COURSES[course_id])
+
+
+@app.route('/api/config')
+def get_config():
+    return jsonify(CONFIG)
 
 
 @app.route('/api/courses')
