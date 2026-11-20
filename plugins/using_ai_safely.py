@@ -202,16 +202,11 @@ class UsingAISafelyPlugin(CoursePlugin):
                 },
                 {
                     'id': 'module_2',
-                    'title': 'AI and Creativity',
-                    'content': 'You can use AI tools, but your original thinking matters most. Don\'t just copy AI output.',
-                    'activity_type': 'scenario',
-                    'question': 'What\'s the best way to use AI for writing an essay?',
-                    'options': [
-                        {'text': 'Copy-paste the entire AI response', 'correct': False, 'explanation': 'That\'s plagiarism and defeats learning.'},
-                        {'text': 'Use AI to brainstorm, then write your own ideas', 'correct': True, 'explanation': 'AI is a tool for inspiration, not replacement.'},
-                        {'text': 'Use AI to check grammar while you do the thinking', 'correct': True, 'explanation': 'This is using AI as a helpful tool.'},
-                        {'text': 'Ask AI to write it, then change a few words', 'correct': False, 'explanation': 'That\'s still essentially plagiarism.'}
-                    ]
+                    'title': 'Data Center Mayor - Interactive Game',
+                    'content': 'You are the mayor of a city where a new AI Data Center has just opened. Manage its environmental, economic, and social impacts while keeping citizens happy!',
+                    'activity_type': 'game',
+                    'game_url': '/game/mayor',
+                    'description': 'Make strategic decisions about water treatment, energy sources, noise management, job creation, and growth policies. Can you balance progress with responsibility?'
                 },
                 {
                     'id': 'module_3',

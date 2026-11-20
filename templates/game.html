@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Data Center Mayor - Interactive Game{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/game.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="game-container">
+    <!-- Header -->
+    <div class="game-header">
+        <h1>🏛️ Mayor's Office</h1>
+        <p>Manage your city after the AI Data Center opens</p>
+    </div>
+
+    <!-- Game UI -->
+    <div class="game-ui">
+        <!-- Stats Panel -->
+        <div class="stats-panel">
+            <div class="stat-box">
+                <div class="stat-label">😊 Happiness</div>
+                <div class="stat-value" id="happiness">75%</div>
+                <div class="stat-bar"><div class="stat-fill" id="happinessFill" style="width: 75%"></div></div>
+            </div>
+
+            <div class="stat-box">
+                <div class="stat-label">💰 Budget</div>
+                <div class="stat-value" id="budget">$500K</div>
+                <div class="stat-bar"><div class="stat-fill" id="budgetFill" style="width: 70%"></div></div>
+            </div>
+
+            <div class="stat-box">
+                <div class="stat-label">🌍 Environment</div>
+                <div class="stat-value" id="environment">60%</div>
+                <div class="stat-bar"><div class="stat-fill" id="environmentFill" style="width: 60%"></div></div>
+            </div>
+
+            <div class="stat-box">
+                <div class="stat-label">⚡ Resources</div>
+                <div class="stat-value" id="resources">40%</div>
+                <div class="stat-bar"><div class="stat-fill" id="resourcesFill" style="width: 40%"></div></div>
+            </div>
+        </div>
+
+        <!-- Messages -->
+        <div class="messages-panel">
+            <div id="messageBox" class="message-box"></div>
+        </div>
+
+        <!-- Decisions -->
+        <div class="decisions-panel">
+            <h2>What will you do?</h2>
+            <div id="decisionsContainer" class="decisions-grid"></div>
+        </div>
+
+        <!-- Game Over Modal -->
+        <div class="modal" id="gameOverModal">
+            <div class="modal-content">
+                <div class="result-icon" id="resultIcon"></div>
+                <h2 id="resultTitle"></h2>
+                <p id="resultMessage"></p>
+                <button class="btn btn-primary" id="restartButton">Try Again</button>
+                <a href="/" class="btn btn-secondary">Back to Courses</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/game.js') }}"></script>
+{% endblock %}
