@@ -31,13 +31,18 @@ def course(course_id):
     if course_id not in COURSES:
         return "Course not found", 404
     
-    # Special handling for the resource simulator (path 3)
+    # Special handling for the resource simulator (module 1 of using_ai_safely)
     if course_id == 'using_ai_safely':
         data = COURSES[course_id]
         mod = data['modules'][0]
         return render_template('resource_simulator.html', course=data, current_module=mod)
     
     return render_template('course.html', course=COURSES[course_id])
+
+
+@app.route('/game/mayor')
+def game_mayor():
+    return render_template('game.html')
 
 
 @app.route('/api/config')

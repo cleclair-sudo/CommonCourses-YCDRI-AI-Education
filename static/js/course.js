@@ -74,6 +74,25 @@ class CourseExperience {
 
     displayActivity() {
         const module = this.currentModule;
+        
+        // Handle game activity type
+        if (module.activity_type === 'game') {
+            const container = document.getElementById('questionTitle');
+            const optionsContainer = document.getElementById('optionsContainer');
+            
+            container.textContent = module.title;
+            optionsContainer.innerHTML = '';
+            
+            const gameLink = document.createElement('div');
+            gameLink.style.cssText = 'text-align: center; padding: 2rem;';
+            gameLink.innerHTML = `
+                <p>${module.description}</p>
+                <a href="${module.game_url}" class="btn btn-primary" style="margin-top: 1rem; display: inline-block;">Start Game</a>
+            `;
+            optionsContainer.appendChild(gameLink);
+            return;
+        }
+        
         const container = document.getElementById('questionTitle');
         const optionsContainer = document.getElementById('optionsContainer');
 
