@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Data Center Mayor - Interactive City Game{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/game-interactive.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="game-container">
+    <!-- Header -->
+    <div class="game-header">
+        <h1>🏛️ Mayor's Office - City Management</h1>
+        <p>Click buildings to make decisions about the Data Center's impact</p>
+    </div>
+
+    <!-- Main Game Area -->
+    <div class="game-layout">
+        <!-- Canvas -->
+        <div class="city-view">
+            <canvas id="gameCanvas"></canvas>
+            <div class="instructions">
+                <p>👆 Click on buildings to make decisions</p>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div id="sidebar" class="sidebar">
+            <!-- Stats -->
+            <div class="stats-panel">
+                <h3>City Status</h3>
+                
+                <div class="stat-box">
+                    <div class="stat-label">😊 Happiness</div>
+                    <div class="stat-value" id="happiness">75%</div>
+                    <div class="stat-bar"><div class="stat-fill" id="happinessFill" style="width: 75%"></div></div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-label">💰 Budget</div>
+                    <div class="stat-value" id="budget">$500K</div>
+                    <div class="stat-bar"><div class="stat-fill" id="budgetFill" style="width: 100%"></div></div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-label">🌍 Environment</div>
+                    <div class="stat-value" id="environment">60%</div>
+                    <div class="stat-bar"><div class="stat-fill" id="environmentFill" style="width: 60%"></div></div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-label">🔋 Resources</div>
+                    <div class="stat-value" id="resources">40%</div>
+                    <div class="stat-bar"><div class="stat-fill" id="resourcesFill" style="width: 40%"></div></div>
+                </div>
+
+                <div class="turn-counter">
+                    <span id="turnCounter">Turn 1 of 5</span>
+                </div>
+            </div>
+
+            <!-- Building Selection -->
+            <div class="area-panel">
+                <h3 id="selectedAreaName">Click a building to decide</h3>
+                <div id="decisionsContainer" class="decisions-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div class="modal" id="gameOverModal">
+        <div class="modal-content">
+            <div class="result-icon" id="resultIcon"></div>
+            <h2 id="resultTitle"></h2>
+            <p id="resultMessage"></p>
+            <button class="btn btn-primary" id="restartButton">Play Again</button>
+            <a href="/" class="btn btn-secondary">Back to Courses</a>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/game-interactive.js') }}"></script>
+{% endblock %}

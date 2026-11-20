@@ -36,7 +36,7 @@ def course(course_id):
 
 @app.route('/game/mayor')
 def game_mayor():
-    return render_template('game.html')
+    return render_template('game-interactive.html')
 
 
 @app.route('/api/config')
