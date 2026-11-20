@@ -3,10 +3,36 @@
 
 async function initializeIndex() {
     try {
+        // Load config first
+        const config = await fetchAPI('/api/config');
+        applyConfig(config);
+        
+        // Then load courses
         const courses = await fetchAPI('/api/courses');
         renderCourses(courses);
     } catch (error) {
         console.error('oops, cant load courses:', error);
+    }
+}
+
+function applyConfig(config) {
+    if (config.project) {
+        const proj = config.project;
+        
+        // Update page elements
+        if (proj.title) {
+            document.getElementById('projectTitle').textContent = proj.title;
+            document.title = `${proj.title} - Pick Your Path`;
+        }
+        if (proj.subtitle) {
+            document.getElementById('projectSubtitle').textContent = proj.subtitle;
+        }
+        if (proj.description) {
+            document.getElementById('projectDescription').textContent = proj.description;
+        }
+        if (proj.hero_tip) {
+            document.getElementById('heroTip').textContent = proj.hero_tip;
+        }
     }
 }
 

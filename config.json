@@ -1,0 +1,13 @@
+{
+  "project": {
+    "title": "AI Adventure",
+    "subtitle": "Three paths to explore artificial intelligence",
+    "description": "Choose what interests you and dive in. You can explore all of them!",
+    "hero_tip": "💡 Pro tip: Start with what interests YOU most!"
+  },
+  "app": {
+    "name": "Interactive Education Platform",
+    "version": "2.0.0",
+    "author": "Education Team"
+  }
+}
