@@ -61,9 +61,8 @@ python3 app.py
 After running any of the above commands, you should see:
 
 ```
-[PluginLoader] Loaded: Identifying AI (v1.0.0)
-[PluginLoader] Loaded: Using AI Safely (v1.0.0)
-[PluginLoader] Loaded: Disabling AI (v1.0.0)
+[PluginLoader] Loaded: Open to AI: Risks, Benefits, Community Impact & Self Assessment (v1.0.0)
+[PluginLoader] Loaded: Not Open To AI: Avoiding & Disabling (v1.0.0)
  * Running on http://127.0.0.1:5000
 ```
 
@@ -116,8 +115,8 @@ After making changes to `config.json` or adding new course plugins:
 2. Open http://localhost:5000
 3. Make changes to:
    - `config.json` - Restart server and refresh browser
-   - `static/css/` - Just refresh browser (no restart)
-   - `templates/` - Just refresh browser (no restart)
+   - `core/static/` or a plugin's `games/` css/js - Just refresh browser (no restart)
+   - `core/templates/` or a plugin's game html - Just refresh browser (no restart)
    - `plugins/` - Restart server
    - Python files - Restart server
 4. Restart server as needed

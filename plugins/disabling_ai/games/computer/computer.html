@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Turn Off AI on Your Computer{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('.static', filename='phone/phone.css') }}">
+<link rel="stylesheet" href="{{ url_for('.static', filename='computer/computer.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="ph-page cm-page">
+    <div class="ph-top">
+        <a href="/course/{{ course.id }}" class="ph-back">← Back to course</a>
+        <h1>💻 Turn Off AI on Your Computer</h1>
+        {% if show_toggle %}<button class="theme-toggle" id="themeToggle" type="button"></button>{% endif %}
+    </div>
+
+    <div id="pick" class="ph-pick">
+        <h2>Which computer do you have?</h2>
+        <p>Pick one. We'll practice on a pretend computer - nothing on your real one changes.</p>
+        <div class="ph-pick-row">
+            <button class="ph-pick-btn" data-os="win">
+                <span class="big">🪟</span>
+                <strong>Windows</strong>
+                <small>Dell, HP, Lenovo, Acer...</small>
+            </button>
+            <button class="ph-pick-btn" data-os="mac">
+                <span class="big">🍎</span>
+                <strong>Mac</strong>
+                <small>MacBook or iMac</small>
+            </button>
+            <button class="ph-pick-btn" data-os="cb">
+                <span class="big">🌐</span>
+                <strong>Chromebook</strong>
+                <small>Runs Google's ChromeOS</small>
+            </button>
+        </div>
+        <p class="ph-help">Not sure? Look at the keyboard. A key with a ⊞ window logo means Windows. A "⌘ command" key means Mac. A 🔍 search key where Caps Lock usually is means Chromebook.</p>
+    </div>
+
+    <div id="practice" class="ph-practice" hidden>
+        <div class="ph-guide">
+            <p class="ph-step" id="stepNum"></p>
+            <h2 id="stepSay"></h2>
+            <p class="ph-why" id="stepWhy"></p>
+            <p class="ph-oops" id="oops" hidden>Not quite - read the step above and try again.</p>
+            <div class="ph-guide-btns">
+                <button class="btn btn-secondary" id="restartBtn">↺ Start over</button>
+                <button class="btn btn-secondary" id="switchBtn">Switch computer</button>
+            </div>
+        </div>
+
+        <div class="cm-monitor" id="monitor">
+            <div class="cm-screen" id="screen"></div>
+        </div>
+    </div>
+
+    <div id="finish" class="ph-finish" hidden>
+        <div class="big">🎉</div>
+        <h2>You did it!</h2>
+        <p id="finishText"></p>
+        <div class="ph-guide-btns">
+            <button class="btn btn-secondary" id="againBtn">↺ Practice again</button>
+            <button class="btn btn-secondary" id="otherBtn">Pick a different computer</button>
+            <a class="btn btn-primary" href="/course/{{ course.id }}">Back to course</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>const courseId = {{ course.id | tojson }};</script>
+<script src="{{ url_for('.static', filename='computer/computer.js') }}"></script>
+{% endblock %}

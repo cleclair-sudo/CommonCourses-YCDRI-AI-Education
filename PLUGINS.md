@@ -4,14 +4,22 @@ This education platform uses a plugin system to load courses. Any course can be 
 
 ## Creating a New Course Plugin
 
-### 1. Create a Plugin File
+### 1. Create a Plugin Folder
 
-Create a `.py` file in the `plugins/` directory (e.g., `plugins/my_course.py`).
+Copy `plugins/_template/` to a new folder like `plugins/my_course/`. The loader picks up any `plugins/<name>/course.py` (folders starting with `_` are ignored).
+
+```
+plugins/my_course/
+├── course.py          # required - the course data
+└── games/             # optional - html/js/css for any games
+```
+
+Everything in `core/` is the built-in platform - you shouldn't need to touch it.
 
 ### 2. Extend CoursePlugin
 
 ```python
-from plugin_base import CoursePlugin
+from core.plugin_base import CoursePlugin
 
 
 class MyCoursPlugin(CoursePlugin):
@@ -87,11 +95,21 @@ class MyCoursPlugin(CoursePlugin):
 ```
 
 #### Resource Simulator
-See `plugins/using_ai_safely.py` for a full example. This is for interactive simulations with resources and feedback.
+See `plugins/using_ai_safely/course.py` for a full example. This is for interactive simulations with resources and feedback.
+
+#### Game (own page)
+Put the game's files in `plugins/my_course/games/<game>/` and tell the loader which URL to serve:
+
+```python
+def get_games(self):
+    return {'/game/my_game': 'my_game/my_game.html'}
+```
+
+The module just links to it with `'activity_type': 'game'` and `'game_url': '/game/my_game'`. Inside the html, load your own js/css with `url_for('.static', filename='my_game/my_game.js')` - the `.` means "this plugin's folder". See `plugins/using_ai_safely/games/mayor/` for the city sim.
 
 ### 4. That's It!
 
-Once you save your plugin file in `plugins/`, it will automatically load when the app starts. The course will appear on the homepage and be available via the API.
+Once your folder is in `plugins/`, it will automatically load when the app starts. The course will appear on the homepage and be available via the API.
 
 ## Plugin Hooks
 
@@ -115,9 +133,9 @@ Called when a user finishes a module. Override to:
 ## Examples
 
 See the included courses for examples:
-- `plugins/identifying_ai.py` - Basic scenario-based course
-- `plugins/disabling_ai.py` - Multi-module scenario course
-- `plugins/using_ai_safely.py` - Advanced with resource simulator
+- `plugins/disabling_ai/course.py` - Basic scenario-based course
+- `plugins/disabling_ai/course.py` - Multi-module scenario course
+- `plugins/using_ai_safely/course.py` - Advanced, with the data center city sim game
 
 ## Troubleshooting
 
@@ -130,8 +148,8 @@ If your plugin doesn't load:
 ## Sharing Plugins
 
 To share your plugin with others:
-1. Put your `.py` file in the `plugins/` directory
-2. Commit to git: `git add plugins/your_course.py`
+1. Put your course folder in `plugins/`
+2. Commit to git: `git add plugins/your_course/`
 3. Share your repository!
 
 Others can clone the repo and your plugin will automatically load. 🚀

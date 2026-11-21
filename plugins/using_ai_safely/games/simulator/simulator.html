@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}{{ course.title }} - AI Resource Simulator{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/course.css') }}">
+<link rel="stylesheet" href="{{ url_for('.static', filename='simulator/simulator.css') }}">
+{% endblock %}
+
+{% block content %}
+{% set current_module = course.modules | selectattr("activity_type", "equalto", "resource_simulator") | first %}
+<div class="course-container">
+    {% if show_toggle %}
+    <button class="theme-toggle corner" id="themeToggle" type="button"></button>
+    {% endif %}
+    <!-- Header -->
+    <div class="course-header" id="courseHeader">
+        <div class="header-content">
+            <a href="/course/{{ course.id }}" class="back-button">← Back</a>
+            <div class="header-title">
+                <span class="course-icon">{{ course.icon }}</span>
+                <h1>{{ course.title }}</h1>
+            </div>
+            <p class="course-subtitle">{{ course.subtitle }}</p>
+        </div>
+    </div>
+
+    <!-- Main Simulator Content -->
+    <div class="simulator-container">
+        <!-- Module Info -->
+        <div class="module-header">
+            <h2>{{ current_module.title }}</h2>
+            <p class="module-subtitle">{{ current_module.subtitle }}</p>
+            <p class="module-description">{{ current_module.content }}</p>
+        </div>
+
+        <!-- Two-Column Layout -->
+        <div class="simulator-layout">
+            <!-- Left: Task List -->
+            <div class="tasks-panel">
+                <h3>Choose a Task</h3>
+                <div id="taskListContainer"></div>
+            </div>
+
+            <!-- Right: Resource Monitor -->
+            <div class="resource-monitor-wrapper">
+                <div id="resourcePanel" class="resource-panel">
+                    <div class="panel-header">
+                        <h3 class="resource-task-name">Select a task</h3>
+                        <p class="resource-task-desc">Choose a task from the left to see resource usage</p>
+                    </div>
+
+                    <div class="ai-processing-status">🤖 Ready</div>
+
+                    <!-- Resource Meters -->
+                    <div class="resource-meters">
+                        <div class="meter-group">
+                            <div class="meter-label">
+                                <span>💧 Water Bottles</span>
+                                <span id="waterValue">0</span>
+                            </div>
+                            <div id="waterIcons" class="icon-row"></div>
+                        </div>
+
+                        <div class="meter-group">
+                            <div class="meter-label">
+                                <span>🔋 AA Batteries</span>
+                                <span id="batteryValue">0</span>
+                            </div>
+                            <div id="batteryIcons" class="icon-row"></div>
+                        </div>
+
+                        <div class="meter-group">
+                            <div class="meter-label">
+                                <span>☁️ Carbon (1 cloud = 1 kg CO₂)</span>
+                                <span id="carbonValue">0</span>
+                            </div>
+                            <div id="carbonIcons" class="icon-row"></div>
+                        </div>
+                    </div>
+
+                    <!-- Task Details -->
+                    <div class="resource-details">
+                        <p class="placeholder-text">Run a task to see resource usage details</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Module Complete Modal -->
+    <div class="modal" id="moduleCompleteModal">
+        <div class="modal-content">
+            <div class="complete-summary"></div>
+            <a class="btn btn-primary" id="nextModuleBtn" href="/course/{{ course.id }}">Back to Course</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const courseData = {{ course | tojson }};
+    const currentModule = {{ current_module | tojson }};
+</script>
+<script src="{{ url_for('.static', filename='simulator/simulator.js') }}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        new ResourceSimulator(courseData, currentModule);
+    });
+</script>
+{% endblock %}

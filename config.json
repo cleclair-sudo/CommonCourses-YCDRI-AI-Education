@@ -1,9 +1,13 @@
 {
   "project": {
     "title": "McArthur Library: Interactive AI Education",
-    "subtitle": "Three paths to explore artificial intelligence",
-    "description": "Choose what interests you and dive in. You can explore all of them!",
+    "subtitle": "Choose Your Path",
+    "description": "Are you open to the idea of AI or looking to learn how to avoid it?",
     "hero_tip": "💡 Pro tip: Start with what interests YOU most!"
+  },
+  "theme": {
+    "default": "light",
+    "show_toggle": true
   },
   "app": {
     "name": "Interactive Education Platform",

@@ -6,7 +6,7 @@ Each course is a Python plugin. To create one:
 
 1. **Copy the template**
    ```bash
-   cp plugins/_TEMPLATE.py plugins/my_course.py
+   cp -r plugins/_template plugins/my_course
    ```
 
 2. **Edit the class** (replace TODO comments with your content)
@@ -18,7 +18,7 @@ Each course is a Python plugin. To create one:
 Here's a minimal plugin for "Introduction to Coding":
 
 ```python
-from plugin_base import CoursePlugin
+from core.plugin_base import CoursePlugin
 
 
 class IntroToCodingPlugin(CoursePlugin):
@@ -80,7 +80,7 @@ class IntroToCodingPlugin(CoursePlugin):
         }
 ```
 
-That's it! Save as `plugins/intro_to_coding.py` and you're done.
+That's it! Save as `plugins/intro_to_coding/course.py` and you're done.
 
 ## Tips
 
@@ -98,13 +98,13 @@ That's it! Save as `plugins/intro_to_coding.py` and you're done.
 
 - **Full guide**: Read `PLUGINS.md`
 - **Architecture**: Read `ARCHITECTURE.md`  
-- **Example code**: Look at `plugins/identifying_ai.py`
+- **Example code**: Look at `plugins/disabling_ai/course.py`
 - **Error messages**: Check the console when the app starts
 
 ## Share Your Course
 
 1. Add your plugin to `plugins/`
-2. `git add plugins/your_course.py`
+2. `git add plugins/your_course/`
 3. Push to GitHub
 4. Tell friends to clone the repo!
 

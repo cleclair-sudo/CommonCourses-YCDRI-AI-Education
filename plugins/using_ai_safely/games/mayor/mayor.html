@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}City Sim - Data Center Impact{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('.static', filename='mayor/mayor.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="city-sim-container">
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="game-title">
+            <h1>🏙️ Data Center City Simulator</h1>
+            <p>Manage a city with a new data center.</p>
+        </div>
+        
+        <div class="time-controls">
+            <button id="speedBtn" class="speed-btn" style="display: none;">⏸ PAUSE</button>
+            <button id="quitBtn" class="mute-btn quit-btn" type="button" style="display: none;">🚪 Quit</button>
+            <button id="muteBtn" class="mute-btn" type="button" title="The hum gets louder as the data center gets noisier"
+                    data-src="{{ url_for('.static', filename='mayor/sounds/server-room.mp3') }}">🔊 Sound on</button>
+            <span id="timeDisplay" class="time-display">Year 1</span>
+            {% if show_toggle %}<button class="theme-toggle" id="themeToggle" type="button"></button>{% endif %}
+        </div>
+    </div>
+
+    <!-- Main Area -->
+    <div class="main-content">
+        <!-- Canvas -->
+        <div class="canvas-wrapper">
+            <!-- Notifications Overlay -->
+            <div class="notifications-area">
+                <!-- Top Warning Box -->
+                <div class="top-warning" id="topWarning" style="display: none;">
+                    <div class="warning-content">
+                        <div class="warning-header">
+                            <h3 id="topWarningTitle">⚠️ City Issue</h3>
+                        </div>
+                        <p id="topWarningText"></p>
+                        <div class="warning-buttons" id="topWarningButtons">
+                            <button class="btn-warning-approve">✓ Approve</button>
+                            <button class="btn-warning-reject">✗ Reject</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="top-warning year-update" id="yearUpdate" style="display: none;" role="status" aria-live="polite">
+                    <div class="warning-content">
+                        <div class="warning-header">
+                            <h3>📅 Annual City Update</h3>
+                        </div>
+                        <p id="yearUpdateText"></p>
+                    </div>
+                </div>
+
+                <!-- resident messages are speech bubbles on the map now -->
+            </div>
+            
+            <canvas id="cityCanvas" class="city-canvas"></canvas>
+
+            <!-- how-to-play card, goes away when they hit PLAY -->
+            <div class="intro" id="intro">
+                <h2>🏙️ Data Center City Simulator</h2>
+                <p class="intro-lead">A data center has just been put in your city, and as the mayor, you need to help manage it.</p>
+
+                <div class="intro-grid">
+                    <div class="intro-card">
+                        <h3><span>1</span> The game</h3>
+                        <p>You're mayor for <b>5 years</b>. Each year the data center brings jobs - but also noise, pollution and heavy water and power use. Every choice you make changes your town.</p>
+                        <p class="intro-tip">🔊 Turn your sound on to hear what the neighbors hear.</p>
+                    </div>
+                    <div class="intro-card">
+                        <h3><span>2</span> Resident messages</h3>
+                        <p>Residents speak up in speech bubbles over their homes on the map. Read them - they tell you how people are feeling.</p>
+                        <div class="intro-bubble">😴 "That hum is all night, every night." - Neighbor</div>
+                    </div>
+                    <div class="intro-card">
+                        <h3><span>3</span> Issues to approve</h3>
+                        <p>Problems pop up in a yellow box at the top. <b>Raise tax</b> to fix it, <b>cut a program</b> (like the library or buses) to pay for it, or <b>ignore</b> it and residents get unhappy. You have 20 seconds to decide.</p>
+                        <div class="intro-issue">⚠️ Noise barriers: property tax up, or ignore?
+                            <div><span class="yes">✓ Raise tax</span><span class="cut">✂️ Cut a program</span><span class="no">✗ Ignore</span></div>
+                        </div>
+                    </div>
+                    <div class="intro-card">
+                        <h3><span>4</span> City gauges <em>→</em></h3>
+                        <p>The panel on the right tracks your town: <b>jobs</b>, <b>taxes</b>, <b>electric</b> and <b>sewer rates</b>, <b>happiness</b>, <b>pollution</b> and <b>water use</b>. Watch them change every year.</p>
+                    </div>
+                </div>
+
+                <button class="speed-btn intro-play" id="introPlay" type="button">▶ PLAY</button>
+            </div>
+        </div>
+
+        <!-- Right Panel - Stats & Issues -->
+        <div class="side-panel">
+            <!-- Stats -->
+            <div class="stats-container">
+                <h3>City Stats</h3>
+                
+                <div class="stat-row">
+                    <span>💼 Jobs</span>
+                    <span class="stat-value" id="jobsValue">450</span>
+                </div>
+                
+                <div class="stat-row">
+                    <span>🏘️ Property Tax</span>
+                    <span class="stat-value" id="propertyTaxValue">11.08 m</span>
+                </div>
+                
+                <div class="stat-row">
+                    <span>⚡ Electricity Rate</span>
+                    <span class="stat-value" id="electricityValue">27.41¢</span>
+                </div>
+                
+                <div class="stat-row">
+                    <span>💧 Sewer Rate</span>
+                    <span class="stat-value" id="sewerValue">$9.79</span>
+                </div>
+                
+                <div class="stat-row">
+                    <span>😊 Happiness</span>
+                    <span class="stat-value" id="happinessValue">100%</span>
+                </div>
+                
+                <div class="stat-row">
+                    <span>🌍 Pollution</span>
+                    <span class="stat-value alert" id="pollutionValue">12%</span>
+                </div>
+                
+                <div class="stat-row">
+                    <span>💧 Water Usage</span>
+                    <span class="stat-value" id="waterValue">45%</span>
+                </div>
+            </div>
+
+            <!-- Info -->
+            <div class="game-info">
+                <p><small>Click buildings to see details • Game ends after Year 5</small></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('.static', filename='mayor/mayor.js') }}"></script>
+{% endblock %}

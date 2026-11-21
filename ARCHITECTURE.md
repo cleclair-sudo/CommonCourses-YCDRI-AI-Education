@@ -8,33 +8,38 @@ The education platform now uses a **plugin system** where each course is a self-
 
 ```
 .
-├── app.py                      # Main Flask app (loads plugins)
-├── plugin_base.py              # Base class all plugins inherit from
-├── plugin_loader.py            # System that discovers and loads plugins
+├── app.py                      # Starts the site
 ├── PLUGINS.md                  # Guide for creating new plugins
 │
-└── plugins/                    # Plugin directory
-    ├── __init__.py
-    ├── TEMPLATE.py             # Copy this to create a new course
-    ├── identifying_ai.py        # Course: Identifying AI
-    ├── disabling_ai.py          # Course: Disabling AI
-    └── using_ai_safely.py       # Course: Using AI Responsibly
+├── core/                       # BUILT-IN platform
+│   ├── plugin_base.py          # Base class all plugins inherit from
+│   ├── plugin_loader.py        # Finds plugins/<name>/course.py and loads it
+│   ├── templates/              # base, homepage, course page
+│   └── static/                 # css/js for those pages
+│
+└── plugins/                    # One folder per course
+    ├── _template/course.py     # Copy this folder to create a new course
+    ├── disabling_ai/course.py
+    └── using_ai_safely/
+        ├── course.py
+        └── games/mayor/        # mayor.html / mayor.js / mayor.css
 ```
 
 ## How It Works
 
 ### 1. Plugin Discovery
-When the app starts, `PluginLoader` scans the `plugins/` directory:
+When the app starts, `PluginLoader` scans `plugins/` for folders with a `course.py` (folders starting with `_` are skipped):
 ```python
-loader = PluginLoader('plugins')
-loader.load_plugins()
+loader = PluginLoader(os.path.join(HERE, 'plugins'))
+loader.load_plugins(app)
 ```
 
 ### 2. Plugin Loading
-For each `.py` file found:
+For each `plugins/<name>/course.py`:
 - Imports the module
 - Finds all classes that inherit from `CoursePlugin`
 - Instantiates them and registers the courses
+- Makes a Flask blueprint for the plugin: files in `games/` are served at `/plugins/<id>/...` and every URL from `get_games()` gets a route
 
 ### 3. Course Registration
 Plugins register their courses with the app:
@@ -98,9 +103,9 @@ plugin.on_module_complete() hook called
 
 ## Adding a Course
 
-1. Copy `plugins/TEMPLATE.py`
+1. Copy `plugins/_template/`
 2. Customize the class and data
-3. Save in `plugins/` directory
+3. Save it as `plugins/<name>/course.py`
 4. Restart the app - it's automatically loaded!
 
 No configuration files needed. No registration needed. No core code changes needed.
@@ -177,7 +182,7 @@ The API endpoints remain **exactly the same** - this is a transparent upgrade!
 
 ```python
 # Quick test
-from plugin_loader import PluginLoader
+from core.plugin_loader import PluginLoader
 loader = PluginLoader('plugins')
 loader.load_plugins()
 print(loader.get_all_courses())

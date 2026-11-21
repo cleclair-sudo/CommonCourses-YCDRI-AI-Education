@@ -14,7 +14,7 @@ You are elected as the mayor of a thriving city. A major AI Data Center has just
   - 🔋 **Resources** (0-100%) - Manage city's available capacity
 
 ### Playing the Game
-1. Navigate to the "Using AI Responsibly" course
+1. Navigate to the "Open to AI: Risks, Benefits, Community Impact & Self Assessment" course
 2. Click on Module 2: "Data Center Mayor - Interactive Game"
 3. Click "Start Game" to enter the game
 4. For each turn, you'll see 3 decision options with impact previews
@@ -110,23 +110,19 @@ MayorGame class
 
 ```
 Interactive-Education-on-CT/
-├── templates/
-│   └── game.html                  # Game UI structure
-├── static/
-│   ├── css/
-│   │   └── game.css              # Game styling & animations
-│   └── js/
-│       └── game.js               # Game logic & state management
-├── plugins/
-│   └── using_ai_safely.py        # Course plugin (includes game module)
-├── app.py                         # /game/mayor route
-└── GAME_GUIDE.md                 # This file
+├── plugins/using_ai_safely/
+│   ├── course.py                  # Course plugin (game is module_2, get_games() adds /game/mayor)
+│   └── games/mayor/
+│       ├── mayor.html             # Game UI structure
+│       ├── mayor.css              # Game styling
+│       └── mayor.js               # Game logic & state
+└── GAME_GUIDE.md                  # This file
 ```
 
 ### Modifying the Game
 
 #### Change Game Duration
-In `static/js/game.js`, line 11:
+In `plugins/using_ai_safely/games/mayor/mayor.js`, line 11:
 ```javascript
 this.maxTurns = 5;  // Change to desired number of turns
 ```
@@ -162,7 +158,7 @@ endGame() {
 ```
 
 #### Customize UI Colors
-In `static/css/game.css`:
+In `plugins/using_ai_safely/games/mayor/mayor.css`:
 ```css
 /* Stats bar colors */
 .stat-fill {
@@ -216,7 +212,7 @@ To add a new turn or modify turn scenarios:
 The game is integrated as a module in the `using_ai_safely` course:
 
 ```python
-# In plugins/using_ai_safely.py
+# In plugins/using_ai_safely/course.py
 {
     'id': 'module_2',
     'title': 'Data Center Mayor - Interactive Game',
