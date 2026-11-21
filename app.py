@@ -2,23 +2,34 @@ from flask import Flask, render_template, jsonify, request, session
 import os
 import json
 from datetime import datetime
-from plugin_loader import PluginLoader
+from core.plugin_loader import PluginLoader
 
-app = Flask(__name__)
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+# built-in pages live in core/, everything course-specific lives in plugins/<name>/
+app = Flask(__name__,
+            template_folder=os.path.join(HERE, 'core', 'templates'),
+            static_folder=os.path.join(HERE, 'core', 'static'))
 app.config['SECRET_KEY'] = 'ai-education-event-2027'
 # Using flask's built-in session instead of flask-session to avoid dependency issues
 app.config['SESSION_PERMANENT'] = False
 app.config['SESSION_TYPE'] = 'null'
 
 # Load configuration
-with open('config.json', 'r') as f:
+with open(os.path.join(HERE, 'config.json'), 'r') as f:
     CONFIG = json.load(f)
 
-# Load courses from plugins
-loader = PluginLoader('plugins')
-loader.load_plugins()
+# Load courses from plugins (also registers their game pages)
+loader = PluginLoader(os.path.join(HERE, 'plugins'))
+loader.load_plugins(app)
 COURSES = loader.get_all_courses()
 PLUGINS = loader.get_all_plugins()
+
+
+@app.context_processor
+def theme_stuff():
+    t = CONFIG.get('theme', {})
+    return {'theme': t.get('default', 'light'), 'show_toggle': t.get('show_toggle', True)}
 
 
 @app.route('/')
@@ -32,11 +43,6 @@ def course(course_id):
         return "Course not found", 404
     
     return render_template('course.html', course=COURSES[course_id])
-
-
-@app.route('/game/mayor')
-def game_mayor():
-    return render_template('game-interactive.html')
 
 
 @app.route('/api/config')

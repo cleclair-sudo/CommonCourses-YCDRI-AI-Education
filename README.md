@@ -30,11 +30,11 @@ It's incredibly simple:
 
 1. **Copy the template**
    ```bash
-   cp plugins/_TEMPLATE.py plugins/my_course.py
+   cp -r plugins/_template plugins/my_course
    ```
 
 2. **Customize the course**
-   Edit `plugins/my_course.py` and replace the TODO comments with your content.
+   Edit `plugins/my_course/course.py` and replace the TODO comments with your content.
 
 3. **Restart the app**
    The course automatically appears on the homepage!
@@ -45,9 +45,8 @@ For detailed instructions, see [QUICKSTART.md](QUICKSTART.md).
 
 Currently included:
 
-- **Identifying AI** - Spot AI in everyday life (social media, recommendations, etc.)
-- **Disabling AI** - Understand AI limitations and when to turn it off
-- **Using AI Safely** - Learn responsible AI use with the resource impact simulator
+- **Not Open To AI: Avoiding & Disabling** - Understand AI limitations and when (and how) to turn it off
+- **Open to AI: Risks, Benefits, Community Impact & Self Assessment** - Resource simulator, data center city sim, and a personal AI self-assessment
 
 All courses are in the `plugins/` directory.
 
@@ -57,14 +56,13 @@ All courses are in the `plugins/` directory.
 
 The platform uses an auto-discovery plugin system:
 
-- `plugin_base.py` - Abstract base class for all courses
-- `plugin_loader.py` - Automatically discovers and loads plugins
-- `plugins/` - Directory containing all course plugins
-- `app.py` - Main Flask app (just 12 lines!)
+- `core/` - Built-in platform stuff (base class, loader, homepage + course page). Don't need to touch this to add a course.
+- `plugins/<name>/` - One folder per course. Everything that course owns lives in there (its `course.py` plus any games).
+- `app.py` - Starts the site
 
 ### Key Features
 
-✅ **Zero Configuration** - Just drop a `.py` file in `plugins/`
+✅ **Zero Configuration** - Just drop a folder with a `course.py` in `plugins/`
 ✅ **Community Friendly** - Anyone can create courses
 ✅ **Extensible** - Plugins can add custom scoring, analytics, achievements
 ✅ **Modular** - Each course is independent
@@ -80,19 +78,22 @@ The platform uses an auto-discovery plugin system:
 
 ```
 .
-├── app.py                      # Main Flask application
-├── plugin_base.py              # Base class for plugins
-├── plugin_loader.py            # Plugin discovery system
-├── requirements.txt            # Dependencies
-├── QUICKSTART.md               # Quick start guide
-├── PLUGINS.md                  # Plugin development guide
-├── ARCHITECTURE.md             # Architecture documentation
+├── app.py                      # Starts the site
+├── config.json
+├── requirements.txt
 │
-└── plugins/                    # Course plugins directory
-    ├── _TEMPLATE.py            # Template to create new courses
-    ├── identifying_ai.py       # Course: Identifying AI
-    ├── disabling_ai.py         # Course: Disabling AI
-    └── using_ai_safely.py      # Course: Using AI Safely
+├── core/                       # BUILT-IN - the platform itself
+│   ├── plugin_base.py          # Base class for plugins
+│   ├── plugin_loader.py        # Finds + loads plugins/<name>/course.py
+│   ├── templates/              # base, homepage, course page
+│   └── static/                 # css/js for those pages
+│
+└── plugins/                    # PLUGINS - one folder per course
+    ├── _template/course.py     # Copy this folder to make a new course
+    ├── disabling_ai/course.py
+    └── using_ai_safely/
+        ├── course.py
+        └── games/mayor/        # Data center city sim (html, js, css)
 
 ```
 
@@ -101,7 +102,7 @@ The platform uses an auto-discovery plugin system:
 Here's what a simple course plugin looks like:
 
 ```python
-from plugin_base import CoursePlugin
+from core.plugin_base import CoursePlugin
 
 class MyCoursePlugin(CoursePlugin):
     
@@ -180,12 +181,12 @@ Install with: `pip install -r requirements.txt`
 
 ```bash
 # Test plugin loading
-python3 -c "from plugin_loader import PluginLoader; loader = PluginLoader('plugins'); loader.load_plugins(); print(f'Loaded {len(loader.get_all_courses())} courses')"
+python3 -c "import app; print(f'Loaded {len(app.COURSES)} courses')"
 ```
 
 ### Adding a New Course
 
-1. Copy the template: `cp plugins/_TEMPLATE.py plugins/your_course.py`
+1. Copy the template: `cp -r plugins/_template plugins/your_course`
 2. Edit the class and data
 3. Test locally
 4. Commit and push
@@ -211,7 +212,7 @@ MIT - Feel free to use and modify!
 
 - 📖 Read the documentation: [QUICKSTART.md](QUICKSTART.md), [PLUGINS.md](PLUGINS.md)
 - 🏗️ Understand the architecture: [ARCHITECTURE.md](ARCHITECTURE.md)
-- 💬 Look at examples: `plugins/identifying_ai.py`
-- 🚀 Start creating: `cp plugins/_TEMPLATE.py plugins/my_course.py`
+- 💬 Look at examples: `plugins/disabling_ai/course.py`
+- 🚀 Start creating: `cp -r plugins/_template plugins/my_course`
 
 Happy teaching! 🎓

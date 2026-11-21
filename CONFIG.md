@@ -14,6 +14,10 @@ Edit `config.json` to change how the platform looks and what it says:
     "description": "Choose what interests you and dive in. You can explore all of them!",
     "hero_tip": "💡 Pro tip: Start with what interests YOU most!"
   },
+  "theme": {
+    "default": "light",
+    "show_toggle": true
+  },
   "app": {
     "name": "Interactive Education Platform",
     "version": "2.0.0",
@@ -49,6 +53,16 @@ A longer description shown below the subtitle, explaining what users can do.
 A helpful tip shown at the bottom of the homepage.
 - **Default:** `"💡 Pro tip: Start with what interests YOU most!"`
 - **Example:** `"💡 Tip: Complete courses in any order to earn achievements!"`
+
+### Theme Settings (`config.theme`)
+
+#### `default` (string)
+Color scheme everyone starts with: `"light"` or `"dark"`. Applies to the whole site, games included.
+- **Default:** `"light"`
+
+#### `show_toggle` (boolean)
+Shows a "Switch to dark/light mode" button on the homepage, course pages and in the game's top bar. A visitor's pick is saved in their browser and overrides `default` for them.
+- **Default:** `true`
 
 ### App Settings (`config.app`)
 
@@ -183,7 +197,7 @@ Returns:
 Want to add more options? You can:
 
 1. Add new fields to `config.json`
-2. Update `static/js/index.js` to use the new fields
+2. Update `core/static/js/index.js` to use the new fields
 3. Update the HTML templates to display the new content
 
 Example: Adding social media links

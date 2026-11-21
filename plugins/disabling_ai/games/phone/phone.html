@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Turn Off AI on Your Phone{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('.static', filename='phone/phone.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="ph-page">
+    <div class="ph-top">
+        <a href="/course/{{ course.id }}" class="ph-back">← Back to course</a>
+        <h1>📱 Turn Off AI on Your Phone</h1>
+        {% if show_toggle %}<button class="theme-toggle" id="themeToggle" type="button"></button>{% endif %}
+    </div>
+
+    <!-- step 1: which phone? -->
+    <div id="pick" class="ph-pick">
+        <h2>Which phone do you have?</h2>
+        <p>Pick one. We'll practice on a pretend phone - nothing on your real phone changes.</p>
+        <div class="ph-pick-row">
+            <button class="ph-pick-btn" data-phone="iphone">
+                <span class="big">🍎</span>
+                <strong>iPhone</strong>
+                <small>Made by Apple</small>
+            </button>
+            <button class="ph-pick-btn" data-phone="samsung">
+                <span class="big">📱</span>
+                <strong>Samsung</strong>
+                <small>Galaxy phones</small>
+            </button>
+            <button class="ph-pick-btn" data-phone="android">
+                <span class="big">🤖</span>
+                <strong>Other Android</strong>
+                <small>Google Pixel, Motorola, OnePlus...</small>
+            </button>
+        </div>
+        <p class="ph-help">Not sure? Look at the back of your phone. An apple logo means iPhone. "SAMSUNG" means Samsung. Anything else (like a "G" or "moto") is Other Android.</p>
+    </div>
+
+    <!-- step 2: the practice phone -->
+    <div id="practice" class="ph-practice" hidden>
+        <div class="ph-guide">
+            <p class="ph-step" id="stepNum"></p>
+            <h2 id="stepSay"></h2>
+            <p class="ph-why" id="stepWhy"></p>
+            <p class="ph-oops" id="oops" hidden>Not quite - read the step above and try again.</p>
+            <div class="ph-guide-btns">
+                <button class="btn btn-secondary" id="restartBtn">↺ Start over</button>
+                <button class="btn btn-secondary" id="switchBtn">Switch phone</button>
+            </div>
+        </div>
+
+        <div class="ph-device" id="device">
+            <div class="ph-notch"></div>
+            <div class="ph-screen" id="screen"></div>
+        </div>
+    </div>
+
+    <!-- all done -->
+    <div id="finish" class="ph-finish" hidden>
+        <div class="big">🎉</div>
+        <h2>You did it!</h2>
+        <p id="finishText"></p>
+        <div class="ph-guide-btns">
+            <button class="btn btn-secondary" id="againBtn">↺ Practice again</button>
+            <button class="btn btn-secondary" id="otherBtn">Pick a different phone</button>
+            <a class="btn btn-primary" href="/course/{{ course.id }}">Back to course</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>const courseId = {{ course.id | tojson }};</script>
+<script src="{{ url_for('.static', filename='phone/phone.js') }}"></script>
+{% endblock %}
