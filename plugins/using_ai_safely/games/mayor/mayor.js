@@ -61,9 +61,9 @@ class CitySkylinesSim {
         this.paused = false;
         // timing - all in real seconds
         this.yearSecs = 180;        // one game year. big issues get checked once per year
-        this.smallIssueSecs = 45;   // a small issue pops up this often
+        this.smallIssueSecs = 50;   // a small issue pops up this often
         this.residentMsgSecs = 10;  // new resident post in the feed
-        this.decideSecs = 20;       // time to pick on an issue before it's ignored
+        this.decideSecs = 25;       // time to pick on an issue before it's ignored
         this.hum = new Hum(document.getElementById('muteBtn')?.dataset.src);
         this.yearElapsed = 0;
         this.lastUpdateTime = null;
