@@ -44,7 +44,7 @@ const SCENES = [
         spots: {
             summary: { ai: true, name: '"Summarize this email" button',
                 what: 'Gemini, Google\'s AI, reads your email and writes a short version. To do that it has to read your mail.',
-                off: 'Gmail settings ⚙️ → "See all settings" → General → find "Smart features" and uncheck it → Save Changes at the bottom.' },
+                off: 'Gmail settings (the gear icon) → "See all settings" → General → find "Smart features" and uncheck it → Save Changes at the bottom.' },
             gemini: { ai: true, name: 'The sparkle ✦ button (Gemini)',
                 what: 'Opens a Gemini AI side panel that can search and read through your email.',
                 off: 'Same switch: turning off "Smart features" in Gmail settings removes it.' },
@@ -133,7 +133,7 @@ const SCENES = [
                 off: 'Nothing to turn off - but be skeptical. Tap "...more" under any video to check for this label.' },
             dub: { ai: true, name: '"Auto-dubbed" voice',
                 what: 'AI translated the video and made a fake voice to read it. It\'s not the real person talking.',
-                off: 'Tap the ⚙️ gear on the video → Audio track → pick "original".' },
+                off: 'Tap the gear icon on the video → Audio track → pick "original".' },
             sub: { ai: false, text: 'Not AI - Subscribe just means you\'ll see more from this channel.' },
             thumbs: { ai: false, text: 'Not AI - the Like button and how many people liked it.' }
         }
@@ -339,7 +339,7 @@ const SCENES = [
     }
 ];
 
-// one pop quiz per screen - first option is the right one (they get shuffled)
+// first quiz option is the right one (they get shuffled)
 // points lost for tapping a decoy or missing a quiz question
 const OOPS = 25;
 
@@ -512,11 +512,13 @@ class Hunt {
         // 3 stars = found everything with at most 1 wrong tap
         const st = this.gaveUp ? 1 : this.wrong <= 1 ? 3 : 2;
         this.stars.push(st);
-        this.stage = 'found';
+        const hasQuiz = !!QUIZ[this.sc.app] && Math.random() < 0.3;
+        this.stage = hasQuiz ? 'found' : 'ready';
         this.$('sceneTask').innerHTML = `${this.gaveUp ? 'Screen done!' : 'You found them all!'} <span class="hd-stars">${'⭐'.repeat(st)}${'☆'.repeat(3 - st)}</span>`;
         this.$('giveBtn').hidden = true;
         this.$('nextBtn').hidden = false;
-        this.$('nextBtn').textContent = '🧠 Pop quiz →';
+        const nextLabel = this.n < SCENES.length - 1 ? 'Next screen →' : 'See my results →';
+        this.$('nextBtn').textContent = hasQuiz ? '🧠 Pop quiz →' : nextLabel;
     }
 
     quiz() {

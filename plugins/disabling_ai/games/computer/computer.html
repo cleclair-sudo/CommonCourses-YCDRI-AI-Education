@@ -8,10 +8,10 @@
 {% endblock %}
 
 {% block content %}
-<div class="ph-page cm-page">
+<div class="ph-page cm-page practice-print-page">
     <div class="ph-top">
         <a href="/course/{{ course.id }}" class="ph-back">← Back to course</a>
-        <h1>💻 Turn Off AI on Your Computer</h1>
+        <h1>Turn Off AI on Your Computer</h1>
         {% if show_toggle %}<button class="theme-toggle" id="themeToggle" type="button"></button>{% endif %}
     </div>
 
@@ -56,10 +56,15 @@
     </div>
 
     <div id="finish" class="ph-finish" hidden>
-        <div class="big">🎉</div>
         <h2>You did it!</h2>
         <p id="finishText"></p>
+        <section class="practice-instructions" aria-labelledby="printTitle">
+            <h3 id="printTitle"></h3>
+            <p>This was practice; your computer has not been changed. Follow these steps on your own computer. Menu names and available features may differ.</p>
+            <ol id="printSteps"></ol>
+        </section>
         <div class="ph-guide-btns">
+            <button class="btn btn-secondary" id="printBtn" type="button">Print instructions</button>
             <button class="btn btn-secondary" id="againBtn">↺ Practice again</button>
             <button class="btn btn-secondary" id="otherBtn">Pick a different computer</button>
             <a class="btn btn-primary" href="/course/{{ course.id }}">Back to course</a>
@@ -70,5 +75,6 @@
 
 {% block extra_js %}
 <script>const courseId = {{ course.id | tojson }};</script>
+<script src="{{ url_for('.static', filename='phone/print.js') }}"></script>
 <script src="{{ url_for('.static', filename='computer/computer.js') }}"></script>
 {% endblock %}
