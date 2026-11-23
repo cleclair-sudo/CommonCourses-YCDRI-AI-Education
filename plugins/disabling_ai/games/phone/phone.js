@@ -89,7 +89,8 @@ const FLOWS = {
     iphone: {
         steps: [
             { scr: 'home', tap: 'settings', say: 'Tap the Settings app.', why: 'It\'s the gray gear. Almost every "turn off" lives in Settings.' },
-            { scr: IOS_SETTINGS, tap: 'ai', say: 'Tap "Apple Intelligence & Siri".', why: 'Its icon is a rainbow swirl. On your real phone you may need to scroll down a bit.' },
+            { scr: IOS_SETTINGS, tap: 'ai', say: 'Tap "Apple Intelligence & Siri".', why: 'Its icon is a rainbow swirl. On your real phone you may need to scroll down a bit.',
+              printNote: 'You may need to scroll or search Settings for this option.' },
             { scr: iosAI(true), tap: 'aiToggle', say: 'Tap the green switch next to "Apple Intelligence".', why: 'Green means ON.' },
             { scr: iosAI(true, { text: 'Turn off Apple Intelligence?', yes: 'Turn Off Apple Intelligence' }), tap: 'sheetYes',
               say: 'Your phone asks if you\'re sure. Tap "Turn Off Apple Intelligence".', why: 'Your phone just double-checks. That\'s normal.' },
@@ -100,13 +101,20 @@ const FLOWS = {
     samsung: {
         steps: [
             { scr: 'home', tap: 'settings', say: 'Tap the Settings app.', why: 'It\'s the gear icon. You can also swipe down from the top and tap the little gear.' },
-            { scr: SAM_SETTINGS, tap: 'gai', say: 'Tap "Galaxy AI".', why: 'On some phones it\'s called "Advanced intelligence". You may need to scroll down.' },
-            { scr: samAI(true, false), tap: 'wa', say: 'Each AI feature has its own switch. Let\'s start with "Writing assist" - tap it.', why: 'On your real phone you\'ll do this for each one you don\'t want.' },
+            { scr: SAM_SETTINGS, tap: 'gai', say: 'Tap "Galaxy AI".', why: 'On some phones it\'s called "Advanced intelligence". You may need to scroll down.',
+              printNote: 'On some phones this is called "Advanced intelligence".' },
+            { scr: samAI(true, false), tap: 'wa', say: 'Each AI feature has its own switch. Let\'s start with "Writing assist" - tap it.', why: 'On your real phone you\'ll do this for each one you don\'t want.',
+              printText: 'Tap "Writing assist".' },
             { scr: samWA(true), tap: 'waT', say: 'Tap the blue switch to turn it off.', why: 'Blue means ON.' },
-            { scr: samWA(false), tap: 'back', say: 'Gray means OFF. Tap the back arrow ← at the top.', why: 'Nice! Repeat this for Call assist, Note assist and the rest on your real phone.' },
-            { scr: samAI(false, false), tap: 'pd', say: 'Now tap the switch for "Process data only on device" to turn it ON.', why: 'This one you want ON - it keeps your info on your phone instead of sending it to Samsung.' },
-            { scr: samAI(false, true), tap: 'back', say: 'Good. Tap the back arrow ← to go back to Settings.', why: '' },
-            { scr: SAM_SETTINGS, tap: 'adv', say: 'Last one: tap "Advanced features".', why: 'Holding the side button opens Google\'s Gemini AI. Let\'s change that.' },
+            { scr: samWA(false), tap: 'back', say: 'Gray means OFF. Tap the back arrow ← at the top.', why: 'Nice! Repeat this for Call assist, Note assist and the rest on your real phone.',
+              printNote: 'Repeat for other Galaxy AI features you want to turn off.' },
+            { scr: samAI(false, false), tap: 'pd', say: 'Now tap the switch for "Process data only on device" to turn it ON.', why: 'This one you want ON - it keeps your info on your phone instead of sending it to Samsung.',
+              printText: 'Optional: turn ON "Process data only on device".',
+              printNote: 'This limits processing to the device; it does not turn off AI features.' },
+            { scr: samAI(false, true), tap: 'back', say: 'Good. Tap the back arrow ← to go back to Settings.', why: '',
+              printText: 'Tap the back arrow to return to Settings.' },
+            { scr: SAM_SETTINGS, tap: 'adv', say: 'Last one: tap "Advanced features".', why: 'Holding the side button opens Google\'s Gemini AI. Let\'s change that.',
+              printText: 'Tap "Advanced features".' },
             { scr: { title: 'Advanced features', back: true, rows: [
                 { label: 'Side button', value: 'Digital assistant', t: 'side' },
                 { label: 'Motions and gestures' },
@@ -298,6 +306,8 @@ class PhonePractice {
         this.$('practice').hidden = true;
         this.$('finish').hidden = false;
         this.$('finishText').textContent = this.flow.done;
+        const device = document.querySelector(`[data-phone="${this.phone}"] strong`).textContent;
+        renderPracticeInstructions(device, this.flow.steps);
         if (typeof saveProgress === 'function') {
             saveProgress(courseId, 'module_1').catch(e => console.error('Failed to save progress:', e));
         }
