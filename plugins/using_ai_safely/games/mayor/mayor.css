@@ -63,18 +63,14 @@ body, html {
 
 /* Top Warning Box */
 .top-warning {
-    background: linear-gradient(135deg, rgba(217, 119, 6, 0.15), rgba(217, 119, 6, 0.08));
+    background: var(--bg-secondary);
     border: 2px solid var(--accent-yellow);
-    background-color: var(--bg-secondary);   /* solid under the tint so the map doesn't show through */
     border-radius: 8px;
     padding: 18px 22px;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-    animation: slideDown 0.3s ease;
     margin-bottom: 10px;
 }
 
 .year-update {
-    background: linear-gradient(135deg, rgba(88, 166, 255, 0.15), rgba(88, 166, 255, 0.08));
     border-color: var(--accent-blue);
 }
 
@@ -108,6 +104,23 @@ body, html {
     font-size: 21px;
     line-height: 1.5;
     margin: 0 0 14px;
+}
+
+#decisionHelp {
+    font-size: 18px;
+    line-height: 1.5;
+    margin: 0 0 14px;
+}
+
+.issue-story {
+    display: block;
+    margin-top: 10px;
+    font-size: 18px;
+    font-weight: normal;
+}
+
+#topWarningText {
+    font-weight: bold;
 }
 
 .warning-buttons {
@@ -223,7 +236,7 @@ body, html {
     justify-content: space-between;
     align-items: center;
     padding: 15px 20px;
-    background: linear-gradient(135deg, var(--bg-secondary), rgba(88, 166, 255, 0.05));
+    background: var(--bg-secondary);
     border-bottom: 2px solid var(--accent-blue);
 }
 
@@ -257,7 +270,6 @@ body, html {
 
 .speed-btn:hover {
     background: #3fb950;
-    transform: scale(1.05);
 }
 
 .speed-btn.paused {
@@ -282,6 +294,7 @@ body, html {
     font-weight: bold;
     min-width: 80px;
     text-align: right;
+    white-space: nowrap;
 }
 
 /* Main Content */
@@ -309,6 +322,8 @@ body, html {
     right: 10px;
     z-index: 100;
     pointer-events: auto;
+    max-height: calc(100% - 20px);
+    overflow-y: auto;
 }
 
 .city-canvas {
@@ -340,8 +355,8 @@ body, html {
 }
 .intro-card {
     background: var(--bg-secondary);
-    border: 1px solid var(--accent-blue);
-    border-radius: 12px;
+    border: 1px solid var(--grid);
+    border-radius: 8px;
     padding: 16px 20px;
     font-size: 17px;
     line-height: 1.5;
@@ -830,13 +845,19 @@ body, html {
 .issue-source {
     display: block;
     margin-top: 6px;
-    font-size: 11px;
+    font-size: 15px;
+    font-weight: normal;
     opacity: 0.75;
     font-style: italic;
 }
 
 /* Responsive */
 @media (max-width: 1200px) {
+    .top-bar,
+    .time-controls {
+        flex-wrap: wrap;
+    }
+
     .side-panel {
         width: 280px;
     }

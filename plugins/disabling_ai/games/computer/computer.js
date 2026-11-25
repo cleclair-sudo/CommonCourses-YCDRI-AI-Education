@@ -164,9 +164,13 @@ const FLOWS = {
         look: 'win',
         steps: [
             { scr: () => winDesk(), tap: 'copi', say: 'RIGHT-click the Copilot ✦ icon on the taskbar at the bottom.',
-              why: 'Right-click = press the RIGHT mouse button (or tap the bottom-right corner of a touchpad). Copilot is Microsoft\'s AI.' },
-            { scr: () => winDesk({ ctx: true }), tap: 'unpin', say: 'Click "Unpin from taskbar".', why: 'This hides the icon so you don\'t click it by accident.' },
-            { scr: () => winDesk({ noCopi: true }), tap: 'start', say: 'Gone! Now let\'s remove it for good. Click the Start button (the four blue squares).', why: '' },
+              why: 'Right-click = press the RIGHT mouse button (or tap the bottom-right corner of a touchpad). Copilot is Microsoft\'s AI.',
+              printText: 'Right-click the Copilot icon on the taskbar at the bottom of the screen.',
+              printNote: 'Use the right mouse button or the bottom-right corner of a touchpad.' },
+            { scr: () => winDesk({ ctx: true }), tap: 'unpin', say: 'Click "Unpin from taskbar".', why: 'This hides the icon so you don\'t click it by accident.',
+              printNote: 'This removes the shortcut; it does not disable Copilot in other apps.' },
+            { scr: () => winDesk({ noCopi: true }), tap: 'start', say: 'Gone! Now let\'s remove it for good. Click the Start button (the four blue squares).', why: '',
+              printText: 'Click the Start button (the four blue squares).' },
             { scr: () => winDesk({ noCopi: true, start: true }), tap: 'settings', say: 'Click "Settings" (the gear).', why: '' },
             { scr: () => winSettings('Home', '<h3>Home</h3><div class="w-card">💻 Margaret\'s Laptop<br><small>Microsoft account</small></div>', true),
               tap: 'apps', say: 'On the left side, click "Apps".', why: '' },
@@ -182,7 +186,8 @@ const FLOWS = {
     mac: {
         look: 'mac',
         steps: [
-            { scr: () => macDesk(), tap: 'apple', say: 'Click the Apple logo 🍎 in the top-left corner of the screen.', why: 'It\'s always there, no matter what program is open.' },
+            { scr: () => macDesk(), tap: 'apple', say: 'Click the Apple logo 🍎 in the top-left corner of the screen.', why: 'It\'s always there, no matter what program is open.',
+              printText: 'Click the Apple logo in the top-left corner of the screen.' },
             { scr: () => macDesk({ menu: true }), tap: 'sys', say: 'Click "System Settings...".', why: '' },
             { scr: () => macSettings('General', true, 'ai'), tap: 'ai', say: 'On the left, click "Apple Intelligence & Siri".', why: 'Look for the rainbow swirl icon. You may need to scroll down on your real Mac.' },
             { scr: () => macSettings('Apple Intelligence & Siri', true, 'tog'), tap: 'tog', say: 'Click the blue switch next to "Apple Intelligence" to turn it off.', why: 'Blue means ON.' },
@@ -194,10 +199,14 @@ const FLOWS = {
         look: 'cb',
         steps: [
             { scr: () => cbDesk(), tap: 'gem', say: 'RIGHT-click the Gemini ✦ icon on the shelf at the bottom.',
-              why: 'On a Chromebook, right-click = tap the touchpad with TWO fingers. Gemini is Google\'s AI.' },
-            { scr: () => cbDesk({ ctx: true }), tap: 'unpin', say: 'Click "Unpin".', why: 'That takes it off your shelf so you won\'t open it by accident.' },
+              why: 'On a Chromebook, right-click = tap the touchpad with TWO fingers. Gemini is Google\'s AI.',
+              printText: 'Right-click the Gemini icon on the shelf at the bottom of the screen.',
+              printNote: 'On a Chromebook, tap the touchpad with two fingers to right-click.' },
+            { scr: () => cbDesk({ ctx: true }), tap: 'unpin', say: 'Click "Unpin".', why: 'That takes it off your shelf so you won\'t open it by accident.',
+              printNote: 'This removes the shortcut; it does not turn off Gemini.' },
             { scr: () => cbDesk({ noGem: true }), tap: 'tray', say: 'Now click the clock in the bottom-right corner.', why: 'That opens Quick Settings.' },
-            { scr: () => cbDesk({ noGem: true, qs: true }), tap: 'gear', say: 'Click the gear ⚙️ to open Settings.', why: '' },
+            { scr: () => cbDesk({ noGem: true, qs: true }), tap: 'gear', say: 'Click the gear ⚙️ to open Settings.', why: '',
+              printText: 'Click the gear icon to open Settings.' },
             { scr: () => cbSettings('home'), tap: 'sys', say: 'On the left side, click "System preferences".', why: 'It\'s near the bottom of the list. On your real Chromebook you may need to scroll down.' },
             { scr: () => cbSettings('sys'), tap: 'input', say: 'Click "Input".', why: 'This is where the keyboard and writing settings live.' },
             { scr: () => cbSettings('input', true), tap: 'tog', say: 'Find "Help me read and write" and click the blue switch next to it to turn it off.', why: 'Blue means ON. This is the AI that pops up when you right-click on text.' }
@@ -276,6 +285,8 @@ class ComputerPractice {
         this.$('practice').hidden = true;
         this.$('finish').hidden = false;
         this.$('finishText').textContent = this.flow.done;
+        const device = document.querySelector(`[data-os="${this.os}"] strong`).textContent;
+        renderPracticeInstructions(device, this.flow.steps);
         if (typeof saveProgress === 'function') {
             saveProgress(courseId, 'module_2').catch(e => console.error('Failed to save progress:', e));
         }
