@@ -32,7 +32,7 @@ const IOS_SETTINGS = { title: 'Settings', rows: [
     { gap: true },
     { icon: '⚙️', label: 'General' },
     { icon: '♿', label: 'Accessibility' },
-    { icon: '🌈', label: 'Apple Intelligence & Siri', t: 'ai' },
+    { icon: 'siri', label: 'Apple Intelligence & Siri', t: 'ai' },
     { icon: '📷', label: 'Camera' },
     { icon: '🔍', label: 'Search' }
 ]};
@@ -243,6 +243,9 @@ class PhonePractice {
             if (r.gap) return '<div class="ph-gap"></div>';
             if (r.header) return `<div class="ph-header">${r.header}</div>`;
             if (r.note) return `<div class="ph-note">${r.note}</div>`;
+            const icon = r.icon === 'siri'
+                ? '<span class="ph-ic"><i class="siri-mark" aria-hidden="true"></i></span>'
+                : r.icon ? `<span class="ph-ic">${r.icon}</span>` : '';
             let right = '<span class="ph-chev">›</span>';
             if (r.value) right = `<span class="ph-val">${r.value}</span>` + right;
             if (r.toggle !== undefined) right = `<span class="ph-toggle ${r.toggle ? 'on' : ''}"><i></i></span>`;
@@ -250,8 +253,8 @@ class PhonePractice {
             // toggles: only the switch is the tap target, rows: the whole row
             const tgt = r.t ? `data-t="${r.t}"` : '';
             return r.toggle !== undefined
-                ? `<div class="ph-row">${r.icon ? `<span class="ph-ic">${r.icon}</span>` : ''}<span class="ph-label">${r.label}</span>${right.replace('<span class="ph-toggle', `<span ${tgt} class="ph-toggle`)}</div>`
-                : `<div class="ph-row" ${tgt}>${r.icon ? `<span class="ph-ic">${r.icon}</span>` : ''}<span class="ph-label">${r.label}</span>${right}</div>`;
+                ? `<div class="ph-row">${icon}<span class="ph-label">${r.label}</span>${right.replace('<span class="ph-toggle', `<span ${tgt} class="ph-toggle`)}</div>`
+                : `<div class="ph-row" ${tgt}>${icon}<span class="ph-label">${r.label}</span>${right}</div>`;
         }).join('');
         const sheet = scr.sheet ? `
             <div class="ph-dim"></div>

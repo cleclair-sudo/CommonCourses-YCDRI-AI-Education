@@ -306,6 +306,33 @@
 .ph-device.android .ph-gap { background: #f6f6f6; }
 
 .ph-ic { font-size: 20px; width: 26px; text-align: center; }
+.siri-mark {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    vertical-align: middle;
+    background: conic-gradient(from 210deg, #ff826f, #ffd36d, #9ce17d, #69d6df, #797dff, #d77df2, #ff826f);
+    box-shadow: 0 0 5px rgba(132, 112, 255, .55);
+    position: relative;
+}
+.siri-mark::before {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff 0, #f8f8ff 65%, #fff 100%);
+}
+.siri-mark::after {
+    content: '';
+    position: absolute;
+    inset: 2px;
+    border: 2px solid rgba(255, 255, 255, .9);
+    border-left-color: transparent;
+    border-right-color: transparent;
+    border-radius: 50%;
+    transform: rotate(-35deg);
+}
 .ph-label { flex: 1; }
 .ph-val { color: #8a8a8e; font-size: 14px; }
 .ph-device.samsung .ph-val { color: #3e91ff; }

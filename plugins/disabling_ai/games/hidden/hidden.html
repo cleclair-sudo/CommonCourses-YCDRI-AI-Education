@@ -11,17 +11,16 @@
 <div class="ph-page">
     <div class="ph-top">
         <a href="/course/{{ course.id }}" class="ph-back">← Back to course</a>
-        <h1>🔍 Spot the Hidden AI</h1>
+        <h1>Spot the Hidden AI</h1>
         {% if show_toggle %}<button class="theme-toggle" id="themeToggle" type="button"></button>{% endif %}
     </div>
 
     <div id="intro" class="ph-finish">
-        <div class="big">🕵️</div>
-        <h2>AI is hiding in apps you already use</h2>
+        <h2>Find AI features in everyday apps</h2>
         <p>Google, Gmail, your phone, Facebook, YouTube, Amazon, your doctor, your bank and Word have all added AI - usually without asking.
-           We'll show you 12 pretend screens - the last 3 are 🔥 Expert level, where the AI hides behind friendly names. Tap anything you think is AI.
+           We'll show you 12 pretend screens - the last 3 are Expert level, where the AI hides behind friendly names. Tap anything you think is AI.
            When you find one, we'll tell you what it is and how to skip it or turn it off.</p>
-        <p class="hd-rules">🔎 +100 for each AI you find &nbsp;·&nbsp; 🧠 +50 for each pop quiz &nbsp;·&nbsp; ❌ -25 for a wrong tap or quiz answer &nbsp;·&nbsp; ⭐⭐⭐ for finding them all with no more than 1 wrong tap</p>
+        <p class="hd-rules">+100 for each AI you find &nbsp;·&nbsp; +50 for a correct pop quiz answer &nbsp;·&nbsp; -25 for a wrong tap or quiz answer &nbsp;·&nbsp; 3 stars for finding them all with no more than 1 wrong tap</p>
         <button class="btn btn-primary" id="goBtn">Start hunting</button>
     </div>
 
@@ -45,15 +44,14 @@
     </div>
 
     <div id="finish" class="ph-finish" hidden>
-        <div class="big">🏆</div>
         <h2 id="rank"></h2>
         <p class="hd-final" id="score"></p>
         <p id="blurb"></p>
-        <p>Here's your cheat sheet. Print it and keep it by the computer.</p>
+        <p>Here are the features you saw and how to avoid them. You can print this list to keep it handy.</p>
         <div class="hd-sheet" id="sheet"></div>
         <div class="ph-guide-btns">
-            <button class="btn btn-secondary" id="againBtn">↺ Play again</button>
-            <button class="btn btn-secondary" onclick="window.print()">🖨️ Print cheat sheet</button>
+            <button class="btn btn-secondary" id="againBtn">Play again</button>
+            <button class="btn btn-secondary" onclick="window.print()">Print the list</button>
             <a class="btn btn-primary" href="/course/{{ course.id }}">Back to course</a>
         </div>
     </div>

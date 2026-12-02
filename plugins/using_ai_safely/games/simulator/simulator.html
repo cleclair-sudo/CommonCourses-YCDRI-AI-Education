@@ -13,7 +13,6 @@
     {% if show_toggle %}
     <button class="theme-toggle corner" id="themeToggle" type="button"></button>
     {% endif %}
-    <!-- Header -->
     <div class="course-header" id="courseHeader">
         <div class="header-content">
             <a href="/course/{{ course.id }}" class="back-button">← Back</a>
@@ -25,86 +24,71 @@
         </div>
     </div>
 
-    <!-- Main Simulator Content -->
-    <div class="simulator-container">
-        <!-- Module Info -->
+    <main class="simulator-container">
         <div class="module-header">
             <h2>{{ current_module.title }}</h2>
-            <p class="module-subtitle">{{ current_module.subtitle }}</p>
-            <p class="module-description">{{ current_module.content }}</p>
+            <p>Your boss has asked you to get these tasks done. Which ones would you use AI for?</p>
         </div>
 
-        <!-- Two-Column Layout -->
         <div class="simulator-layout">
-            <!-- Left: Task List -->
-            <div class="tasks-panel">
-                <h3>Choose a Task</h3>
-                <div id="taskListContainer"></div>
-            </div>
-
-            <!-- Right: Resource Monitor -->
-            <div class="resource-monitor-wrapper">
-                <div id="resourcePanel" class="resource-panel">
-                    <div class="panel-header">
-                        <h3 class="resource-task-name">Select a task</h3>
-                        <p class="resource-task-desc">Choose a task from the left to see resource usage</p>
-                    </div>
-
-                    <div class="ai-processing-status">🤖 Ready</div>
-
-                    <!-- Resource Meters -->
-                    <div class="resource-meters">
-                        <div class="meter-group">
-                            <div class="meter-label">
-                                <span>💧 Water Bottles</span>
-                                <span id="waterValue">0</span>
-                            </div>
-                            <div id="waterIcons" class="icon-row"></div>
-                        </div>
-
-                        <div class="meter-group">
-                            <div class="meter-label">
-                                <span>🔋 AA Batteries</span>
-                                <span id="batteryValue">0</span>
-                            </div>
-                            <div id="batteryIcons" class="icon-row"></div>
-                        </div>
-
-                        <div class="meter-group">
-                            <div class="meter-label">
-                                <span>☁️ Carbon (1 cloud = 1 kg CO₂)</span>
-                                <span id="carbonValue">0</span>
-                            </div>
-                            <div id="carbonIcons" class="icon-row"></div>
-                        </div>
-                    </div>
-
-                    <!-- Task Details -->
-                    <div class="resource-details">
-                        <p class="placeholder-text">Run a task to see resource usage details</p>
+            <section class="assistant-panel" aria-labelledby="assistantTitle">
+                <div class="assistant-header">
+                    <span class="assistant-avatar" aria-hidden="true">✦</span>
+                    <div>
+                        <h3 id="assistantTitle">AI assistant</h3>
+                        <p>Practice chat · responses are examples, not real AI</p>
                     </div>
                 </div>
-            </div>
-        </div>
-    </div>
 
-    <!-- Module Complete Modal -->
-    <div class="modal" id="moduleCompleteModal">
-        <div class="modal-content">
-            <div class="complete-summary"></div>
-            <a class="btn btn-primary" id="nextModuleBtn" href="/course/{{ course.id }}">Back to Course</a>
+                <div id="chat" class="chat" aria-live="polite">
+                    <div class="chat-message assistant-message">
+                        Your boss has given you a list of tasks. Choose whether to use AI or handle each one another way.
+                    </div>
+                </div>
+
+                <div class="tasks-heading">
+                    <h3>Your tasks</h3>
+                    <span id="taskProgress">0 done</span>
+                </div>
+                <div id="taskList" class="task-list"></div>
+                <div id="finish" class="finish" hidden>
+                    <p id="finishText"></p>
+                    <button id="restart" class="choice-button" type="button">Start over</button>
+                </div>
+            </section>
+
+            <aside class="resource-panel" aria-labelledby="resourceTitle">
+                <h3 id="resourceTitle">Resource counter</h3>
+                <p class="resource-intro">The counter adds up the AI tasks you choose.</p>
+                <div class="resource-meters">
+                    <div class="meter">
+                        <span>Water</span>
+                        <strong id="waterValue">0 bottles</strong>
+                    </div>
+                    <div class="meter">
+                        <span>Energy</span>
+                        <strong id="batteryValue">0 AA batteries</strong>
+                    </div>
+                    <div class="meter">
+                        <span>Carbon</span>
+                        <strong id="carbonValue">0 kg CO₂e</strong>
+                    </div>
+                </div>
+                <p id="resourceStatus" class="resource-status" aria-live="polite">No AI tasks yet.</p>
+                <p class="resource-note">These are illustrative numbers, not measurements or reliable estimates of real AI usage. Actual usage varies by service, hardware and location.</p>
+                <p class="resource-note">Choosing another way adds no AI usage here; it does not mean that option uses no resources.</p>
+            </aside>
         </div>
-    </div>
+    </main>
 </div>
 
 <script>
-    const courseData = {{ course | tojson }};
     const currentModule = {{ current_module | tojson }};
 </script>
 <script src="{{ url_for('.static', filename='simulator/simulator.js') }}"></script>
 <script>
     document.addEventListener('DOMContentLoaded', () => {
-        new ResourceSimulator(courseData, currentModule);
+        new ResourceSimulator(currentModule);
     });
 </script>
 {% endblock %}
