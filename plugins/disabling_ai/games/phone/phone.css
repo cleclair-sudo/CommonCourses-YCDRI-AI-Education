@@ -3,6 +3,10 @@
 /* display:flex below would beat the hidden attribute otherwise */
 [hidden] { display: none !important; }
 
+body {
+    background: var(--color-bg);
+}
+
 .ph-page {
     max-width: 1100px;
     margin: 0 auto;
@@ -17,6 +21,8 @@
     gap: 20px;
     flex-wrap: wrap;
     margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--color-border);
 }
 .ph-top h1 { flex: 1; margin: 0; font-size: 32px; }
 .ph-back { color: var(--color-primary); text-decoration: none; font-size: 18px; }
@@ -35,9 +41,9 @@
 .ph-pick-btn {
     width: 250px;
     padding: 30px 20px;
-    border: 3px solid var(--color-border);
-    border-radius: 20px;
-    background: var(--color-bg-tertiary);
+    border: 2px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-bg-secondary);
     color: var(--color-text);
     cursor: pointer;
     display: flex;
@@ -45,15 +51,25 @@
     align-items: center;
     gap: 8px;
     font-size: 24px;
-    transition: transform .15s, border-color .15s;
+    transition: border-color .15s, background-color .15s;
 }
 .ph-pick-btn:hover, .ph-pick-btn:focus-visible {
     border-color: var(--color-primary);
-    transform: translateY(-3px);
+    background: var(--color-bg-tertiary);
 }
 .ph-pick-btn small { font-size: 17px; color: var(--color-text-secondary); }
-.big { font-size: 64px; line-height: 1; }
+.big { font-size: 48px; line-height: 1; }
 .ph-help { color: var(--color-text-secondary); font-size: 18px; }
+
+.ph-page .btn-primary {
+    background: var(--color-primary);
+    box-shadow: none;
+}
+.ph-page .btn-primary:hover {
+    background: var(--color-secondary);
+    box-shadow: none;
+    transform: none;
+}
 
 /* practice layout: instructions left, phone right */
 .ph-practice {
@@ -63,18 +79,18 @@
     justify-content: center;
     flex-wrap: wrap;
 }
-/* instructions box - warm yellow so it reads as "do this" in both themes */
+/* Keep the instructions readable in both themes. */
 .ph-guide {
     flex: 1 1 340px;
     max-width: 460px;
-    background: #fff3c4;
+    background: #f7f4ec;
     color: #2b2200;
-    border: 3px solid #f0b400;
-    border-radius: 16px;
+    border: 1px solid #c9b991;
+    border-left: 5px solid #9a6b22;
+    border-radius: 8px;
     padding: 24px;
     position: sticky;
     top: 20px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, .15);
 }
 .ph-step {
     margin: 0 0 6px;
@@ -415,6 +431,55 @@
 }
 
 .ph-finish p { max-width: 640px; margin: 10px auto 20px; line-height: 1.6; }
+
+.practice-instructions {
+    max-width: 700px;
+    margin: 24px auto;
+    padding: 20px 24px;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    background: var(--color-bg-secondary);
+    text-align: left;
+}
+.practice-instructions h3 { font-size: 22px; }
+.ph-finish .practice-instructions p { margin: 8px 0 16px; }
+.practice-instructions ol { padding-left: 28px; }
+.practice-instructions li { margin-bottom: 12px; line-height: 1.5; }
+.practice-instructions li span {
+    display: block;
+    color: var(--color-text-secondary);
+    font-size: 18px;
+}
+
+@media print {
+    @page { margin: 0.75in; }
+    body { background: #fff; color: #000; font: 12pt Arial, sans-serif; }
+    .practice-print-page .ph-top,
+    .practice-print-page .ph-pick,
+    .practice-print-page .ph-practice,
+    .practice-print-page #finish > :not(.practice-instructions) {
+        display: none !important;
+    }
+    .practice-print-page {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        color: #000;
+        font-size: 12pt;
+    }
+    .practice-instructions {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: #fff;
+        color: #000;
+    }
+    .practice-instructions h3 { font-size: 16pt; }
+    .practice-instructions ol { padding-left: 24pt; }
+    .practice-instructions li { break-inside: avoid; }
+    .practice-instructions li span { color: #000; font-size: 12pt; }
+}
 
 @media (max-width: 760px) {
     .ph-guide { position: static; max-width: none; }

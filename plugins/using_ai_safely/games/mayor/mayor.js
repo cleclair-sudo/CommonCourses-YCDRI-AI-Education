@@ -60,14 +60,16 @@ class CitySkylinesSim {
         this.gameState = 'intro'; // Start with intro
         this.paused = false;
         // timing - all in real seconds
-        this.yearSecs = 180;        // one game year. big issues get checked once per year
+        this.gameSecs = 600;
+        this.yearSecs = 90;         // one game year. big issues get checked once per year
+        this.firstIssueSecs = 7;
         this.smallIssueSecs = 50;   // a small issue pops up this often
         this.residentMsgSecs = 10;  // new resident post in the feed
-        this.decideSecs = 25;       // time to pick on an issue before it's ignored
         this.hum = new Hum(document.getElementById('muteBtn')?.dataset.src);
         this.yearElapsed = 0;
         this.lastUpdateTime = null;
         this.yearTimer = null;
+        this.endTimer = null;
         
         // Initial stats to track changes - York County, ME averages (see york* sources)
         this.initialStats = {
@@ -97,10 +99,13 @@ class CitySkylinesSim {
         this.gridSize = 6; // Reduced grid for bigger buildings
         this.tileSize = 80; // DOUBLED from 40
         this.buildings = [];
+        this.walkers = this.createWalkers();
+        this.lastFrameTime = null;
         this.issues = [];
         this.activeIssues = [];
         this.queuedIssues = [];
         this.publicMessages = [];
+        this.messageClock = 0;
         this.residentMessageIndex = 0;
         this.residentMessageTimer = null;
         this.residentMessagePool = [
@@ -337,30 +342,40 @@ class CitySkylinesSim {
         // York County: ~$40/yr per 0.1 mill on the $395,700 median home. power: ~$0.53/mo per 0.1¢ at 533 kWh/mo. sewer: ~4,000 gal/mo
         this.smallIssues = [
             { type: 'unhappy', taxType: 'property', taxIncrease: 0.04, src: ['sullivan', 'roads'],
-              message: `DATA CENTER trucks are wrecking our roads. Sullivan County, IN made its developer pay $250K+ and a $500K/mile bond - our deal didn't. Repave: property tax up 0.04 mills (~$16/yr per home), or ignore?` },
+              message: `Should the city repair roads damaged by data center trucks? Paying through property tax would add up to 0.04 mills (about $16 a year per home).`,
+              story: `In Sullivan County, Indiana, a developer agreed to pay more than $250,000 for road reviews and provide a $500,000-per-mile road bond. Our city's deal did not include that.` },
             { type: 'pollution', taxType: 'property', taxIncrease: 0.03, src: ['memphis', 'deq'],
-              message: `DATA CENTER backup generators are running near homes. Memphis neighbors had to raise $250K for their own air monitors. City monitoring: property tax up 0.03 mills (~$12/yr per home), or ignore?` },
+              message: `Should the city monitor the air near the data center's backup generators? Paying through property tax would add up to 0.03 mills (about $12 a year per home).`,
+              story: `In Memphis, neighbors raised $250,000 for their own air monitors.` },
             { type: 'unhappy', taxType: 'electricity', taxIncrease: 0.15, src: ['pjm', 'imm', 'imm26'],
-              message: `Grid capacity prices jumped from $28.92 to $269.92/MW-day, and DATA CENTERS drove $9.3B of it. Buy enough power: +0.15¢/kWh (~$0.80/mo per home), or ignore?` },
+              message: `Should the city pay to keep enough power available for the data center? Paying through electricity rates would add up to 0.15 cents per kWh (about 80 cents a month per home).`,
+              story: `Grid capacity prices rose from $28.92 to $269.92 per megawatt-day, and data centers accounted for $9.3 billion of the increase.` },
             { type: 'unhappy', taxType: 'electricity', taxIncrease: 0.1, src: ['ucs', 'opc'],
-              message: `New lines are needed to feed the DATA CENTER. In 2024, 95%+ of $4.3B in hookups landed on regular customers. Electricity up 0.1¢/kWh (~$0.53/mo per home), or ignore?` },
+              message: `Should the city help pay for new power lines serving the data center? Paying through electricity rates would add up to 0.1 cents per kWh (about 53 cents a month per home).`,
+              story: `In 2024, regular customers were assigned more than 95% of $4.3 billion in power hookup costs.` },
             { type: 'unhappy', taxType: 'property', taxIncrease: 0.05, src: ['korea', 'swatara'],
-              message: `DATA CENTER battery rooms are a fire risk (S. Korea 2025). Swatara Twp, PA got $8M in fire trucks in its deal - we got nothing. Buy gear: property tax up 0.05 mills (~$20/yr per home), or ignore?` },
+              message: `Should the city buy fire equipment for a possible data center battery fire? Paying through property tax would add up to 0.05 mills (about $20 a year per home).`,
+              story: `A battery fire in South Korea in 2025 showed the risk. Swatara Township, Pennsylvania, received $8 million in fire trucks as part of its deal; our city received none.` },
             { type: 'unhappy', taxType: 'property', taxIncrease: 0.04, src: ['gjf', 'gjfga'],
-              message: `Texas thought its DATA CENTER tax break would cost $130M - it hit $1B. With rising education costs & the lack of income from the data center, our schools are underfunded. Property tax up 0.04 mills (~$16/yr per home), or ignore?` },
+              message: `Should the city provide more money to its underfunded schools? Paying through property tax would add up to 0.04 mills (about $16 a year per home).`,
+              story: `Texas initially expected a data center tax break to cost $130 million, but the cost reached $1 billion. In our city, school costs are rising while the data center brings in less tax revenue.` },
             { type: 'water', taxType: 'sewer', taxIncrease: 0.05, src: ['columbus'],
-              message: `Columbus, OH raised sewer rates 8% in 2026 and residents blamed DATA CENTERS. Our pumps are straining too: sewer up $0.05/1000 gal (~$0.20/mo per home), or ignore?` },
+              message: `Should the city upgrade its strained sewer pumps? Paying through sewer rates would add up to 5 cents per 1,000 gallons (about 20 cents a month per home).`,
+              story: `Columbus, Ohio, raised sewer rates by 8% in 2026. Some residents blamed data centers, though experts said the link was unclear.` },
             { type: 'unhappy', taxType: 'property', taxIncrease: 0.03, src: ['palm', 'apa'],
-              message: `Planning office is swamped with DATA CENTER applications. Palm Beach County priced a consultant at $199,900. Hire help: property tax up 0.03 mills (~$12/yr per home), or ignore?` },
+              message: `Should the city hire help to review data center applications? Paying through property tax would add up to 0.03 mills (about $12 a year per home).`,
+              story: `Palm Beach County estimated that a consultant would cost $199,900. Our planning office is also swamped with applications.` },
             { type: 'unhappy', taxType: 'property', taxIncrease: 0.02, src: ['scc', 'harvard'],
-                // TODO make this one more clear please
-              message: `Utility wants a rate hike for DATA CENTER growth. Virginia's review cut Dominion's $1.2B ask to $775.6M. Hire a rate expert: property tax up 0.02 mills (~$8/yr per home), or ignore?` },
+              message: `Should the city hire an expert to review the utility's proposed rate increase? Paying through property tax would add up to 0.02 mills (about $8 a year per home).`,
+              story: `In Virginia, a review reduced Dominion's requested $1.2 billion rate increase to $775.6 million. Our utility also wants a rate increase for data center growth.` },
             { type: 'unhappy', taxType: 'electricity', taxIncrease: 0.1, src: ['vamerc'],
-              message: `Homes are covering grid costs the DATA CENTER causes (VA est. ~$5.52/mo per home). Keep the grid up: electricity +0.1¢/kWh (~$0.53/mo per home), or ignore?` }
+              message: `Should the city help cover power grid costs caused by the data center? Paying through electricity rates would add up to 0.1 cents per kWh (about 53 cents a month per home).`,
+              story: `A Virginia proposal estimated that shifting more energy costs to data centers could lower home bills by about $5.52 a month.` }
         ];
         this.selectedBuilding = null;
         this.mousePos = { x: 0, y: 0 };
         this.pendingDecision = null;
+        this.decisionsMade = 0;
         
         this.createInitialCity();
         this.init();
@@ -385,6 +400,7 @@ class CitySkylinesSim {
         let idx = 0;
         for (let row = 0; row < this.gridSize; row++) {
             for (let col = 0; col < this.gridSize; col++) {
+                if (col === 2 && row === 2) continue;
                 if (Math.random() > 0.4) {
                     // Pick random type
                     const typeInfo = types[Math.floor(Math.random() * types.length)];
@@ -405,7 +421,7 @@ class CitySkylinesSim {
         // Add data center at center
         this.buildings.push({
             id: 999,
-            grid: { x: 5, y: 5 },
+            grid: { x: 2, y: 2 },
             type: 'datacenter',
             level: 1,
             happiness: 0,
@@ -415,9 +431,82 @@ class CitySkylinesSim {
         });
     }
     
+    createWalkers() {
+        const colors = ['#d73a49', '#0969da', '#8250df', '#1a7f37', '#bf6200', '#bf3989'];
+        return Array.from({ length: 8 }, (_, id) => {
+            const x = Math.floor(Math.random() * (this.gridSize + 1));
+            const y = Math.floor(Math.random() * (this.gridSize + 1));
+            const walker = {
+                id,
+                from: { x, y },
+                to: null,
+                progress: Math.random(),
+                speed: 0.22 + Math.random() * 0.12,
+                color: colors[id % colors.length]
+            };
+            walker.to = this.nextWalkingPoint(walker.from);
+            return walker;
+        });
+    }
+
+    nextWalkingPoint(point, previous = null) {
+        const options = [
+            { x: point.x + 1, y: point.y },
+            { x: point.x - 1, y: point.y },
+            { x: point.x, y: point.y + 1 },
+            { x: point.x, y: point.y - 1 }
+        ].filter(p => p.x >= 0 && p.x <= this.gridSize && p.y >= 0 && p.y <= this.gridSize &&
+            (!previous || p.x !== previous.x || p.y !== previous.y));
+        return options[Math.floor(Math.random() * options.length)];
+    }
+
+    walkerPosition(walker) {
+        const x = walker.from.x + (walker.to.x - walker.from.x) * walker.progress;
+        const y = walker.from.y + (walker.to.y - walker.from.y) * walker.progress;
+        return this.gridToScreen(x, y);
+    }
+
+    updateWalkers(elapsed) {
+        for (const walker of this.walkers) {
+            walker.progress += walker.speed * elapsed;
+            if (walker.progress >= 1) {
+                walker.progress -= 1;
+                const previous = walker.from;
+                walker.from = walker.to;
+                walker.to = this.nextWalkingPoint(walker.from, previous);
+            }
+        }
+    }
+
+    drawWalker(walker) {
+        const ctx = this.ctx;
+        ctx.save();
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = 'round';
+        const pos = this.walkerPosition(walker);
+        const step = Math.sin(walker.progress * Math.PI * 8) * 3;
+        ctx.strokeStyle = '#24292f';
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y - 6);
+        ctx.lineTo(pos.x - 3 + step, pos.y);
+        ctx.moveTo(pos.x, pos.y - 6);
+        ctx.lineTo(pos.x + 3 - step, pos.y);
+        ctx.stroke();
+        ctx.fillStyle = walker.color;
+        ctx.beginPath();
+        ctx.roundRect(pos.x - 4, pos.y - 15, 8, 10, 3);
+        ctx.fill();
+        ctx.fillStyle = '#f2c6a0';
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y - 18, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+
     setupEvents() {
         this.canvas.addEventListener('click', (e) => this.onCanvasClick(e));
         this.canvas.addEventListener('mousemove', (e) => this.onMouseMove(e));
+        document.addEventListener('visibilitychange', () => this.finishIfTimeUp());
         // keep the canvas matching its box so the zoom stays right
         window.addEventListener('resize', () => {
             this.canvas.width = this.canvas.parentElement.clientWidth;
@@ -431,11 +520,16 @@ class CitySkylinesSim {
     
     onCanvasClick(e) {
         const m = this.toMap(e);
-        // Find clicked building
-        for (let b of this.buildings) {
-            const screen = this.gridToScreen(b.grid.x, b.grid.y);
-            const dist = Math.hypot(m.x - screen.x, m.y - screen.y);
-            if (dist < 25) {
+        const buildings = [...this.buildings].sort((a, b) =>
+            b.grid.x + b.grid.y - a.grid.x - a.grid.y);
+        for (const b of buildings) {
+            const pos = this.buildingPosition(b);
+            const { width, depth, height } = this.buildingShape(b);
+            const dx = Math.abs(m.x - pos.x);
+            const edge = dx / width * depth;
+            const extraHeight = b.type === 'park' ? 20 : 8;
+            if (dx <= width && m.y >= pos.y - depth - height + edge - extraHeight &&
+                m.y <= pos.y + depth - edge) {
                 this.selectedBuilding = b;
                 this.showBuildingInfo(b);
                 return;
@@ -455,6 +549,20 @@ class CitySkylinesSim {
         return {
             x: (gridX - gridY) * this.tileSize / 2 * (this.sx || 1),
             y: (gridX + gridY - 2 * half) * this.tileSize / 4
+        };
+    }
+
+    buildingPosition(building) {
+        return this.gridToScreen(building.grid.x + 0.5, building.grid.y + 0.5);
+    }
+
+    buildingShape(building) {
+        const heights = { residential: 20, commercial: 34, industrial: 26, datacenter: 43, park: 0 };
+        const size = building.isDataCenter ? 0.33 : 0.28;
+        return {
+            width: this.tileSize * size * (this.sx || 1),
+            depth: this.tileSize * size / 2,
+            height: heights[building.type] || 0
         };
     }
     
@@ -492,6 +600,10 @@ class CitySkylinesSim {
                 const dist = Math.abs(b.grid.x - dc.grid.x) + Math.abs(b.grid.y - dc.grid.y);
                 return dist < 6;
             });
+            const cityBuildings = this.buildings.filter(b => !b.isDataCenter);
+            if (cityBuildings.length) {
+                this.stats.happiness -= Math.round(10 * nearbyBuildings.length / cityBuildings.length);
+            }
             
             // Data center impacts on city
             this.stats.jobs += 15; // DC jobs (JLARC: ~50 full-time per typical data center)
@@ -507,7 +619,6 @@ class CitySkylinesSim {
             // Nearby buildings suffer differently based on type
             for (let b of nearbyBuildings) {
                 b.happiness -= 15;
-                this.stats.happiness -= 2;
                 
                 // RESIDENTIAL-specific issues
                 if (b.type === 'residential') {
@@ -520,7 +631,8 @@ class CitySkylinesSim {
                             taxIncrease: 0.08,
                             taxType: 'property',
                             src: ['vanoise', 'loudoun'],
-                            message: `DATA CENTER hum is keeping people up at night. Virginia is paying $250K-$900K just to study data center noise. Noise barriers + study: property tax up 0.08 mills (~$32/yr per home), or ignore?`
+                            message: `Should the city study the data center's noise and build barriers to help neighbors sleep? Paying through property tax would add up to 0.08 mills (about $32 a year per home).`,
+                            story: `Virginia estimated that studying data center noise would cost $250,000 to $900,000. In our city, neighbors say the hum keeps them awake.`
                         });
                     }
                     // Electricity rate pressure from DC power consumption
@@ -532,7 +644,8 @@ class CitySkylinesSim {
                             taxIncrease: 0.4,
                             taxType: 'electricity',
                             src: ['vascc', 'scc'],
-                            message: `DATA CENTER is eating grid power. Virginia regulators approved a Dominion hike of +$11.24/mo per home for 2026. Keep enough power flowing: electricity up 0.4¢/kWh (~$2.13/mo per home), or ignore?`
+                            message: `Should the city pay to keep enough power available as the data center uses more electricity? Paying through electricity rates would add up to 0.4 cents per kWh (about $2.13 a month per home).`,
+                            story: `Virginia regulators approved a Dominion rate increase of $11.24 a month for a typical home in 2026.`
                         });
                     }
                     // Property value decline & tax burden shift
@@ -544,7 +657,8 @@ class CitySkylinesSim {
                             taxIncrease: 0.15,
                             taxType: 'property',
                             src: ['eagle', 'ohio'],
-                            message: `Eagle Mountain, UT gave its DATA CENTERS tax breaks, then raised city property tax 0.37 mills (+$99/yr per home). Ours is shifting the load onto homeowners too: property tax up 0.15 mills (~$59/yr per home), or ignore?`
+                            message: `Should the city cover the shortfall as the data center's tax burden falls? Paying through property tax would add up to 0.15 mills (about $59 a year per home).`,
+                            story: `Eagle Mountain, Utah, gave data centers tax breaks and later raised its city property tax by about 0.37 mills, or $99 a year per home.`
                         });
                     }
                 }
@@ -560,7 +674,8 @@ class CitySkylinesSim {
                             taxIncrease: 0.3,
                             taxType: 'electricity',
                             src: ['mdback', 'harvard'],
-                            message: `Maryland's consumer advocate says a DATA CENTER grid deal could add up to $562M to bills. Ours wants businesses to chip in: electricity up 0.3¢/kWh (~$1.60/mo per home), or ignore?`
+                            message: `Should the city help pay the data center's power grid costs? Paying through electricity rates would add up to 0.3 cents per kWh (about $1.60 a month per home).`,
+                            story: `Maryland's consumer advocate said a data center grid deal could add up to $562 million to bills over 15 years. Our city is also asking businesses to contribute.`
                         });
                     }
                     // Water/sewer rate pressure from massive consumption
@@ -572,7 +687,8 @@ class CitySkylinesSim {
                             taxIncrease: 0.25,
                             taxType: 'sewer',
                             src: ['dalles', 'dalles28', 'columbus'],
-                            message: `Google's data centers in The Dalles, OR used 274.5M gal in a year and the city needed a $28M water upgrade. Our DATA CENTER needs one too: sewer up $0.25/1000 gal (~$1.00/mo per home), or ignore?`
+                            message: `Should the city upgrade its water system to support the data center? Paying through sewer rates would add up to 25 cents per 1,000 gallons (about $1 a month per home).`,
+                            story: `Google's data centers in The Dalles, Oregon, used 274.5 million gallons of water in one year. The city's water system needed a $28 million upgrade, which Google paid for.`
                         });
                     }
                     // Employee turnover from noise/conditions
@@ -584,7 +700,8 @@ class CitySkylinesSim {
                             taxIncrease: 0.2,
                             taxType: 'electricity',
                             src: ['georgia'],
-                            message: `Georgia approved a $16.3B power buildout for DATA CENTERS - customers may pay $50-60B. Our utility wants the same: electricity up 0.2¢/kWh (~$1.07/mo per home), or ignore?`
+                            message: `Should the city help pay for expanded power infrastructure for the data center? Paying through electricity rates would add up to 0.2 cents per kWh (about $1.07 a month per home).`,
+                            story: `Georgia approved a $16.3 billion power buildout driven by data centers; customers may pay $50 billion to $60 billion.`
                         });
                     }
                 }
@@ -600,7 +717,8 @@ class CitySkylinesSim {
                             taxIncrease: 0.2,
                             taxType: 'electricity',
                             src: ['eenews'],
-                            message: `In Virginia, $2.8B of power lines since 2021 were built for specific DATA CENTERS. Factories here are next in line to pay. Electricity up 0.2¢/kWh (~$1.07/mo per home), or ignore?`
+                            message: `Should the city help pay for power lines serving the data center? Paying through electricity rates would add up to 0.2 cents per kWh (about $1.07 a month per home).`,
+                            story: `In Virginia, $2.8 billion of power lines built since 2021 were tied to specific data centers. In our city, factories are also being asked to pay.`
                         });
                     }
                     // Industrial power costs
@@ -612,7 +730,8 @@ class CitySkylinesSim {
                             taxIncrease: 0.2,
                             taxType: 'electricity',
                             src: ['ucs'],
-                            message: `New power lines for the DATA CENTER get billed to everyone - 95%+ of $4.3B in 2024 hookups went to ratepayers. Electricity up 0.2¢/kWh (~$1.07/mo per home), or ignore?`
+                            message: `Should the city help pay for the data center's new power lines? Paying through electricity rates would add up to 0.2 cents per kWh (about $1.07 a month per home).`,
+                            story: `In 2024, ratepayers were assigned more than 95% of $4.3 billion in data center hookup costs.`
                         });
                     }
                 }
@@ -626,7 +745,8 @@ class CitySkylinesSim {
                         taxIncrease: 0.06,
                         taxType: 'property',
                         src: ['jlarc'],
-                        message: `Construction crews are leaving. A typical DATA CENTER keeps ~50 full-time jobs but saves $9-15.5M in sales tax (VA). Job retraining: property tax up 0.06 mills (~$24/yr per home), or ignore?`
+                        message: `Should the city fund job retraining as data center construction crews leave? Paying through property tax would add up to 0.06 mills (about $24 a year per home).`,
+                        story: `A Virginia study found that a typical data center keeps about 50 full-time jobs and saves $9 million to $15.5 million in sales tax.`
                     });
                 }
             }
@@ -667,6 +787,8 @@ class CitySkylinesSim {
             this.lastUpdateTime = timestamp;
             return; // Don't update during intro
         }
+        if (this.finishIfTimeUp()) return;
+        this.updateTimeLeft();
         
         if (this.lastUpdateTime === null) {
             this.lastUpdateTime = timestamp;
@@ -676,11 +798,15 @@ class CitySkylinesSim {
         const elapsed = Math.min((timestamp - this.lastUpdateTime) / 1000, this.yearSecs);
         this.lastUpdateTime = timestamp;
 
-        const live = !this.paused && this.gameState === 'playing';
+        const live = !this.paused && !this.pendingDecision && this.gameState === 'playing';
         this.hum.set(live ? this.stats.noise / 100 : 0);
 
         if (live) {
             this.yearElapsed += elapsed;
+            if (this.smallIssueIdx === 0 && this.yearElapsed >= this.firstIssueSecs) {
+                this.addSmallIssue();
+                return;
+            }
             if (this.yearElapsed >= this.yearSecs) {
                 this.yearElapsed -= this.yearSecs;
                 if (this.year >= this.maxYears) {
@@ -727,13 +853,19 @@ class CitySkylinesSim {
     
     pushResidentMessage(message) {
         this.residentMessageIndex++;
-        const b = this.pickSpeaker(message.text);
+        const busy = new Set(this.publicMessages.map(m => m.walkerId));
+        const available = this.walkers.filter(w => !busy.has(w.id));
+        const walker = message.type !== 'demand' && available.length
+            ? available[Math.floor(Math.random() * available.length)]
+            : null;
+        const b = walker ? null : this.pickSpeaker(message.text);
         this.publicMessages.push({
             ...message,
             year: this.year,
             id: this.residentMessageIndex,
             buildingId: b ? b.id : null,
-            born: performance.now()
+            walkerId: walker ? walker.id : null,
+            born: this.messageClock
         });
         // only 5 bubbles on the map at once, oldest goes first
         if (this.publicMessages.length > 5) this.publicMessages.shift();
@@ -754,19 +886,17 @@ class CitySkylinesSim {
     }
     
     drawBubbles() {
-        const now = performance.now();
-        const life = 14000; // new one every 10s so ~2 are up at a time
-        // drop old ones (keep them around while paused)
-        if (!this.paused) this.publicMessages = this.publicMessages.filter(m => now - m.born < life);
+        const now = this.messageClock;
+        const life = 25000;
+        this.publicMessages = this.publicMessages.filter(m => now - m.born < life);
         
         const colors = { complaint: '#da3633', health: '#f0883e', warning: '#d29922', demand: '#3fb950', concern: '#58a6ff' };
         const ctx = this.ctx;
-        ctx.font = '13px Arial';
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'top';
-        
         // the decision/year panels float over the top-left of the canvas - keep bubbles out from under them
         const v = this.view();
+        ctx.font = `${16 / v.z}px Arial`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
         const cr = this.canvas.getBoundingClientRect();
         const nr = document.querySelector('.notifications-area')?.getBoundingClientRect();
         const box = nr && nr.height > 0 ? {
@@ -776,12 +906,17 @@ class CitySkylinesSim {
         const taken = box ? [box] : [];
         
         for (const m of this.publicMessages) {
-            const b = this.buildings.find(x => x.id === m.buildingId);
-            if (!b) continue;
-            const pos = this.gridToScreen(b.grid.x, b.grid.y);
+            const walker = this.walkers.find(w => w.id === m.walkerId);
+            const building = this.buildings.find(b => b.id === m.buildingId);
+            if (!walker && !building) continue;
+            const pos = walker
+                ? this.walkerPosition(walker)
+                : this.buildingPosition(building);
+            const ringSize = walker ? 12 : 30;
+            const anchorY = walker ? pos.y - 10 : pos.y - this.buildingShape(building).height;
             
             // wrap text
-            const maxW = 210;
+            const maxW = Math.max(50, Math.min(300, this.canvas.width - 32)) / v.z;
             const words = (m.emoji + ' ' + m.text).split(' ');
             const lines = [];
             let line = '';
@@ -792,17 +927,17 @@ class CitySkylinesSim {
             }
             if (line) lines.push(line);
             
-            const lh = 16, pad = 8;
+            const lh = 21 / v.z, pad = 10 / v.z;
             const w = Math.max(...lines.map(l => ctx.measureText(l).width)) + pad * 2;
             const h = lines.length * lh + pad * 2;
-            // fade in/out
+            // fade out
             const age = now - m.born;
-            const alpha = this.paused ? 1 : Math.min(1, age / 300, (life - age) / 600);
+            const alpha = Math.min(1, (life - age) / 600);
             
             // keep bubbles inside the visible canvas (we're in zoomed map coords here)
             const left = -v.ox / v.z + 6, right = (this.canvas.width - v.ox) / v.z - 6, top = -v.oy / v.z + 6;
             let x = pos.x - w / 2;
-            let y = pos.y - 45 - h;
+            let y = anchorY - ringSize - 15 - h;
             x = Math.max(left, Math.min(right - w, x));
             y = Math.max(top, y);
             // hits the panel or another bubble? slide right of it if there's room, otherwise drop below it
@@ -815,11 +950,10 @@ class CitySkylinesSim {
             taken.push({ l: x - 6, r: x + w + 6, t: y - 6, b: y + h + 6 });
             
             ctx.globalAlpha = Math.max(0, alpha);
-            // little ring on the building that's talking
             ctx.strokeStyle = colors[m.type] || '#58a6ff';
             ctx.lineWidth = 3;
             ctx.beginPath();
-            ctx.arc(pos.x, pos.y, 30, 0, Math.PI * 2);
+            ctx.arc(pos.x, anchorY, ringSize, 0, Math.PI * 2);
             ctx.stroke();
             
             // bubble + tail
@@ -827,7 +961,7 @@ class CitySkylinesSim {
             ctx.beginPath();
             ctx.roundRect(x, y, w, h, 8);
             ctx.moveTo(pos.x - 8, y + h);
-            ctx.lineTo(pos.x, pos.y - 30);
+            ctx.lineTo(pos.x, anchorY - ringSize);
             ctx.lineTo(pos.x + 8, y + h);
             ctx.fill();
             ctx.lineWidth = 2;
@@ -864,21 +998,50 @@ class CitySkylinesSim {
         this.gameState = 'playing';
         this.paused = false;
         this.yearElapsed = 0;
+        this.startedAt = Date.now();
+        this.startedAtMonotonic = performance.now();
         this.lastUpdateTime = performance.now();
         this.hum.start();   // has to happen on a click or browsers block it
         document.getElementById('intro')?.remove();
         this.yearTimer = setInterval(() => this.update(performance.now()), 100);
+        this.endTimer = setTimeout(() => this.finishIfTimeUp(), this.gameSecs * 1000);
         this.residentMessageTimer = setInterval(() => {
-            if (!this.paused && this.gameState === 'playing') {
+            if (this.finishIfTimeUp()) return;
+            if (!this.paused && !this.pendingDecision && this.gameState === 'playing') {
                 this.addResidentMessage();
             }
         }, this.residentMsgSecs * 1000);
         this.smallIssueTimer = setInterval(() => {
-            if (!this.paused && this.gameState === 'playing') this.addSmallIssue();
+            if (this.finishIfTimeUp()) return;
+            if (!this.paused && !this.pendingDecision && this.gameState === 'playing' && this.smallIssueIdx > 0) {
+                this.addSmallIssue();
+            }
         }, this.smallIssueSecs * 1000);
         this.addSmallIssue();
+        this.updateUI();
+        this.updateTimeLeft();
         this.showYearUpdate();
         this.addResidentMessage();
+    }
+
+    timeLeft() {
+        const wallElapsed = Date.now() - this.startedAt;
+        const monotonicElapsed = performance.now() - this.startedAtMonotonic;
+        return Math.max(0, this.gameSecs * 1000 - Math.max(wallElapsed, monotonicElapsed));
+    }
+
+    updateTimeLeft() {
+        const seconds = Math.ceil(this.timeLeft() / 1000);
+        const minutes = Math.floor(seconds / 60);
+        const remainder = String(seconds % 60).padStart(2, '0');
+        document.getElementById('timeLeft').textContent = `Time left: ${minutes}:${remainder}`;
+    }
+
+    finishIfTimeUp() {
+        if (this.gameState !== 'playing' || this.timeLeft() > 0) return false;
+        this.updateTimeLeft();
+        this.endGame(false, true);
+        return true;
     }
     
     addSmallIssue() {
@@ -898,23 +1061,21 @@ class CitySkylinesSim {
         return true;
     }
     
-    endGame(quit = false) {
+    endGame(quit = false, timedOut = false) {
         this.gameState = 'over';
         this.hum.set(0);
+        clearTimeout(this.endTimer);
+        this.endTimer = null;
         clearInterval(this.yearTimer);
         this.yearTimer = null;
         clearInterval(this.residentMessageTimer);
         this.residentMessageTimer = null;
         clearInterval(this.smallIssueTimer);
         this.smallIssueTimer = null;
-        clearInterval(this.decTimer);
-        this.decTimer = null;
-        const score = Math.round(this.stats.happiness * 0.4 + (100 - this.stats.pollution) * 0.3 + (100 - this.stats.noise) * 0.2);
+        const score = Math.round((this.stats.happiness * 0.4 + (100 - this.stats.pollution) * 0.3 + (100 - this.stats.noise) * 0.2) / 0.9);
         
         // Calculate changes from start (absolute and percentage)
         const happinessChange = this.stats.happiness - this.initialStats.happiness;
-        const happinessPercent = ((this.stats.happiness - this.initialStats.happiness) / this.initialStats.happiness * 100).toFixed(1);
-        
         const pollutionChange = this.stats.pollution - this.initialStats.pollution;
         const pollutionPercent = ((this.stats.pollution - this.initialStats.pollution) / this.initialStats.pollution * 100).toFixed(1);
         
@@ -935,7 +1096,8 @@ class CitySkylinesSim {
         modal.className = 'game-over-modal';
         modal.innerHTML = `
             <div class="game-over-content">
-                <h2>${quit ? `🚪 You left office in Year ${this.year}` : '🎮 Game Over'}</h2>
+                <h2>${quit ? `🚪 You left office in Year ${this.year}` : timedOut ? `⏱️ Time is up - Year ${this.year}` : '🎮 Game Over'}</h2>
+                ${timedOut && this.activeIssues.length ? '<p>Unanswered issues were not counted as ignored.</p>' : ''}
                 <div class="score-display">
                     <div class="final-score">Score: <span>${score}</span>/100</div>
                 </div>
@@ -944,7 +1106,7 @@ class CitySkylinesSim {
                 <div class="stats-summary">
                     <div class="stat-line">
                         <span>😊 Happiness</span>
-                        <span class="value">${this.stats.happiness}% <small style="color: ${happinessChange < 0 ? 'var(--accent-red)' : 'var(--accent-green)'}">(${happinessChange > 0 ? '+' : ''}${happinessChange}% / ${happinessPercent > 0 ? '+' : ''}${happinessPercent}%)</small></span>
+                        <span class="value">${this.stats.happiness}% <small style="color: ${happinessChange < 0 ? 'var(--accent-red)' : 'var(--accent-green)'}">(${happinessChange > 0 ? '+' : ''}${happinessChange} points)</small></span>
                     </div>
                     <div class="stat-line">
                         <span>🌍 Pollution</span>
@@ -1047,7 +1209,7 @@ class CitySkylinesSim {
     
     // the issue gets handled either way when you pay for it (tax or cut)
     fixIssue(issue) {
-        if (issue.type === 'unhappy') this.stats.happiness += 20;
+        if (issue.type === 'unhappy') this.stats.happiness = Math.min(100, this.stats.happiness + 5);
         if (issue.type === 'pollution') this.stats.pollution -= 15;
         if (issue.type === 'noise') this.stats.noise -= 15;
         if (issue.type === 'water') this.stats.water -= 15;
@@ -1113,7 +1275,14 @@ class CitySkylinesSim {
             if (panel) {
                 document.getElementById('topWarningTitle').textContent = '⚠️ City Issue - Your Decision Needed';
                 document.getElementById('topWarningText').textContent = this.pendingDecision.message;
+                document.getElementById('decisionHelp').textContent = this.decisionsMade === 0
+                    ? 'Raise the tax or rate, choose a program to cut, or ignore the issue. City activity pauses while you decide, but the 10-minute clock keeps running.'
+                    : 'City activity pauses while you decide, but the 10-minute clock keeps running.';
                 const d = this.pendingDecision;
+                const story = document.createElement('span');
+                story.className = 'issue-story';
+                story.textContent = 'Background: ' + d.story;
+                document.getElementById('topWarningText').appendChild(story);
                 const src = (d.src || []).map(k => this.sources[k].name).join('; ');
                 if (src) {
                     const s = document.createElement('small');
@@ -1125,18 +1294,23 @@ class CitySkylinesSim {
                 const cap = this.caps[d.taxType];
                 const left = this.room(d.taxType);
                 const progs = this.programs;
+                const rateName = {
+                    property: 'property tax',
+                    electricity: 'electricity rate',
+                    sewer: 'sewer rate'
+                }[d.taxType];
                 if (cap) {
                     const c = document.createElement('small');
                     c.className = 'issue-cap';
                     c.textContent = left > 0
-                        ? `Tax room left: ${left} of ${cap.max} ${cap.unit} (real-world limit)`
-                        : `Tax limit hit (${cap.max} ${cap.unit} max, based on real cases). Cut a program or say no.`;
+                        ? `Remaining ${rateName} increase: ${left} of ${cap.max} ${cap.unit} (limit based on real cases).`
+                        : `The ${rateName} limit is reached (${cap.max} ${cap.unit}, based on real cases). Cut a program or ignore the issue.`;
                     document.getElementById('topWarningText').appendChild(c);
                 }
                 document.getElementById('topWarningButtons').innerHTML = `
-                    <button class="btn-warning-approve" id="topYes" ${left > 0 ? '' : 'disabled'}>${left > 0 ? '✓ Raise tax' : '✓ Tax limit hit'}</button>
+                    <button class="btn-warning-approve" id="topYes" ${left > 0 ? '' : 'disabled'}>${left > 0 ? `✓ Raise ${rateName}` : '✓ Limit reached'}</button>
                     ${progs.length ? `<button class="btn-warning-cut" id="topCut">✂️ Cut a program instead</button>` : ''}
-                    <button class="btn-warning-reject" id="topNo">✗ Ignore (${this.decideSecs}s)</button>
+                    <button class="btn-warning-reject" id="topNo">✗ Ignore</button>
                     <div class="cut-list" id="cutList" hidden>
                         <p>Pick what the city stops paying for (real FY26 budget amounts):</p>
                         ${progs.map((p, i) => `<button class="cut-pick" data-i="${i}">${p.name} <small>$${p.amt.toLocaleString()}/yr</small></button>`).join('')}
@@ -1144,23 +1318,10 @@ class CitySkylinesSim {
                 `;
                 panel.style.display = 'block';
                 
-                // a few secs to decide or it gets ignored. freezes while paused
-                let secs = this.decideSecs;
-                clearInterval(this.decTimer);
-                this.decTimer = setInterval(() => {
-                    if (this.paused) return;
-                    if (this.gameState === 'over') return clearInterval(this.decTimer);
-                    secs--;
-                    const b = document.getElementById('topNo');
-                    if (b) b.textContent = `✗ Ignore (${secs}s)`;
-                    if (secs <= 0) done(false);
-                }, 1000);
-                
                 const done = (how) => {
-                    clearInterval(this.decTimer);
-                    this.decTimer = null;
-                    if (!this.pendingDecision) return;
+                    if (this.gameState !== 'playing' || this.finishIfTimeUp() || !this.pendingDecision) return;
                     this.spendMoney(this.pendingDecision, how);
+                    this.decisionsMade++;
                     this.pendingDecision = null;
                     document.getElementById('topWarning').style.display = 'none';
                     this.updateUI();
@@ -1192,78 +1353,186 @@ class CitySkylinesSim {
         return map[issue] || issue;
     }
     
-    drawBuilding(building, x, y) {
-        const size = this.tileSize * 0.8;
-        
-        // Get colors based on type
-        const colors = {
-            residential: '#90EE90',
-            commercial: '#87CEEB',
-            industrial: '#FFB6C1',
-            park: '#98FB98',
-            datacenter: '#8B0000'
-        };
-        
-        const color = colors[building.type] || '#999';
-        
-        // Draw isometric diamond shape
-        this.ctx.fillStyle = color;
-        this.ctx.globalAlpha = 0.9;
-        
-        this.ctx.beginPath();
-        const hw = size / 2 * (this.sx || 1); // widen with the tiles
-        this.ctx.moveTo(x, y - size / 2);
-        this.ctx.lineTo(x + hw, y);
-        this.ctx.lineTo(x, y + size / 2);
-        this.ctx.lineTo(x - hw, y);
-        this.ctx.closePath();
-        this.ctx.fill();
-        
-        // Border
-        this.ctx.strokeStyle = this.pal().edge;
-        this.ctx.lineWidth = 3;
-        this.ctx.stroke();
-        
-        // Draw building-specific details
-        this.ctx.globalAlpha = 1;
-        this.ctx.font = 'bold 32px Arial'; // LARGER emoji
-        this.ctx.textAlign = 'center';
-        this.ctx.textBaseline = 'middle';
-        
-        if (building.type === 'residential') {
-            this.ctx.fillStyle = '#333';
-            this.ctx.fillText('🏠', x, y);
-        } else if (building.type === 'commercial') {
-            this.ctx.fillStyle = '#333';
-            this.ctx.fillText('🏢', x, y);
-        } else if (building.type === 'industrial') {
-            this.ctx.fillStyle = '#333';
-            this.ctx.fillText('🏭', x, y);
-        } else if (building.type === 'park') {
-            this.ctx.fillStyle = '#333';
-            this.ctx.fillText('🌳', x, y);
-        } else if (building.type === 'datacenter') {
-            this.ctx.fillStyle = '#fff';
-            this.ctx.font = 'bold 20px Arial';
-            this.ctx.fillText('DC', x, y);
+    polygon(points, color, outline = null) {
+        const ctx = this.ctx;
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, points[0].y);
+        for (const point of points.slice(1)) ctx.lineTo(point.x, point.y);
+        ctx.closePath();
+        if (color) {
+            ctx.fillStyle = color;
+            ctx.fill();
         }
-        
-        // Unhappy indicator
-        if (building.issues.includes('unhappy')) {
-            this.ctx.fillStyle = '#FF6B6B';
-            this.ctx.font = 'bold 20px Arial';
-            this.ctx.fillText('😞', x + size / 2 - 15, y - size / 2 + 15);
-        }
-        
-        // Highlight if selected
-        if (this.selectedBuilding?.id === building.id) {
-            this.ctx.strokeStyle = '#00ff00';
-            this.ctx.lineWidth = 4;
-            this.ctx.stroke();
+        if (outline) {
+            ctx.strokeStyle = outline;
+            ctx.stroke();
         }
     }
+
+    drawStreets() {
+        const ctx = this.ctx;
+        for (let y = 0; y < this.gridSize; y++) {
+            for (let x = 0; x < this.gridSize; x++) {
+                this.polygon([
+                    this.gridToScreen(x, y),
+                    this.gridToScreen(x + 1, y),
+                    this.gridToScreen(x + 1, y + 1),
+                    this.gridToScreen(x, y + 1)
+                ], (x + y) % 2 ? '#8bbf80' : '#98c98a');
+            }
+        }
+
+        const lines = [];
+        for (let i = 0; i <= this.gridSize; i++) {
+            lines.push([this.gridToScreen(i, 0), this.gridToScreen(i, this.gridSize)]);
+            lines.push([this.gridToScreen(0, i), this.gridToScreen(this.gridSize, i)]);
+        }
+        ctx.save();
+        ctx.lineCap = 'butt';
+        for (const [width, color, dash] of [
+            [17, '#c6c5b5', []],
+            [12, '#59636a', []],
+            [1.5, '#f4e3a1', [5, 8]]
+        ]) {
+            ctx.lineWidth = width;
+            ctx.strokeStyle = color;
+            ctx.setLineDash(dash);
+            for (const [start, end] of lines) {
+                ctx.beginPath();
+                ctx.moveTo(start.x, start.y);
+                ctx.lineTo(end.x, end.y);
+                ctx.stroke();
+            }
+        }
+        ctx.restore();
+    }
+
+    drawBuilding(building, x, y) {
+        const ctx = this.ctx;
+        const { width: w, depth: d, height: h } = this.buildingShape(building);
+        const base = [
+            { x, y: y - d }, { x: x + w, y },
+            { x, y: y + d }, { x: x - w, y }
+        ];
+        ctx.save();
+        ctx.lineWidth = 1;
+
+        if (building.type === 'park') {
+            this.polygon(base, '#70af70', '#578e5b');
+            for (const [dx, dy, size] of [[-w * 0.35, 0, 7], [w * 0.25, 2, 8]]) {
+                ctx.fillStyle = '#79563b';
+                ctx.fillRect(x + dx - 2, y + dy - 7, 4, 8);
+                ctx.fillStyle = '#347a48';
+                ctx.beginPath();
+                ctx.arc(x + dx, y + dy - 12, size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#65a75c';
+                ctx.beginPath();
+                ctx.arc(x + dx - 2, y + dy - 15, size * 0.6, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        } else {
+            const colors = {
+                residential: { left: '#efd3ac', right: '#d9b48e', roof: '#b85f50', roofSide: '#994b40' },
+                commercial: { left: '#b8d5dc', right: '#86aeba', roof: '#608c9a' },
+                industrial: { left: '#d3b49a', right: '#b98f75', roof: '#827a72' },
+                datacenter: { left: '#b8c2c9', right: '#788892', roof: '#222b32' }
+            }[building.type];
+            const top = base.map(p => ({ x: p.x, y: p.y - h }));
+            this.polygon([base[3], base[2], top[2], top[3]], colors.left, '#52616a');
+            this.polygon([base[2], base[1], top[1], top[2]], colors.right, '#52616a');
+
+            ctx.fillStyle = building.type === 'residential' ? '#6d8390' : '#d8edf0';
+            const floors = building.isDataCenter ? 3 : h > 25 ? 2 : 1;
+            for (let floor = 0; floor < floors; floor++) {
+                for (const side of [-1, 1]) {
+                    for (const fraction of [0.35, 0.7]) {
+                        const wx = x + side * w * fraction;
+                        const wy = y + d * (1 - fraction) - h + 8 + floor * 10;
+                        ctx.fillRect(wx - 2.5, wy, 5, 4);
+                    }
+                }
+            }
+
+            if (building.type === 'residential') {
+                const ridgeLeft = { x: x - w / 2, y: y - d / 2 - h - 8 };
+                const ridgeRight = { x: x + w / 2, y: y + d / 2 - h - 8 };
+                this.polygon([top[0], top[1], ridgeRight, ridgeLeft], colors.roof, '#69453d');
+                this.polygon([ridgeLeft, ridgeRight, top[2], top[3]], colors.roofSide, '#69453d');
+            } else {
+                this.polygon(top, colors.roof, '#52616a');
+            }
+
+            if (building.type === 'datacenter') {
+                for (const dx of [-w * 0.5, w * 0.5]) {
+                    this.polygon([
+                        { x: x + dx, y: y - h - d * 0.2 },
+                        { x: x + dx + w * 0.18, y: y - h },
+                        { x: x + dx, y: y - h + d * 0.2 },
+                        { x: x + dx - w * 0.18, y: y - h }
+                    ], '#899aa4', '#dce4e9');
+                }
+                ctx.fillStyle = '#28363e';
+                ctx.fillRect(x - w * 0.18 - 3, y + d * 0.82 - 10, 6, 10);
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 11px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('DC', x, y - h);
+            }
+        }
+
+        if (this.selectedBuilding?.id === building.id) {
+            ctx.lineWidth = 3;
+            this.polygon(base, null, '#ffe16a');
+        }
+        if (building.issues.includes('unhappy')) {
+            ctx.font = '16px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('😞', x + w, y - h - d);
+        }
+        ctx.restore();
+    }
+
+    drawDataCenterLabel() {
+        const building = this.buildings.find(b => b.isDataCenter);
+        if (!building) return;
+        const pos = this.buildingPosition(building);
+        const { height, depth } = this.buildingShape(building);
+        const scale = this.view().z;
+        const ctx = this.ctx;
+        ctx.save();
+        ctx.font = `bold ${15 / scale}px Arial`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const width = ctx.measureText('DATA CENTER').width + 20 / scale;
+        const boxHeight = 26 / scale;
+        const top = pos.y - height - depth - boxHeight - 8 / scale;
+        ctx.fillStyle = '#fff1b8';
+        ctx.strokeStyle = '#704b00';
+        ctx.lineWidth = 2 / scale;
+        ctx.beginPath();
+        ctx.roundRect(pos.x - width / 2, top, width, boxHeight, 5 / scale);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#332200';
+        ctx.fillText('DATA CENTER', pos.x, top + boxHeight / 2);
+        ctx.beginPath();
+        ctx.moveTo(pos.x, top + boxHeight);
+        ctx.lineTo(pos.x, pos.y - height - depth);
+        ctx.stroke();
+        ctx.restore();
+    }
     
-    animate() {
+    animate(timestamp = performance.now()) {
+        const elapsed = this.lastFrameTime === null ? 0 : Math.min((timestamp - this.lastFrameTime) / 1000, 0.1);
+        this.lastFrameTime = timestamp;
+        if (!this.paused && !this.pendingDecision && this.gameState === 'playing') {
+            this.messageClock += elapsed * 1000;
+            this.updateWalkers(elapsed);
+        }
+
         // Clear canvas with gradient
         const p = this.pal();
         const grad = this.ctx.createLinearGradient(0, 0, 0, this.canvas.height);
@@ -1281,38 +1550,28 @@ class CitySkylinesSim {
             this.ctx.save();
             this.ctx.setTransform(v.z, 0, 0, v.z, v.ox, v.oy);
             
-            // Draw grid
-            this.ctx.strokeStyle = p.grid;
-            this.ctx.lineWidth = 1;
-            
-            for (let i = 0; i <= this.gridSize; i++) {
-                const screen1 = this.gridToScreen(i, 0);
-                const screen2 = this.gridToScreen(i, this.gridSize);
-                this.ctx.beginPath();
-                this.ctx.moveTo(screen1.x, screen1.y);
-                this.ctx.lineTo(screen2.x, screen2.y);
-                this.ctx.stroke();
-                
-                const screen3 = this.gridToScreen(0, i);
-                const screen4 = this.gridToScreen(this.gridSize, i);
-                this.ctx.beginPath();
-                this.ctx.moveTo(screen3.x, screen3.y);
-                this.ctx.lineTo(screen4.x, screen4.y);
-                this.ctx.stroke();
+            this.drawStreets();
+            const city = [
+                ...this.buildings.map(building => ({
+                    building, pos: this.buildingPosition(building)
+                })),
+                ...this.walkers.map(walker => ({
+                    walker, pos: this.walkerPosition(walker)
+                }))
+            ];
+            city.sort((a, b) => a.pos.y - b.pos.y);
+            for (const item of city) {
+                if (item.building) this.drawBuilding(item.building, item.pos.x, item.pos.y);
+                else this.drawWalker(item.walker);
             }
-            
-            // Draw buildings
-            for (let b of this.buildings) {
-                const screen = this.gridToScreen(b.grid.x, b.grid.y);
-                this.drawBuilding(b, screen.x, screen.y);
-            }
+            this.drawDataCenterLabel();
             
             // bubbles go on top of everything
             this.drawBubbles();
             this.ctx.restore();
         }
         
-        requestAnimationFrame(() => this.animate());
+        requestAnimationFrame(time => this.animate(time));
     }
     
     drawIntroScreen() {
@@ -1336,11 +1595,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     quit.addEventListener('click', () => {
         if (sim.gameState !== 'playing') return;
+        if (sim.finishIfTimeUp()) return;
         if (!confirm('Quit the game? You\'ll see how your city did so far.')) return;
+        if (sim.finishIfTimeUp()) return;
         btn.style.display = quit.style.display = 'none';
         sim.endGame(true);
     });
     btn.addEventListener('click', (e) => {
+        if (sim.gameState !== 'playing' || sim.finishIfTimeUp()) return;
         sim.paused = !sim.paused;
         e.target.textContent = sim.paused ? '▶ PLAY' : '⏸ PAUSE';
         e.target.classList.toggle('paused');
@@ -1357,6 +1619,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     if (chooseYes) {
         chooseYes.addEventListener('click', () => {
+            if (sim.gameState !== 'playing' || sim.finishIfTimeUp()) return;
             if (sim.pendingDecision) {
                 sim.spendMoney(sim.pendingDecision, true);
                 sim.pendingDecision = null;
@@ -1367,6 +1630,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     if (chooseNo) {
         chooseNo.addEventListener('click', () => {
+            if (sim.gameState !== 'playing' || sim.finishIfTimeUp()) return;
             if (sim.pendingDecision) {
                 sim.spendMoney(sim.pendingDecision, false);
                 sim.pendingDecision = null;

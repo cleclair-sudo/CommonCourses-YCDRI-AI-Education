@@ -35,6 +35,7 @@ class CourseExperience {
 
     showModuleSelection() {
         this.showingModuleSelection = true;
+        document.querySelector('.course-content').classList.add('selecting');
         const container = document.getElementById('modulesContainer');
         container.innerHTML = '';
         
@@ -123,6 +124,7 @@ class CourseExperience {
 
     loadModule(index) {
         this.showingModuleSelection = false;
+        document.querySelector('.course-content').classList.remove('selecting');
         this.currentModuleIndex = index;
         this.currentModule = this.course.modules[index];
         this.selectedAnswer = null;
@@ -312,14 +314,14 @@ class CourseExperience {
             return tips.length ? `<section class="sa-section"><h3>${s.title}</h3>${tips.map(item).join('')}</section>` : '';
         }).join('');
 
-        document.getElementById('questionTitle').textContent = m.plan_title || '📝 Your Personal AI Plan';
+        document.getElementById('questionTitle').textContent = m.plan_title || 'Your Personal AI Plan';
         document.getElementById('optionsContainer').innerHTML = `
             <div class="sa-plan">
                 ${lvl ? `<div class="sa-level"><span>You are:</span> <strong>${lvl.title}</strong><p>${lvl.text}</p></div>` : ''}
                 ${secs}
                 <div class="sa-nav">
                     <button class="btn btn-secondary" id="saRetake">↺ Start over</button>
-                    <button class="btn btn-secondary" id="saPrint">🖨️ Print my plan</button>
+                    <button class="btn btn-secondary" id="saPrint">Print my plan</button>
                     <button class="btn btn-primary" id="saDone">Back to modules</button>
                 </div>
             </div>

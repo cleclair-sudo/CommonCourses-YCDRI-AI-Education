@@ -11,7 +11,7 @@
     <!-- Top Bar -->
     <div class="top-bar">
         <div class="game-title">
-            <h1>🏙️ Data Center City Simulator</h1>
+            <h1>Data Center City Simulator</h1>
             <p>Manage a city with a new data center.</p>
         </div>
         
@@ -21,6 +21,7 @@
             <button id="muteBtn" class="mute-btn" type="button" title="The hum gets louder as the data center gets noisier"
                     data-src="{{ url_for('.static', filename='mayor/sounds/server-room.mp3') }}">🔊 Sound on</button>
             <span id="timeDisplay" class="time-display">Year 1</span>
+            <span id="timeLeft" class="time-display">Time left: 10:00</span>
             {% if show_toggle %}<button class="theme-toggle" id="themeToggle" type="button"></button>{% endif %}
         </div>
     </div>
@@ -32,12 +33,13 @@
             <!-- Notifications Overlay -->
             <div class="notifications-area">
                 <!-- Top Warning Box -->
-                <div class="top-warning" id="topWarning" style="display: none;">
+                <div class="top-warning" id="topWarning" style="display: none;" role="region" aria-labelledby="topWarningTitle">
                     <div class="warning-content">
                         <div class="warning-header">
                             <h3 id="topWarningTitle">⚠️ City Issue</h3>
                         </div>
                         <p id="topWarningText"></p>
+                        <p id="decisionHelp"></p>
                         <div class="warning-buttons" id="topWarningButtons">
                             <button class="btn-warning-approve">✓ Approve</button>
                             <button class="btn-warning-reject">✗ Reject</button>
@@ -61,23 +63,24 @@
 
             <!-- how-to-play card, goes away when they hit PLAY -->
             <div class="intro" id="intro">
-                <h2>🏙️ Data Center City Simulator</h2>
+                <h2>Data Center City Simulator</h2>
                 <p class="intro-lead">A data center has just been put in your city, and as the mayor, you need to help manage it.</p>
 
                 <div class="intro-grid">
                     <div class="intro-card">
                         <h3><span>1</span> The game</h3>
-                        <p>You're mayor for <b>5 years</b>. Each year the data center brings jobs - but also noise, pollution and heavy water and power use. Every choice you make changes your town.</p>
+                        <p>You're mayor for up to <b>5 years</b>. The game ends after at most <b>10 minutes</b>, including time spent paused or deciding. You might not reach Year 5.</p>
+                        <p>Each year the data center brings jobs - but also noise, pollution and heavy water and power use. Every choice you make changes your town.</p>
                         <p class="intro-tip">🔊 Turn your sound on to hear what the neighbors hear.</p>
                     </div>
                     <div class="intro-card">
                         <h3><span>2</span> Resident messages</h3>
-                        <p>Residents speak up in speech bubbles over their homes on the map. Read them - they tell you how people are feeling.</p>
+                        <p>Residents walk along the streets and speak up in speech bubbles on the map. Read them - they tell you how people are feeling.</p>
                         <div class="intro-bubble">😴 "That hum is all night, every night." - Neighbor</div>
                     </div>
                     <div class="intro-card">
                         <h3><span>3</span> Issues to approve</h3>
-                        <p>Problems pop up in a yellow box at the top. <b>Raise tax</b> to fix it, <b>cut a program</b> (like the library or buses) to pay for it, or <b>ignore</b> it and residents get unhappy. You have 20 seconds to decide.</p>
+                        <p>Problems pop up in a yellow box at the top. <b>Raise a tax or rate</b> to address it, <b>cut a program</b> (like the library or buses) to pay for it, or <b>ignore</b> it and residents get unhappy. City activity pauses while you decide, but the 10-minute clock keeps running.</p>
                         <div class="intro-issue">⚠️ Noise barriers: property tax up, or ignore?
                             <div><span class="yes">✓ Raise tax</span><span class="cut">✂️ Cut a program</span><span class="no">✗ Ignore</span></div>
                         </div>
@@ -85,6 +88,7 @@
                     <div class="intro-card">
                         <h3><span>4</span> City gauges <em>→</em></h3>
                         <p>The panel on the right tracks your town: <b>jobs</b>, <b>taxes</b>, <b>electric</b> and <b>sewer rates</b>, <b>happiness</b>, <b>pollution</b> and <b>water use</b>. Watch them change every year.</p>
+                        <p>Happiness is a game estimate, not a real survey. It changes with city problems and your choices.</p>
                     </div>
                 </div>
 
@@ -136,7 +140,7 @@
 
             <!-- Info -->
             <div class="game-info">
-                <p><small>Click buildings to see details • Game ends after Year 5</small></p>
+                <p><small>Click buildings to see details • Up to 5 years or 10 minutes</small></p>
             </div>
         </div>
     </div>

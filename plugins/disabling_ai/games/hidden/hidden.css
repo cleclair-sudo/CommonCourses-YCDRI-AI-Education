@@ -289,6 +289,24 @@
 .hd-sheet-app h3 { margin: 0 0 6px; }
 
 @media print {
-    .ph-top, .ph-guide-btns, nav, header, footer { display: none !important; }
-    .hd-sheet-app { border: 1px solid #999; background: #fff; color: #000; break-inside: avoid; }
+    @page { margin: 0.75in; }
+    body { background: #fff; color: #000; font: 12pt Arial, sans-serif; }
+    .ph-top, #finish > :not(.hd-handout) { display: none !important; }
+    .ph-page { max-width: none; margin: 0; padding: 0; color: #000; font-size: 12pt; }
+    .hd-handout { text-align: left; }
+    .ph-finish .hd-handout h2 { margin: 0 0 18pt; color: #000; font-size: 16pt; }
+    .hd-sheet { display: block; max-width: none; margin: 0; }
+    .hd-sheet-app {
+        padding: 0;
+        margin: 0 0 16pt;
+        border: 0;
+        border-radius: 0;
+        background: #fff;
+        color: #000;
+        font-size: 12pt;
+        break-inside: avoid;
+    }
+    .hd-sheet-app h3 { margin: 0 0 6pt; font-size: 13pt; }
+    .ph-finish .hd-sheet-app p { max-width: none; margin: 0 0 6pt; }
+    .hd-stars { display: none; }
 }
