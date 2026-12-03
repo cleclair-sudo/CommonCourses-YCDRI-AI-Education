@@ -28,9 +28,23 @@
         <div class="module-header">
             <h2>{{ current_module.title }}</h2>
             <p>Your boss has asked you to get these tasks done. Which ones would you use AI for?</p>
+            <p>Please note: No real AI is used in this program. This is just an example.</p>
+
         </div>
 
         <div class="simulator-layout">
+            <section class="tasks-panel" aria-labelledby="tasksTitle">
+                <div class="tasks-heading">
+                    <img class="tasks-photo" src="{{ url_for('.static', filename='simulator/office-desk.jpg') }}" alt="">
+                    <div>
+                        <h3 id="tasksTitle">Your tasks</h3>
+                        <span id="taskProgress">0 done</span>
+                    </div>
+                </div>
+                <div id="taskList" class="task-list"></div>
+                <button id="viewSummary" class="choice-button view-summary" type="button" hidden>View summary</button>
+            </section>
+
             <section class="assistant-panel" aria-labelledby="assistantTitle">
                 <div class="assistant-header">
                     <span class="assistant-avatar" aria-hidden="true">✦</span>
@@ -39,48 +53,77 @@
                         <p>Practice chat · responses are examples, not real AI</p>
                     </div>
                 </div>
-
                 <div id="chat" class="chat" aria-live="polite">
                     <div class="chat-message assistant-message">
                         Your boss has given you a list of tasks. Choose whether to use AI or handle each one another way.
                     </div>
                 </div>
-
-                <div class="tasks-heading">
-                    <h3>Your tasks</h3>
-                    <span id="taskProgress">0 done</span>
-                </div>
-                <div id="taskList" class="task-list"></div>
-                <div id="finish" class="finish" hidden>
-                    <p id="finishText"></p>
-                    <button id="restart" class="choice-button" type="button">Start over</button>
-                </div>
+                <form id="messageForm" class="message-form">
+                    <label for="messageInput">Message</label>
+                    <textarea id="messageInput" rows="2" readonly aria-describedby="messageStatus" placeholder="Choose a task to prepare a message"></textarea>
+                    <div class="message-actions">
+                        <p id="messageStatus" role="status">Choose a task to prepare a message.</p>
+                        <button id="cancelMessage" class="choice-button" type="button" hidden>Cancel</button>
+                        <button id="sendMessage" class="choice-button primary" type="submit" disabled>Send</button>
+                    </div>
+                </form>
+                <p class="resource-note">These are based on published benchmarks and estimates, not measurements of your choices. The same text-prompt benchmark is used for each text task; longer documents may use more. Actual use varies by model, hardware and location. Other ways of doing a task may also use resources.</p>
+                <p class="resource-note">The sums combine examples from different studies with different methods, not one service's actual footprint. Partial totals leave out unavailable figures. The image and video studies measured hardware energy, the transcription estimate excludes data center cooling, and Google's text example includes data center overhead.</p>
+                <p class="resource-note">For images, transcription and video, water is estimated by applying Google's average cooling-water rate to energy figures from other studies. This is a hypothetical on-site estimate, not a measurement; it excludes water used to generate electricity and make equipment.</p>
+                <p class="resource-note">Comparisons use a 500 mL water bottle, an approximate 3.75 Wh alkaline AA battery, and 400 g of tailpipe CO₂ per mile for an average gasoline vehicle. Battery capacity and vehicle emissions vary; driving distances are an extrapolation.</p>
+                <details class="resource-sources">
+                    <summary>Sources and how the examples were calculated</summary>
+                    <ul>
+                        <li><a href="https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference" target="_blank" rel="noopener noreferrer">Google, Gemini text prompts (2025)</a>: median 0.24 Wh, 0.26 mL water and 0.03 g CO₂e per prompt. Google's estimates have not been independently verified.</li>
+                        <li><a href="https://arxiv.org/html/2311.16863v2" target="_blank" rel="noopener noreferrer">Luccioni, Jernite and Strubell, image generation (2024)</a>: mean 2.907 kWh per 1,000 images, or 2.907 Wh per image, across the models studied.</li>
+                        <li><a href="https://projetcelsius.com/en/ai/database/machine/transcribe-a-minute-of-audio/" target="_blank" rel="noopener noreferrer">Projet Celsius, audio transcription (2026)</a>: an estimate of 0.38 Wh and 0.17 g CO₂e per minute, multiplied by 10. The source gives an energy range of 0.16–0.65 Wh per minute.</li>
+                        <li><a href="https://projetcelsius.com/en/blog/ai-video-environmental-impact/" target="_blank" rel="noopener noreferrer">Projet Celsius, video generation (2026)</a>: approximately 25 Wh and 12 g CO₂e for a roughly 6-second, 480p video, using the median of seven open models. Carbon is estimated using world-average electricity; the figures cover server electricity, not cooling or manufacturing. They are not measurements of a Facebook or commercial service.</li>
+                    </ul>
+                    <p>Water for images, transcription and video uses <a href="https://projetcelsius.com/en/ai/database/units/on-site-cooling-water/" target="_blank" rel="noopener noreferrer">Projet Celsius's reported Google rate of 1.15 L per kWh</a> (1.15 mL per Wh). Multiplying by the energy examples gives approximately 3.34 mL per image, 4.37 mL for 10 minutes of transcription, and 28.75 mL per video.</p>
+                    <p>The <a href="https://calculatorcentrum.com/iot/battery-capacities/" target="_blank" rel="noopener noreferrer">AA battery comparison</a> assumes 1.5 V and 2,500 mAh. The <a href="https://www.epa.gov/greenvehicles/greenhouse-gas-emissions-typical-passenger-vehicle" target="_blank" rel="noopener noreferrer">EPA's vehicle estimate</a> is about 400 g of tailpipe CO₂ per mile.</p>
+                </details>
+                <template id="flyerExample">
+                    <figure class="flyer-example">
+                        <img src="{{ url_for('.static', filename='simulator/community-garden.jpg') }}" alt="People planting flowers in a community garden">
+                        <figcaption>
+                            <strong>Community Garden Day</strong>
+                            <span>Company volunteer event</span>
+                            <small>Example flyer made for this activity</small>
+                        </figcaption>
+                    </figure>
+                </template>
+                <template id="videoExample">
+                    <figure class="flyer-example">
+                        <video controls preload="metadata" playsinline aria-label="Stock footage of community garden volunteers">
+                            <source src="{{ url_for('.static', filename='simulator/garden-video.webm') }}" type="video/webm">
+                            Your browser cannot play this video. <a href="https://commons.wikimedia.org/wiki/File:People%27s_Garden_Volunteers_(20220922-FPAC-LSC-0005).webm" target="_blank" rel="noopener noreferrer">View the footage on Wikimedia Commons.</a>
+                        </video>
+                        <figcaption>
+                            <strong>Community Garden Day</strong>
+                            <span>Company volunteer event</span>
+                            <small>Stock footage by <a href="https://commons.wikimedia.org/wiki/File:People%27s_Garden_Volunteers_(20220922-FPAC-LSC-0005).webm" target="_blank" rel="noopener noreferrer">USDA</a>, not AI-generated. Resource estimates are for a separate, roughly 6-second AI video.</small>
+                        </figcaption>
+                    </figure>
+                </template>
             </section>
 
-            <aside class="resource-panel" aria-labelledby="resourceTitle">
-                <h3 id="resourceTitle">Resource counter</h3>
-                <p class="resource-intro">The counter adds up the AI tasks you choose.</p>
-                <div class="resource-meters">
-                    <div class="meter">
-                        <span>Water</span>
-                        <strong id="waterValue">0 bottles</strong>
-                    </div>
-                    <div class="meter">
-                        <span>Energy</span>
-                        <strong id="batteryValue">0 AA batteries</strong>
-                    </div>
-                    <div class="meter">
-                        <span>Carbon</span>
-                        <strong id="carbonValue">0 kg CO₂e</strong>
-                    </div>
-                </div>
-                <p id="resourceStatus" class="resource-status" aria-live="polite">No AI tasks yet.</p>
-                <p class="resource-note">These are illustrative numbers, not measurements or reliable estimates of real AI usage. Actual usage varies by service, hardware and location.</p>
-                <p class="resource-note">Choosing another way adds no AI usage here; it does not mean that option uses no resources.</p>
-            </aside>
         </div>
     </main>
 </div>
+
+<dialog id="summary" class="summary-dialog" aria-labelledby="summaryTitle">
+    <button id="closeSummary" class="summary-close" type="button" aria-label="Close summary">×</button>
+    <h2 id="summaryTitle">Your task summary</h2>
+    <p id="summaryText"></p>
+    <ul id="summaryTasks" class="summary-tasks"></ul>
+    <h3>Total simulated AI resources</h3>
+    <p id="summaryTotals" class="summary-resources"></p>
+    <p class="resource-note">These are illustrative estimates, not actual measurements. Choices without AI add no AI usage here; they may still use resources. Partial totals leave out unavailable figures.</p>
+    <div class="summary-actions">
+        <a class="choice-button primary" href="{{ course.modules[1].game_url }}">Next module</a>
+        <button id="restart" class="choice-button" type="button">Play again</button>
+    </div>
+</dialog>
 
 <script>
     const currentModule = {{ current_module | tojson }};
