@@ -125,6 +125,8 @@
 .m-acct { display: flex; gap: 8px; align-items: center; font-size: 22px; margin-bottom: 8px; }
 .m-acct span { font-size: 13px; line-height: 1.2; }
 .m-nav { padding: 4px 8px; border-radius: 6px; font-size: 13px; }
+.m-nav .siri-mark { width: 14px; height: 14px; }
+.m-row .siri-mark { width: 18px; height: 18px; }
 .m-nav.on { background: #0a64d6; color: #fff; }
 .m-body { flex: 1; padding: 14px 20px; background: #f5f4f7; }
 .m-body h3 { margin: 0 0 14px; font-size: 16px; }

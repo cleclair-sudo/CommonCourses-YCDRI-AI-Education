@@ -103,6 +103,7 @@ class CitySkylinesSim {
         this.lastFrameTime = null;
         this.issues = [];
         this.activeIssues = [];
+        this.queuedIssues = [];
         this.publicMessages = [];
         this.messageClock = 0;
         this.residentMessageIndex = 0;
@@ -214,7 +215,7 @@ class CitySkylinesSim {
                    finding: 'Oklahoma City planners overwhelmed by data center applications.' }
         };
         
-        // smaller costs that pop up every ~15s between the yearly ones (these can repeat)
+        // smaller costs between the yearly ones (these can repeat)
         this.smallIssueIdx = 0;
         this.bigDone = new Set();
         this.unfixed = 0;
@@ -624,7 +625,7 @@ class CitySkylinesSim {
                     // Noise pollution affecting sleep/health
                     if (this.stats.noise > 40 && this.once('noise_residential')) {
                         b.issues.push('noise_residential');
-                        this.activeIssues.push({
+                        this.queuedIssues.push({
                             type: 'noise',
                             buildingId: b.id,
                             taxIncrease: 0.08,
@@ -637,7 +638,7 @@ class CitySkylinesSim {
                     // Electricity rate pressure from DC power consumption
                     if (this.stats.pollution > 35 && this.once('power_pressure')) {
                         b.issues.push('power_pressure');
-                        this.activeIssues.push({
+                        this.queuedIssues.push({
                             type: 'pollution',
                             buildingId: b.id,
                             taxIncrease: 0.4,
@@ -650,7 +651,7 @@ class CitySkylinesSim {
                     // Property value decline & tax burden shift
                     if (b.happiness < 30 && this.once('property_burden')) {
                         b.issues.push('property_burden');
-                        this.activeIssues.push({
+                        this.queuedIssues.push({
                             type: 'unhappy',
                             buildingId: b.id,
                             taxIncrease: 0.15,
@@ -667,7 +668,7 @@ class CitySkylinesSim {
                     // Industrial electricity rate impacts
                     if (this.year > 1 && this.once('industrial_power')) {
                         b.issues.push('industrial_power');
-                        this.activeIssues.push({
+                        this.queuedIssues.push({
                             type: 'pollution',
                             buildingId: b.id,
                             taxIncrease: 0.3,
@@ -680,7 +681,7 @@ class CitySkylinesSim {
                     // Water/sewer rate pressure from massive consumption
                     if (this.stats.water > 80 && this.once('sewer_pressure')) {
                         b.issues.push('sewer_pressure');
-                        this.activeIssues.push({
+                        this.queuedIssues.push({
                             type: 'water',
                             buildingId: b.id,
                             taxIncrease: 0.25,
@@ -693,7 +694,7 @@ class CitySkylinesSim {
                     // Employee turnover from noise/conditions
                     if (this.stats.noise > 50 && this.once('employee_turnover')) {
                         b.issues.push('employee_turnover');
-                        this.activeIssues.push({
+                        this.queuedIssues.push({
                             type: 'unhappy',
                             buildingId: b.id,
                             taxIncrease: 0.2,
@@ -710,7 +711,7 @@ class CitySkylinesSim {
                     // Water resource competition - critical issue
                     if (this.stats.water > 75 && this.once('water_competition')) {
                         b.issues.push('water_competition');
-                        this.activeIssues.push({
+                        this.queuedIssues.push({
                             type: 'pollution',
                             buildingId: b.id,
                             taxIncrease: 0.2,
@@ -723,7 +724,7 @@ class CitySkylinesSim {
                     // Industrial power costs
                     if (this.stats.pollution > 40 && this.once('industrial_costs')) {
                         b.issues.push('industrial_costs');
-                        this.activeIssues.push({
+                        this.queuedIssues.push({
                             type: 'pollution',
                             buildingId: b.id,
                             taxIncrease: 0.2,
@@ -738,7 +739,7 @@ class CitySkylinesSim {
                 // Job displacement concerns (all types)
                 if (this.year > 2 && this.stats.jobs > 500 && this.once('job_displacement')) {
                     b.issues.push('job_displacement');
-                    this.activeIssues.push({
+                    this.queuedIssues.push({
                         type: 'unhappy',
                         buildingId: b.id,
                         taxIncrease: 0.06,
@@ -1016,6 +1017,7 @@ class CitySkylinesSim {
                 this.addSmallIssue();
             }
         }, this.smallIssueSecs * 1000);
+        this.addSmallIssue();
         this.updateUI();
         this.updateTimeLeft();
         this.showYearUpdate();
@@ -1044,11 +1046,10 @@ class CitySkylinesSim {
     
     addSmallIssue() {
         // don't pile them up if the player hasn't answered yet
-        if (this.activeIssues.length >= 2) return;
+        if (this.activeIssues.length || this.pendingDecision || this.queuedIssues.length) return;
         // small ones loop back around, they can repeat
         const pick = this.smallIssues[this.smallIssueIdx % this.smallIssues.length];
         this.smallIssueIdx++;
-        if (this.activeIssues.some(i => i.message === pick.message)) return;
         this.activeIssues.push({ ...pick });
         this.updateUI();
     }
@@ -1263,6 +1264,10 @@ class CitySkylinesSim {
         document.getElementById('waterValue').textContent = this.stats.water + '%';
         document.getElementById('timeDisplay').textContent = `Year ${this.year}`;
         
+        if (!this.activeIssues.length && !this.pendingDecision && this.queuedIssues.length) {
+            this.activeIssues.push(this.queuedIssues.shift());
+        }
+
         // Show first pending issue as decision in top warning box
         if (this.activeIssues.length > 0 && !this.pendingDecision) {
             this.pendingDecision = this.activeIssues[0];

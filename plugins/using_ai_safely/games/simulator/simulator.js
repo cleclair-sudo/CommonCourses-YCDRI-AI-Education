@@ -1,226 +1,409 @@
-// Interactive task simulator - shows real-time resource usage
-// This got pretty complicated but basically it animates resource bars while tasks run
+const WATER_PER_WH = 1.15;
+const IMAGE_ENERGY = 2.907;
+const TRANSCRIPTION_ENERGY = 3.8;
+const VIDEO_ENERGY = 25;
+const BOTTLE_ML = 500;
+const AA_BATTERY_WH = 3.75;
+const CARBON_PER_MILE = 400;
 
-// no plastic water bottle emoji exists (🍾 is champagne) so here's a little drawn one
-const BOTTLE = `<svg class="bottle" viewBox="0 0 20 40" width="18" height="36" aria-label="water bottle">
-    <rect x="7" y="1" width="6" height="4" rx="1" fill="#1e6fd9"/>
-    <path d="M6 5h8v3l3 4v25a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V12l3-4z" fill="#bfe3ff" stroke="#3b8fe0" stroke-width="1.2"/>
-    <rect x="3.6" y="18" width="12.8" height="8" fill="#3b8fe0" opacity="0.85"/>
-    <path d="M4 28h12v9a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 4 37z" fill="#7cc4ff" opacity="0.6"/>
-</svg>`;
+const BENCHMARKS = {
+    text: {
+        water: 0.26, energy: 0.24, carbon: 0.03
+    },
+    image: {
+        water: IMAGE_ENERGY * WATER_PER_WH, energy: IMAGE_ENERGY, carbon: null
+    },
+    transcription: {
+        water: TRANSCRIPTION_ENERGY * WATER_PER_WH, energy: TRANSCRIPTION_ENERGY, carbon: 1.7
+    },
+    video: {
+        water: VIDEO_ENERGY * WATER_PER_WH, energy: VIDEO_ENERGY, carbon: 12
+    }
+};
+
+const TASKS = [
+    {
+        id: 'task_1', benchmark: 'text', name: 'Email a client about a meeting', other: 'Write it yourself',
+        prompt: 'Draft a short email to a client to schedule a meeting.',
+        reply: 'Example draft: Hi, are you available to meet next week? Let me know what works for you. Thanks!'
+    },
+    {
+        id: 'task_2', benchmark: 'image', name: 'Make a flyer for a company event', other: 'Make it yourself',
+        prompt: 'Create a flyer for our company community garden event.',
+        reply: 'Here is a sample flyer made ahead of time for this activity. No image was generated during your turn.',
+        example: 'flyerExample'
+    },
+    {
+        id: 'task_3', benchmark: 'text', name: 'Look up a meeting term', other: 'Look it up yourself',
+        prompt: 'What does "agenda" mean in a meeting?',
+        reply: 'Example answer: An agenda is a list of topics to discuss during a meeting.'
+    },
+    {
+        id: 'task_4', benchmark: 'text', name: 'Explain workplace phishing risks', other: 'Use other sources',
+        prompt: 'Explain phishing risks to coworkers and suggest ways to spot suspicious emails.',
+        reply: 'Example answer: Phishing emails try to trick people into sharing information or opening harmful links. Check the sender, be wary of urgent requests and verify unusual requests another way.'
+    },
+    {
+        id: 'task_5', benchmark: 'transcription', name: 'Transcribe a 10-minute meeting recording', other: 'Transcribe it yourself',
+        prompt: 'Transcribe this meeting recording.',
+        reply: 'Example transcript: "We will follow up with the client next week." No recording was uploaded or transcribed here.'
+    },
+    {
+        id: 'task_6', benchmark: 'text', name: 'Translate a work document', other: 'Use another option',
+        prompt: 'Translate this work document into Spanish.',
+        reply: 'Example translation: "Good morning" becomes "Buenos días." No document was uploaded here.'
+    },
+    {
+        id: 'task_7', benchmark: 'video', name: 'Create a video ad for Facebook', other: 'Make it yourself',
+        prompt: 'Create a 6-second video ad for our company community garden event to post on Facebook.',
+        reply: 'Here is a sample using stock footage. No video was generated in this activity.',
+        example: 'videoExample'
+    }
+];
 
 class ResourceSimulator {
-    constructor(courseData, moduleData) {
-        this.course = courseData;
-        this.module = moduleData;
-        this.running = false;
-        this.done = new Set();
-        
-        this.setup();
-    }
-
-    setup() {
-        this.drawTasks();
-        this.attachListeners();
-    }
-
-    drawTasks() {
-        const container = document.getElementById('taskListContainer');
-        container.innerHTML = '';
-
-        const list = document.createElement('div');
-        list.className = 'task-list';
-
-        this.module.tasks.forEach((t) => {
-            const card = document.createElement('div');
-            card.className = 'task-card';
-            if (this.done.has(t.id)) card.classList.add('completed');
-            card.setAttribute('data-task-id', t.id);
-
-            card.innerHTML = `
-                <div class="task-icon">${t.icon}</div>
-                <div class="task-info">
-                    <h3>${t.name}</h3>
-                    <p>${t.description}</p>
-                    <span class="task-duration">⏱️ ${t.duration}s</span>
-                </div>
-                <div class="task-arrow">→</div>
-            `;
-
-            card.onclick = () => this.runTask(t);
-            list.appendChild(card);
+    constructor(module) {
+        this.tasks = TASKS.map(item => {
+            const task = module.tasks.find(entry => entry.id === item.id);
+            if (!task) throw new Error(`Missing simulator task: ${item.id}`);
+            return { ...task, ...item };
         });
-
-        container.appendChild(list);
-    }
-
-    runTask(task) {
-        if (this.running) return;
-
-        this.running = true;
-        this.showPanel(task);
-        this.animateResources(task);
-    }
-
-    showPanel(task) {
-        const panel = document.getElementById('resourcePanel');
-        panel.classList.add('active');
-
-        panel.querySelector('.resource-task-name').textContent = task.name;
-        panel.querySelector('.resource-task-desc').textContent = task.description;
-
-        // Reset the icon rows
-        ['waterIcons', 'batteryIcons', 'carbonIcons'].forEach(id => document.getElementById(id).innerHTML = '');
-
-        document.getElementById('waterValue').textContent = '0';
-        document.getElementById('batteryValue').textContent = '0';
-        document.getElementById('carbonValue').textContent = '0 kg';
-    }
-
-    // draw n whole icons (rounded). only adds the new ones so they pop in one at a time
-    drawIcons(id, icon, amt, final) {
-        const row = document.getElementById(id);
-        const n = Math.round(amt);
-        if (n === 0) {
-            row.innerHTML = final && amt > 0 ? '<span class="less-than">less than 1</span>' : '';
-            return;
-        }
-        if (row.querySelector('.less-than')) row.innerHTML = '';
-        while (row.children.length < n) {
-            const s = document.createElement('span');
-            s.innerHTML = icon;
-            row.appendChild(s);
-        }
-    }
-
-    animateResources(task) {
-        const dur = task.duration * 1000;
-        const start = Date.now();
-        const res = task.resources;
-        const co2 = parseFloat(res.carbonFootprint) || 0;
-
-        const animate = () => {
-            const elapsed = Date.now() - start;
-            const progress = Math.min(elapsed / dur, 1);
-            const fin = progress >= 1;
-
-            const water = progress * res.waterBottles;
-            const battery = progress * res.aaBatteries;
-            const carbon = progress * co2;
-
-            this.drawIcons('waterIcons', BOTTLE, water, fin);
-            this.drawIcons('batteryIcons', '🔋', battery, fin);
-            this.drawIcons('carbonIcons', '☁️', carbon, fin);
-
-            // exact numbers next to the label
-            document.getElementById('waterValue').textContent = +water.toFixed(2) + ' bottles';
-            document.getElementById('batteryValue').textContent = +battery.toFixed(3) + ' AAs';
-            document.getElementById('carbonValue').textContent = +carbon.toFixed(3) + ' kg';
-
-            const statusBox = document.querySelector('.ai-processing-status');
-            if (progress < 0.5) {
-                statusBox.textContent = '⚙️ Processing...';
-            } else if (progress < 0.9) {
-                statusBox.textContent = '📊 Finalizing...';
-            } else {
-                statusBox.textContent = '✅ Complete!';
-            }
-
-            if (progress < 1) {
-                requestAnimationFrame(animate);
-            } else {
-                this.onTaskComplete(task);
-            }
-        };
-
-        animate();
-    }
-
-    onTaskComplete(task) {
-        this.running = false;
-        this.done.add(task.id);
-
-        const details = document.querySelector('.resource-details');
-        details.innerHTML = `
-            <div class="task-complete-info">
-                <h3>✨ Nice one!</h3>
-                <p class="feedback">${task.feedback}</p>
-                
-                <div class="comparison-box">
-                    <strong>📊 Real comparison:</strong>
-                    <div class="comparison-items">
-                        <div class="comparison-item">
-                            <span class="comparison-icon">🔋</span>
-                            <span>${task.comparison.batteries}</span>
-                        </div>
-                        <div class="comparison-item">
-                            <span class="comparison-icon">💧</span>
-                            <span>${task.comparison.water}</span>
-                        </div>
-                        <div class="comparison-item">
-                            <span class="comparison-icon">🌍</span>
-                            <span>${task.comparison.carbon}</span>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="lesson-box">
-                    <strong>💡 Lesson:</strong>
-                    <p>${task.lesson}</p>
-                </div>
-            </div>
-        `;
-
-        this.drawTasks();
-
-        setTimeout(() => {
-            if (this.done.size === this.module.tasks.length) {
-                this.allDone();
-            } else {
-                this.reset();
-            }
-        }, 2000);
+        this.chat = document.getElementById('chat');
+        this.list = document.getElementById('taskList');
+        this.restartButton = document.getElementById('restart');
+        this.summary = document.getElementById('summary');
+        this.summaryTasks = document.getElementById('summaryTasks');
+        this.summaryTotals = document.getElementById('summaryTotals');
+        this.viewSummaryButton = document.getElementById('viewSummary');
+        this.viewSummaryButton.addEventListener('click', () => this.summary.showModal());
+        document.getElementById('closeSummary').addEventListener('click', () => this.summary.close());
+        this.summary.addEventListener('close', () => {
+            if (this.done.size === this.tasks.length) this.viewSummaryButton.focus();
+        });
+        this.messageInput = document.getElementById('messageInput');
+        this.messageStatus = document.getElementById('messageStatus');
+        this.sendButton = document.getElementById('sendMessage');
+        this.cancelButton = document.getElementById('cancelMessage');
+        document.getElementById('messageForm').addEventListener('submit', event => {
+            event.preventDefault();
+            this.sendMessage();
+        });
+        this.cancelButton.addEventListener('click', () => this.cancelMessage());
+        this.restartButton.addEventListener('click', () => {
+            this.reset();
+            this.focusNext();
+        });
+        this.reset();
     }
 
     reset() {
-        setTimeout(() => {
-            document.getElementById('resourcePanel').classList.remove('active');
-        }, 2500);
+        clearTimeout(this.draftTimer);
+        if (this.summary.open) this.summary.close();
+        this.pendingTask = null;
+        this.messageInput.value = '';
+        this.messageStatus.textContent = 'Choose a task to prepare a message.';
+        this.sendButton.disabled = true;
+        this.cancelButton.hidden = true;
+        this.viewSummaryButton.hidden = true;
+        this.done = new Map();
+        this.running = false;
+        this.totals = {
+            water: 0, energy: 0, carbon: 0,
+            waterKnown: 0, carbonKnown: 0, waterMissing: 0, carbonMissing: 0
+        };
+        this.chat.innerHTML = '';
+        this.addMessage('Your boss has given you a list of tasks. Choose whether to use AI or handle each one another way.');
+        this.drawTasks();
     }
 
-    allDone() {
-        const modal = document.getElementById('moduleCompleteModal');
-        const summary = modal.querySelector('.complete-summary');
-        
-        summary.innerHTML = `
-            <h2>🎉 All done!</h2>
-            <p>${this.module.summary}</p>
-            <div class="stats-grid">
-                <div class="stat-box">
-                    <span class="stat-label">Tasks Done</span>
-                    <span class="stat-value">${this.done.size}/${this.module.tasks.length}</span>
-                </div>
-                <div class="stat-box">
-                    <span class="stat-label">Total CO₂</span>
-                    <span class="stat-value">${this.calcCarbon()} kg</span>
-                </div>
-            </div>
-        `;
+    drawTasks() {
+        this.list.innerHTML = '';
+        this.tasks.forEach(task => {
+            const choice = this.done.get(task.id);
+            const card = document.createElement('div');
+            card.className = 'task-card';
+            const heading = document.createElement('div');
+            heading.className = 'task-name';
+            heading.textContent = `${task.icon} ${task.name}`;
+            card.appendChild(heading);
 
-        modal.classList.add('active');
-    }
-
-    calcCarbon() {
-        let total = 0;
-        this.done.forEach(taskId => {
-            const t = this.module.tasks.find(x => x.id === taskId);
-            // carbonFootprint is a string like '0.08 kg CO2e'
-            if (t) total += parseFloat(t.resources.carbonFootprint) || 0;
+            if (choice) {
+                const result = document.createElement('p');
+                result.className = 'task-result';
+                result.textContent = choice === 'ai' ? 'Chose AI' : 'Chose another way';
+                card.appendChild(result);
+            } else {
+                const actions = document.createElement('div');
+                actions.className = 'task-actions';
+                actions.appendChild(this.makeButton('Use AI', task, 'ai'));
+                actions.appendChild(this.makeButton(task.other, task, 'other'));
+                card.appendChild(actions);
+            }
+            this.list.appendChild(card);
         });
-        return total.toFixed(2);
+        document.getElementById('taskProgress').textContent = `${this.done.size} of ${this.tasks.length} done`;
     }
 
-    attachListeners() {
-        // Event listeners handled inline - kept it simple
+    makeButton(label, task, choice) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = choice === 'ai' ? 'choice-button primary' : 'choice-button';
+        button.textContent = label;
+        button.setAttribute('aria-label', `${label}: ${task.name}`);
+        button.disabled = this.running;
+        button.addEventListener('click', event => this.choose(task, choice, event.detail === 0));
+        return button;
+    }
+
+    choose(task, choice, keyboard) {
+        if (this.running || this.done.has(task.id)) return;
+
+        if (choice === 'other') {
+            this.done.set(task.id, choice);
+            this.addMessage(`${task.name}: ${task.other}.`, 'user');
+            this.addMessage('No AI usage added for this choice.');
+            this.drawTasks();
+            this.checkFinished();
+            if (keyboard) this.focusNext();
+            return;
+        }
+
+        this.running = true;
+        this.drawTasks();
+        this.prepareMessage(task, keyboard);
+    }
+
+    prepareMessage(task, keyboard) {
+        this.pendingTask = task;
+        this.pendingKeyboard = keyboard;
+        this.messageInput.value = '';
+        this.messageStatus.textContent = 'Preparing your message...';
+        this.sendButton.disabled = true;
+        this.cancelButton.hidden = false;
+        if (keyboard) this.messageInput.focus();
+
+        const chars = Array.from(task.prompt);
+        let count = 0;
+        const finish = () => {
+            this.messageInput.value = task.prompt;
+            this.messageStatus.textContent = "This prepared message can't be edited. Press Send to continue.";
+            this.sendButton.disabled = false;
+            if (keyboard && document.activeElement === this.messageInput) this.sendButton.focus();
+        };
+
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            finish();
+            return;
+        }
+
+        const type = () => {
+            count = Math.min(count + 3, chars.length);
+            this.messageInput.value = chars.slice(0, count).join('');
+            this.messageInput.scrollTop = this.messageInput.scrollHeight;
+            if (count === chars.length) {
+                finish();
+                return;
+            }
+            this.draftTimer = setTimeout(type, 50);
+        };
+        type();
+    }
+
+    cancelMessage() {
+        clearTimeout(this.draftTimer);
+        this.pendingTask = null;
+        this.messageInput.value = '';
+        this.messageStatus.textContent = 'Choose a task to prepare a message.';
+        this.sendButton.disabled = true;
+        this.cancelButton.hidden = true;
+        this.running = false;
+        this.drawTasks();
+        this.focusNext();
+    }
+
+    sendMessage() {
+        if (!this.pendingTask || this.sendButton.disabled) return;
+        const task = this.pendingTask;
+        const keyboard = this.pendingKeyboard || document.activeElement === this.sendButton;
+        this.pendingTask = null;
+        this.messageInput.value = '';
+        this.messageStatus.textContent = 'Waiting for the example response.';
+        this.sendButton.disabled = true;
+        this.cancelButton.hidden = true;
+        this.done.set(task.id, 'ai');
+        this.drawTasks();
+        this.addMessage(task.prompt, 'user');
+        const pending = this.addMessage('Thinking...');
+        this.runTask(task, keyboard, pending);
+    }
+
+    runTask(task, keyboard, pending) {
+        const added = BENCHMARKS[task.benchmark];
+        setTimeout(() => {
+            pending.remove();
+            this.typeMessage([{ text: task.reply }], 'assistant', () => {
+                this.addToTotals(added);
+                const parts = [
+                    { text: 'Simulated resources used:', bold: true },
+                    { text: `\n${this.formatResources(added)}\n\n` },
+                    { text: 'Sum of examples so far:', bold: true },
+                    { text: `\n${this.formatTotals()}` }
+                ];
+                this.typeMessage(parts, 'resource', () => {
+                    this.running = false;
+                    this.messageStatus.textContent = 'Choose a task to prepare a message.';
+                    this.drawTasks();
+                    this.checkFinished();
+                    if (keyboard) this.focusNext();
+                });
+            }, task.example);
+        }, 1200);
+    }
+
+    typeMessage(parts, sender, onComplete, exampleId = null) {
+        const message = this.addMessage('', sender, true);
+        const chunks = parts.map(part => {
+            const element = document.createElement(part.bold ? 'strong' : 'span');
+            message.appendChild(element);
+            return { element, chars: Array.from(part.text) };
+        });
+        let current = 0;
+        let count = 0;
+
+        const finish = () => {
+            const complete = message.cloneNode(true);
+            complete.removeAttribute('aria-hidden');
+            if (exampleId) {
+                const example = document.getElementById(exampleId);
+                complete.appendChild(example.content.cloneNode(true));
+            }
+            message.replaceWith(complete);
+            this.chat.scrollTop = this.chat.scrollHeight;
+            onComplete();
+        };
+
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            chunks.forEach(chunk => {
+                chunk.element.textContent = chunk.chars.join('');
+            });
+            finish();
+            return;
+        }
+
+        const type = () => {
+            const chunk = chunks[current];
+            count = Math.min(count + 3, chunk.chars.length);
+            chunk.element.textContent = chunk.chars.slice(0, count).join('');
+            this.chat.scrollTop = this.chat.scrollHeight;
+            if (count === chunk.chars.length) {
+                current++;
+                count = 0;
+            }
+            if (current < chunks.length) {
+                setTimeout(type, 50);
+            } else {
+                finish();
+            }
+        };
+        type();
+    }
+
+    focusNext() {
+        if (this.summary.open) return;
+        const next = this.list.querySelector('button') || this.restartButton;
+        next.focus();
+    }
+
+    addToTotals(resources) {
+        this.totals.energy += resources.energy;
+        for (const key of ['water', 'carbon']) {
+            if (resources[key] === null) {
+                this.totals[`${key}Missing`]++;
+            } else {
+                this.totals[key] += resources[key];
+                this.totals[`${key}Known`]++;
+            }
+        }
+    }
+
+    formatResources(resources) {
+        const water = resources.water === null ? 'not available' : this.formatWater(resources.water);
+        const carbon = resources.carbon === null ? 'not available' : this.formatCarbon(resources.carbon);
+        return `Water: ${water}\nEnergy: ${this.formatEnergy(resources.energy)}\nCarbon: ${carbon}`;
+    }
+
+    formatTotals() {
+        const totals = this.totals;
+        const water = totals.waterKnown
+            ? this.formatWater(totals.water) + (totals.waterMissing ? ' (partial)' : '')
+            : 'not available';
+        const carbon = totals.carbonKnown
+            ? this.formatCarbon(totals.carbon) + (totals.carbonMissing ? ' (partial)' : '')
+            : 'not available';
+        return `Water: ${water}\nEnergy: ${this.formatEnergy(totals.energy)}\nCarbon: ${carbon}`;
+    }
+
+    formatWater(water) {
+        const percent = this.formatPercent(water / BOTTLE_ML);
+        return `~${+water.toFixed(2)} mL (~${percent}% of a standard water bottle)`;
+    }
+
+    formatEnergy(energy) {
+        const percent = this.formatPercent(energy / AA_BATTERY_WH);
+        return `~${+energy.toFixed(2)} Wh (~${percent}% of an AA battery's energy)`;
+    }
+
+    formatCarbon(carbon) {
+        const inches = carbon / CARBON_PER_MILE * 63360;
+        const distance = inches < 12
+            ? `${+inches.toFixed(1)} inches`
+            : `${+(inches / 12).toFixed(1)} feet`;
+        return `~${+carbon.toFixed(2)} g CO₂e (similar to tailpipe CO₂ from driving ~${distance})`;
+    }
+
+    formatPercent(fraction) {
+        const percent = fraction * 100;
+        return percent < 1 ? +percent.toFixed(2) : +percent.toFixed(1);
+    }
+
+    addMessage(text, sender = 'assistant', typing = false) {
+        const message = document.createElement('div');
+        message.className = `chat-message ${sender}-message`;
+        if (typing) message.setAttribute('aria-hidden', 'true');
+        message.textContent = text;
+        this.chat.appendChild(message);
+        this.chat.scrollTop = this.chat.scrollHeight;
+        return message;
+    }
+
+    checkFinished() {
+        if (this.done.size !== this.tasks.length) return;
+        const aiCount = [...this.done.values()].filter(choice => choice === 'ai').length;
+        const text = `You chose AI for ${aiCount} of ${this.tasks.length} tasks.`;
+        this.addMessage(text);
+        document.getElementById('summaryText').textContent = text;
+        this.summaryTasks.replaceChildren();
+        this.tasks.forEach(task => {
+            const usedAI = this.done.get(task.id) === 'ai';
+            const item = document.createElement('li');
+            const name = document.createElement('strong');
+            const choice = document.createElement('p');
+            name.textContent = task.name;
+            choice.textContent = usedAI ? 'Used AI' : `${task.other} (no AI usage added)`;
+            item.append(name, choice);
+            if (usedAI) {
+                const resources = document.createElement('p');
+                resources.className = 'summary-resources';
+                resources.textContent = this.formatResources(BENCHMARKS[task.benchmark]);
+                item.appendChild(resources);
+            }
+            this.summaryTasks.appendChild(item);
+        });
+        this.summaryTotals.textContent = aiCount
+            ? this.formatTotals()
+            : 'Water: 0 mL\nEnergy: 0 Wh\nCarbon: 0 g CO₂e';
+        this.messageStatus.textContent = 'All tasks are done.';
+        this.viewSummaryButton.hidden = false;
+        this.summary.showModal();
     }
 }

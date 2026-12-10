@@ -76,7 +76,8 @@ const macDesk = (o = {}) => `
     </div>`;
 
 const MAC_NAV = [['📶', 'Wi-Fi'], ['🔵', 'Bluetooth'], ['🌐', 'Network'], ['🔋', 'Battery'], ['⚙️', 'General'], ['🎨', 'Appearance'],
-                 ['♿', 'Accessibility'], ['🌈', 'Apple Intelligence & Siri', 'ai'], ['🖥️', 'Desktop & Dock'], ['🔔', 'Notifications'], ['🔒', 'Privacy & Security']];
+                 ['♿', 'Accessibility'], ['siri', 'Apple Intelligence & Siri', 'ai'], ['🖥️', 'Desktop & Dock'], ['🔔', 'Notifications'], ['🔒', 'Privacy & Security']];
+const macIcon = icon => icon === 'siri' ? '<span class="siri-mark" aria-hidden="true"></span>' : icon;
 
 const macSettings = (page, on, tap) => macDesk({ win: `
     <div class="m-win">
@@ -84,13 +85,13 @@ const macSettings = (page, on, tap) => macDesk({ win: `
             <div class="m-lights"><i ${tap === 'close' ? dt('close') : ''}></i><i></i><i></i></div>
             <div class="m-sbox">🔍 Search</div>
             <div class="m-acct">👤 <span>Margaret<br><small>Apple Account</small></span></div>
-            ${MAC_NAV.map(([i, n, id]) => `<div class="m-nav ${n === page ? 'on' : ''}" ${id && tap === id ? dt(id) : ''}>${i} ${n}</div>`).join('')}
+            ${MAC_NAV.map(([i, n, id]) => `<div class="m-nav ${n === page ? 'on' : ''}" ${id && tap === id ? dt(id) : ''}>${macIcon(i)} ${n}</div>`).join('')}
         </div>
         <div class="m-body">
             <h3>${page}</h3>
             ${page === 'General' ? `<div class="m-card"><div>About</div><div>Software Update</div><div>Storage</div><div>AirDrop & Handoff</div></div>` : `
             <div class="m-card">
-                <div class="m-row"><span>🌈 <b>Apple Intelligence</b></span><span class="m-tog ${on ? 'on' : ''}" ${tap === 'tog' ? dt('tog') : ''}><i></i></span></div>
+                <div class="m-row"><span>${macIcon('siri')} <b>Apple Intelligence</b></span><span class="m-tog ${on ? 'on' : ''}" ${tap === 'tog' ? dt('tog') : ''}><i></i></span></div>
                 <p class="m-note">Writing Tools, notification summaries, Image Playground and more.</p>
             </div>
             <div class="m-card">

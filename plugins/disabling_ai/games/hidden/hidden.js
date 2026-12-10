@@ -52,7 +52,7 @@ const SCENES = [
                 what: 'AI writes your email for you. The person you\'re writing to won\'t know it wasn\'t you.',
                 off: 'Ignore it and just type. Turning off "Smart features" removes it too.' },
             star: { ai: false, text: 'Not AI - the star just marks an email as important so you can find it later.' },
-            reply: { ai: false, text: 'Not AI - a plain old Reply button.' }
+            reply: { ai: false, text: 'Not AI - this is the regular Reply button.' }
         }
     },
     {
@@ -68,7 +68,7 @@ const SCENES = [
         </div>`,
         spots: {
             sum: { ai: true, name: 'Notification summaries',
-                what: 'Apple Intelligence reads your messages and squishes them into one line. It gets things wrong sometimes - Apple even paused news summaries after they made up headlines.',
+                what: 'Apple Intelligence reads your messages and summarizes them in one line. It gets things wrong sometimes - Apple even paused news summaries after they made up headlines.',
                 off: 'Settings → Notifications → Summarize Notifications → turn it off.' },
             prio: { ai: true, name: '"Priority" notifications',
                 what: 'AI guesses which notifications matter most and moves them to the top. It may guess wrong and bury something important.',
@@ -84,17 +84,17 @@ const SCENES = [
         <div class="fb-top"><b class="fb-logo">f</b><div class="fb-search" data-id="search">🔍 Ask Meta AI or Search Facebook</div></div>
         <div class="fb-post">
             <p class="fb-who"><b>Your cousin Linda</b> · 2h</p>
-            <p>Look at the size of this pumpkin from the garden! 🎃</p>
-            <div class="fb-img">🎃</div>
+            <p>Look at the size of this pumpkin from the garden!</p>
+            <div class="fb-img">Photo of a pumpkin</div>
             <div class="fb-acts"><span data-id="like">👍 Like</span><span>💬 Comment</span><span>↗ Share</span></div>
         </div>
         <div class="fb-post">
             <p class="fb-who"><b>Coastal Maine Views</b> · Follow</p>
-            <p>Sunset over the lighthouse tonight 😍 Share if you love Maine!</p>
-            <div class="fb-img sunset">🌅<span class="fb-label" data-id="label">AI info</span></div>
+            <p>Sunset over the lighthouse tonight! Share if you love Maine!</p>
+            <div class="fb-img sunset">Photo of a sunset<span class="fb-label" data-id="label">AI info</span></div>
             <p class="fb-meta" data-id="askmeta">✦ Ask Meta AI: "Where is this lighthouse?"</p>
         </div>
-        <div class="fb-post" data-id="sponsored"><p class="fb-who"><b>Hometown Hardware</b> · Sponsored</p><p>Snow shovels in stock! ❄️</p></div>`,
+        <div class="fb-post" data-id="sponsored"><p class="fb-who"><b>Hometown Hardware</b> · Sponsored</p><p>Snow shovels in stock!</p></div>`,
         spots: {
             search: { ai: true, name: '"Ask Meta AI" search bar',
                 what: 'Facebook\'s search bar is also an AI chatbot. Typing a question here may send it to Meta AI instead of searching.',
@@ -114,7 +114,7 @@ const SCENES = [
         url: 'youtube.com/watch?v=apple-pie',
         html: `
         <div class="yt-top"><b class="yt-logo">▶ YouTube</b><div class="yt-search">Search</div></div>
-        <div class="yt-vid">🥧<span class="yt-dub" data-id="dub">🔊 Auto-dubbed</span></div>
+        <div class="yt-vid">Video of an apple pie<span class="yt-dub" data-id="dub">🔊 Auto-dubbed</span></div>
         <h3 class="yt-title">Grandma's 1950s Apple Pie - The Secret Is the Crust!</h3>
         <div class="yt-row">
             <b>Baking with Bev</b><span class="yt-sub" data-id="sub">Subscribe</span>
@@ -144,7 +144,7 @@ const SCENES = [
         html: `
         <div class="az-top"><b class="az-logo">amazon</b><div class="az-search">Search Amazon</div><span class="az-rufus" data-id="rufus">✦ Rufus</span><span>🛒</span></div>
         <div class="az-prod">
-            <div class="az-img">🛏️</div>
+            <div class="az-img">Photo of a blanket</div>
             <div>
                 <h3>Heated Throw Blanket, 50" x 60", 6 Heat Settings</h3>
                 <p class="az-stars" data-id="stars">★★★★☆ 4.4 (12,381 ratings)</p>
@@ -248,7 +248,7 @@ const SCENES = [
                 what: 'Shows up on a blank line and offers to write the rest of your letter with AI.',
                 off: 'Just start typing and it goes away. Turning off Copilot removes it for good.' },
             bold: { ai: false, text: 'Not AI - the B button makes text bold.' },
-            typo: { ai: false, text: 'Not AI - the red squiggle is plain old spell check. It just compares your words to a dictionary, like it has since the 1990s.' }
+            typo: { ai: false, text: 'Not AI - the red squiggle is a spell check. It compares your words to a dictionary.' }
         }
     },
 
@@ -260,11 +260,11 @@ const SCENES = [
         html: `
         <div class="tx-top"><span>‹</span><b>Linda (sister)</b><span>📞</span></div>
         <div class="tx-thread">
-            <div class="tx-in" data-id="msg">Are you still coming Sunday? Mom wants to know if you're bringing the pie 🥧</div>
+            <div class="tx-in" data-id="msg">Are you still coming Sunday? Mom wants to know if you're bringing the pie.</div>
             <div class="tx-out">Yes! Apple or pumpkin?</div>
             <div class="tx-meta" data-id="read">Read 2:15 PM</div>
-            <div class="tx-in">Pumpkin please!! And bring the good whipped cream 😄</div>
-            <div class="tx-chips" data-id="smart"><span>Sounds good! 👍</span><span>Will do!</span><span>Love you!</span></div>
+            <div class="tx-in">Pumpkin please!! And bring the good whipped cream.</div>
+            <div class="tx-chips" data-id="smart"><span>Sounds good!</span><span>Will do!</span><span>Love you!</span></div>
         </div>
         <div class="tx-bar"><span data-id="cam">📷</span><span class="tx-box">Text message</span><span class="tx-pen" data-id="rewrite">🖊️</span><span>🎤</span></div>`,
         spots: {
@@ -285,10 +285,10 @@ const SCENES = [
         url: 'Photos - Library',
         html: `
         <div class="pt-top"><b>Photos</b><span data-id="recents">Recents ▾</span></div>
-        <div class="pt-mem" data-id="memory"><b>🎬 Summer with the Grandkids</b><small>A movie made for you · with music</small></div>
+        <div class="pt-mem" data-id="memory"><b>Summer with the Grandkids</b><small>A movie made for you · with music</small></div>
         <p><b>People &amp; Pets</b></p>
-        <div class="pt-faces" data-id="faces"><span>👵</span><span>👦</span><span>👧</span><span>🐕</span></div>
-        <div class="pt-photo">🏖️<small>Old Orchard Beach · Jul 12</small></div>
+        <div class="pt-faces" data-id="faces"><span>Person 1</span><span>Person 2</span><span>Person 3</span><span>Pet</span></div>
+        <div class="pt-photo">Beach photo<small>Old Orchard Beach · Jul 12</small></div>
         <div class="pt-tools"><span data-id="crop">✂️ Crop</span><span>🎚️ Adjust</span><span data-id="clean">🩹 Clean Up</span><span data-id="fav">♡</span></div>`,
         spots: {
             memory: { ai: true, name: '"A movie made for you" (Memories)',
@@ -317,7 +317,7 @@ const SCENES = [
         <div class="nw-key" data-id="keys"><b>Key points</b>
             <ul><li>Library open until 8pm on weekdays</li><li>Starts in January</li><li>Council voted 5-2</li></ul>
             <small>Generated with AI and reviewed by an editor</small></div>
-        <div class="nw-photo" data-id="photo">🏛️<small>The library on Main Street. Photo: Sarah Thompson</small></div>
+        <div class="nw-photo" data-id="photo">Photo of the library<small>The library on Main Street. Photo: Sarah Thompson</small></div>
         <p>The council voted 5-2 Tuesday to keep the library open later on weekdays, after dozens of residents spoke in favor...</p>
         <div class="nw-ask" data-id="ask">💬 Have a question about this story? <u>Ask us</u></div>
         <p class="nw-com" data-id="comments">💬 Comments (42)</p>`,
@@ -371,9 +371,6 @@ const QUIZ = {
     'Microsoft Word': { q: 'Where do you turn off Copilot in Word on a Windows computer?',
         opts: ['File → Options → Copilot', 'Home → Bold', 'Review → Spelling'],
         why: 'Uncheck "Enable Copilot", click OK, then close and reopen Word.' },
-    'Text Messages': { q: 'Bubbles like "Sounds good! 👍" pop up under a text. What are they?',
-        opts: ['AI-suggested replies', 'Messages Linda already sent', 'Ads'],
-        why: 'One tap sends it as if you wrote it. Typing your own reply is always more you.' },
     'Photos': { q: 'A friend\'s photo of a busy beach shows nobody else on it. What might have happened?',
         opts: ['AI erased the people and filled in the gap', 'Everyone went home', 'The camera was broken'],
         why: 'Tools like "Clean Up" and "Magic Eraser" change what a photo shows. Photos aren\'t always proof anymore.' },
@@ -383,10 +380,10 @@ const QUIZ = {
 };
 
 const RANKS = [
-    [0.9, '🕵️ Master Detective', 'Nothing gets past you!'],
-    [0.7, '🔎 Sharp Eye', 'You caught most of the sneaky stuff.'],
-    [0.45, '👓 Junior Detective', 'Good start - AI hides well!'],
-    [0, '🐣 Rookie Spotter', 'Now you know where to look. Try again!']
+    [0.9, 'Excellent work', 'You found nearly all the AI features.'],
+    [0.7, 'Well done', 'You found most of the AI features.'],
+    [0.45, 'Good work', 'You found several AI features.'],
+    [0, 'Keep practicing', 'The list below can help you recognize these features.']
 ];
 
 const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
@@ -397,7 +394,7 @@ class Hunt {
         this.$('goBtn').onclick = () => this.start();
         this.$('againBtn').onclick = () => this.start();
         this.$('giveBtn').onclick = () => this.giveUp();
-        this.$('nextBtn').onclick = () => this.stage === 'found' ? this.quiz() : this.next();
+        this.$('nextBtn').onclick = () => this.stage === 'found' && this.hasQuiz ? this.quiz() : this.next();
         this.$('page').addEventListener('click', e => this.tap(e));
         this.$('quiz').addEventListener('click', e => this.answer(e));
     }
@@ -417,12 +414,13 @@ class Hunt {
     load() {
         const s = this.sc = SCENES[this.n];
         this.got = new Set();
+        this.foundOnScreen = 0;
         this.wrong = 0;
         this.gaveUp = false;
         this.stage = 'hunt';
         this.ais = Object.keys(s.spots).filter(k => s.spots[k].ai);
         this.total += this.ais.length;
-        this.$('sceneNum').textContent = `Screen ${this.n + 1} of ${SCENES.length}: ${s.app}${s.hard ? ' 🔥 Expert' : ''}`;
+        this.$('sceneNum').textContent = `Screen ${this.n + 1} of ${SCENES.length}: ${s.app}${s.hard ? ' - Expert' : ''}`;
         this.$('sceneTask').textContent = s.hard
             ? `Expert screen! No sparkles here - the AI hides behind friendly names. Find the ${this.ais.length} hidden AI features.`
             : `Find the ${this.ais.length} hidden AI features. Tap anything you think is AI.`;
@@ -437,7 +435,7 @@ class Hunt {
     }
 
     dots() {
-        this.$('dots').textContent = this.ais.map(k => this.got.has(k) ? '✅' : '⬜').join(' ');
+        this.$('dots').textContent = `${this.foundOnScreen} of ${this.ais.length}`;
         this.$('pts').textContent = this.pts;
     }
 
@@ -482,17 +480,18 @@ class Hunt {
             this.ouch();
             this.pop(e, `-${OOPS}`, true);
             this.dots();
-            this.say(`❌ <b>-${OOPS}</b> ${sp.text}`, false);
+            this.say(`<b>-${OOPS}</b> ${sp.text}`, false);
             return;
         }
         if (this.got.has(id)) return;
 
         this.found++;
+        this.foundOnScreen++;
         this.pts += 100;
         this.pop(e, '+100');
         this.mark(id);
         this.dots();
-        this.say(`<b>✅ Found it: ${sp.name}</b><p>${sp.what}</p><p><b>How to avoid it:</b> ${sp.off}</p>`, true);
+        this.say(`<b>Found it: ${sp.name}</b><p>${sp.what}</p><p><b>How to avoid it:</b> ${sp.off}</p>`, true);
         if (this.ais.every(k => this.got.has(k))) this.done();
     }
 
@@ -512,13 +511,13 @@ class Hunt {
         // 3 stars = found everything with at most 1 wrong tap
         const st = this.gaveUp ? 1 : this.wrong <= 1 ? 3 : 2;
         this.stars.push(st);
-        const hasQuiz = !!QUIZ[this.sc.app] && Math.random() < 0.3;
-        this.stage = hasQuiz ? 'found' : 'ready';
+        this.hasQuiz = !!QUIZ[this.sc.app] && Math.random() < 0.3;
+        this.stage = this.hasQuiz ? 'found' : 'ready';
         this.$('sceneTask').innerHTML = `${this.gaveUp ? 'Screen done!' : 'You found them all!'} <span class="hd-stars">${'⭐'.repeat(st)}${'☆'.repeat(3 - st)}</span>`;
         this.$('giveBtn').hidden = true;
         this.$('nextBtn').hidden = false;
         const nextLabel = this.n < SCENES.length - 1 ? 'Next screen →' : 'See my results →';
-        this.$('nextBtn').textContent = hasQuiz ? '🧠 Pop quiz →' : nextLabel;
+        this.$('nextBtn').textContent = this.hasQuiz ? '🧠 Pop quiz →' : nextLabel;
     }
 
     quiz() {
@@ -528,7 +527,7 @@ class Hunt {
         this.$('fb').hidden = true;
         this.$('nextBtn').hidden = true;
         this.$('quiz').hidden = false;
-        this.$('quiz').innerHTML = `<p class="hd-q">🧠 ${q.q}</p>` +
+        this.$('quiz').innerHTML = `<p class="hd-q">${q.q}</p>` +
             shuffle(q.opts.map((o, i) => [o, i])).map(([o, i]) =>
                 `<button class="hd-opt" data-ok="${i === 0}">${o}</button>`).join('') +
             '<p class="hd-why" id="why" hidden></p>';
@@ -562,10 +561,10 @@ class Hunt {
         this.$('hunt').hidden = true;
         this.$('finish').hidden = false;
         this.$('rank').textContent = rank;
-        this.$('score').textContent = `${this.pts} points · ⭐ ${got} of ${max} stars`;
+        this.$('score').textContent = `${this.pts} points · ${got} of ${max} stars`;
         this.$('blurb').textContent = `You spotted ${this.found} of ${this.total} hidden AI features on your own. ${blurb}`;
         this.$('sheet').innerHTML = SCENES.map((s, i) =>
-            `<div class="hd-sheet-app"><h3>${s.app} <span class="hd-stars">${'⭐'.repeat(this.stars[i])}</span></h3>${Object.values(s.spots).filter(x => x.ai)
+            `<div class="hd-sheet-app"><h3>${s.app} <span class="hd-stars">${this.stars[i]} of 3 stars</span></h3>${Object.values(s.spots).filter(x => x.ai)
                 .map(x => `<p><b>${x.name}:</b> ${x.off}</p>`).join('')}</div>`).join('');
         if (typeof saveProgress === 'function') {
             saveProgress(courseId, 'module_3').catch(e => console.error('Failed to save progress:', e));
