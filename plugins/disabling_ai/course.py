@@ -55,7 +55,7 @@ class DisablingAIPlugin(CoursePlugin):
                     'id': 'module_4',
                     'title': 'My AI-Free Plan',
                     'icon': '📝',
-                    'content': 'Answer 12 quick questions about the phone, computer and apps you use and what worries you most. You\'ll get a printable plan showing exactly where to turn AI off, how to avoid it where you can\'t, and where to get help.',
+                    'content': 'Answer 14 quick questions about the phone, computer and apps you use and what worries you most. You\'ll get a printable plan showing exactly where to turn AI off, how to avoid it where you can\'t, and where to get help.',
                     'activity_type': 'self_assessment',
                     'plan_title': 'Your AI-Free Plan',
                     'questions': [
@@ -135,6 +135,18 @@ class DisablingAIPlugin(CoursePlugin):
                             {'text': 'Calling a support line', 'tags': ['help_phone']},
                             {'text': 'Written steps I can follow', 'tags': ['help_print']},
                             {'text': 'A family member or friend', 'tags': ['help_family']},
+                        ]},
+                        {'q': 'Survey Question: How helpful was this survey for you?', 'multi': True, 'options': [
+                            {'text': 'Very helpful', 'tags': ['survey_very_helpful']},
+                            {'text': 'Somewhat helpful', 'tags': ['survey_somewhat_helpful']},
+                            {'text': 'Not very helpful', 'tags': ['survey_not_very_helpful']},
+                            {'text': 'Not at all helpful', 'tags': ['survey_not_at_all_helpful']},
+                        ]},
+                        {'q': 'Survey Question: How would you rank your presenter? 1 being the best, 4 being the worst', 'multi': True, 'options': [
+                            {'text': '1 - Best', 'tags': ['survey_rank_1']},
+                            {'text': '2', 'tags': ['survey_rank_2']},
+                            {'text': '3', 'tags': ['survey_rank_3']},
+                            {'text': '4 - Worst', 'tags': ['survey_rank_4']},
                         ]},
                     ],
                     'sections': [
