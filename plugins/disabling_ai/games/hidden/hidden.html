@@ -8,7 +8,7 @@
 {% endblock %}
 
 {% block content %}
-<div class="ph-page">
+<main class="ph-page">
     <div class="ph-top">
         <a href="/course/{{ course.id }}" class="ph-back">← Back to course</a>
         <h1>Spot the Hidden AI</h1>
@@ -18,8 +18,9 @@
     <div id="intro" class="ph-finish">
         <h2>AI is hiding in apps you already use</h2>
         <p>Google, Gmail, your phone, Facebook, YouTube, Amazon, your doctor, your bank and Word have all added AI - usually without asking.
-           We'll show you 12 pretend screens - the last 3 are Expert level, where the AI hides behind friendly names. Tap anything you think is AI.
+           We'll show you 12 pretend screens - the last 3 are Expert level, where the AI hides behind friendly names. Click anything you think is AI.
            When you find one, we'll tell you what it is and how to skip it or turn it off.</p>
+        <p>On a keyboard, use Tab to move through the pretend screen and Enter or Space to select.</p>
         <p class="hd-rules">🔎 +100 for each AI you find &nbsp;·&nbsp; 🧠 +50 for each correct pop quiz answer (quizzes appear on some screens) &nbsp;·&nbsp; ❌ -25 for a wrong tap or quiz answer &nbsp;·&nbsp; ⭐⭐⭐ for finding them all with no more than 1 wrong tap</p>
         <button class="btn btn-primary" id="goBtn">Start hunting</button>
     </div>
@@ -27,9 +28,9 @@
     <div id="hunt" class="ph-practice" hidden>
         <div class="ph-guide">
             <p class="ph-step" id="sceneNum"></p>
-            <h2 id="sceneTask"></h2>
+            <h2 id="sceneTask" tabindex="-1"></h2>
             <p class="hd-count">Found: <span id="dots"></span> &nbsp; Score: <b id="pts">0</b></p>
-            <div class="hd-fb" id="fb" hidden></div>
+            <div class="hd-fb" id="fb" role="status" aria-atomic="true" hidden></div>
             <div class="hd-quiz" id="quiz" hidden></div>
             <div class="ph-guide-btns">
                 <button class="btn btn-secondary" id="giveBtn">Show me the rest</button>
@@ -39,12 +40,12 @@
 
         <div class="hd-browser" id="browser">
             <div class="hd-bar"><i></i><i></i><i></i><span id="url"></span></div>
-            <div class="hd-page" id="page"></div>
+            <div class="hd-page" id="page" role="group" aria-labelledby="sceneNum"></div>
         </div>
     </div>
 
     <div id="finish" class="ph-finish" hidden>
-        <h2 id="rank"></h2>
+        <h2 id="rank" tabindex="-1"></h2>
         <p class="hd-final" id="score"></p>
         <p id="blurb"></p>
         <p>Print these notes to keep near your computer.</p>
@@ -58,7 +59,7 @@
             <a class="btn btn-primary" href="/course/{{ course.id }}">Back to course</a>
         </div>
     </div>
-</div>
+</main>
 {% endblock %}
 
 {% block extra_js %}

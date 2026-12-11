@@ -164,21 +164,23 @@ class PhonePractice {
     constructor() {
         this.$ = id => document.getElementById(id);
         document.querySelectorAll('.ph-pick-btn').forEach(b =>
-            b.addEventListener('click', () => this.start(b.dataset.phone)));
-        this.$('restartBtn').onclick = () => this.start(this.phone);
-        this.$('switchBtn').onclick = () => this.showPick();
-        this.$('againBtn').onclick = () => this.start(this.phone);
-        this.$('otherBtn').onclick = () => this.showPick();
+            b.addEventListener('click', e => this.start(b.dataset.phone, e.detail === 0)));
+        this.$('restartBtn').onclick = e => this.start(this.phone, e.detail === 0);
+        this.$('switchBtn').onclick = e => this.showPick(e.detail === 0);
+        this.$('againBtn').onclick = e => this.start(this.phone, e.detail === 0);
+        this.$('otherBtn').onclick = e => this.showPick(e.detail === 0);
         this.$('screen').addEventListener('click', e => this.tapped(e));
+        this.$('screen').addEventListener('keydown', activatePracticeTarget);
     }
 
-    showPick() {
+    showPick(focus) {
         this.$('pick').hidden = false;
         this.$('practice').hidden = true;
         this.$('finish').hidden = true;
+        if (focus) document.querySelector('.ph-pick-btn').focus();
     }
 
-    start(phone) {
+    start(phone, focus) {
         this.phone = phone;
         this.flow = FLOWS[phone];
         this.i = 0;
@@ -187,10 +189,10 @@ class PhonePractice {
         this.$('finish').hidden = true;
         this.$('practice').hidden = false;
         this.$('device').className = 'ph-device ' + HOMES[phone].look;
-        this.draw();
+        this.draw(focus);
     }
 
-    draw() {
+    draw(focus) {
         const s = this.flow.steps[this.i];
         this.$('stepNum').textContent = `Step ${this.i + 1} of ${this.flow.steps.length}`;
         this.$('stepSay').textContent = s.say;
@@ -198,6 +200,17 @@ class PhonePractice {
         this.$('oops').hidden = true;
 
         this.$('screen').innerHTML = s.scr === 'home' ? this.home() : this.status() + this.list(s.scr);
+        if (s.scr.sheet) {
+            this.$('screen').querySelector('.ph-nav').inert = true;
+            this.$('screen').querySelector('.ph-list').inert = true;
+        }
+        preparePracticeTargets(this.$('screen'), {
+            back: 'Back',
+            aiToggle: 'Apple Intelligence switch, on',
+            waT: 'Writing assist switch, on',
+            pd: 'Process data only on device switch, off'
+        });
+        if (focus) this.$('screen').focus();
     }
 
     time() {
@@ -258,11 +271,8 @@ class PhonePractice {
             if (r.value) right = `<span class="ph-val">${r.value}</span>` + right;
             if (r.toggle !== undefined) right = `<span class="ph-toggle ${r.toggle ? 'on' : ''}"><i></i></span>`;
             if (r.radio !== undefined) right = `<span class="ph-radio ${r.radio ? 'on' : ''}"></span>`;
-            // toggles: only the switch is the tap target, rows: the whole row
             const tgt = r.t ? `data-t="${r.t}"` : '';
-            return r.toggle !== undefined
-                ? `<div class="ph-row">${icon}<span class="ph-label">${r.label}</span>${right.replace('<span class="ph-toggle', `<span ${tgt} class="ph-toggle`)}</div>`
-                : `<div class="ph-row" ${tgt}>${icon}<span class="ph-label">${r.label}</span>${right}</div>`;
+            return `<div class="ph-row" ${tgt}>${icon}<span class="ph-label">${r.label}</span>${right}</div>`;
         }).join('');
         const sheet = scr.sheet ? `
             <div class="ph-dim"></div>
@@ -291,7 +301,8 @@ class PhonePractice {
         // little press feedback, flip switches so they see it change
         this.busy = true;
         el.classList.add('pressed');
-        if (el.classList.contains('ph-toggle')) el.classList.toggle('on');
+        const toggle = el.querySelector('.ph-toggle');
+        if (toggle) toggle.classList.toggle('on');
         if (el.querySelector('.ph-radio')) {
             this.$('screen').querySelectorAll('.ph-radio').forEach(r => r.classList.remove('on'));
             el.querySelector('.ph-radio').classList.add('on');
@@ -300,15 +311,16 @@ class PhonePractice {
         setTimeout(() => {
             this.busy = false;
             this.i++;
-            if (this.i < this.flow.steps.length) this.draw();
-            else this.finish();
+            if (this.i < this.flow.steps.length) this.draw(e.detail === 0);
+            else this.finish(e.detail === 0);
         }, 700);
     }
 
-    finish() {
+    finish(focus) {
         this.$('practice').hidden = true;
         this.$('finish').hidden = false;
         this.$('finishText').textContent = this.flow.done;
+        if (focus) this.$('finishTitle').focus();
         const device = document.querySelector(`[data-phone="${this.phone}"] strong`).textContent;
         renderPracticeInstructions(device, this.flow.steps);
         if (typeof saveProgress === 'function') {

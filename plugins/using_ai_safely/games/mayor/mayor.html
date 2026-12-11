@@ -7,7 +7,7 @@
 {% endblock %}
 
 {% block content %}
-<div class="city-sim-container">
+<main class="city-sim-container">
     <!-- Top Bar -->
     <div class="top-bar">
         <div class="game-title">
@@ -32,11 +32,13 @@
         <div class="canvas-wrapper">
             <!-- Notifications Overlay -->
             <div class="notifications-area">
+                <p id="issueAnnouncement" class="screen-reader-only" role="alert"></p>
+                <div class="decision-result" id="decisionResult" role="status" tabindex="-1" hidden></div>
                 <!-- Top Warning Box -->
                 <div class="top-warning" id="topWarning" style="display: none;" role="region" aria-labelledby="topWarningTitle">
                     <div class="warning-content">
                         <div class="warning-header">
-                            <h3 id="topWarningTitle">⚠️ City Issue</h3>
+                            <h3 id="topWarningTitle" tabindex="-1">⚠️ City Issue</h3>
                         </div>
                         <p id="topWarningText"></p>
                         <p id="decisionHelp"></p>
@@ -59,36 +61,33 @@
                 <!-- resident messages are speech bubbles on the map now -->
             </div>
             
-            <canvas id="cityCanvas" class="city-canvas"></canvas>
+            <canvas id="cityCanvas" class="city-canvas" aria-hidden="true"></canvas>
 
             <!-- how-to-play card, goes away when they hit PLAY -->
-            <div class="intro" id="intro">
+            <div class="intro" id="intro" role="region" aria-label="How to play" tabindex="0">
                 <h2>Data Center City Simulator</h2>
-                <p class="intro-lead">A data center has just been put in your city, and as the mayor, you need to help manage it.</p>
+                <p class="intro-lead">A data center has opened in your town. As mayor, make choices about its benefits and costs.</p>
 
                 <div class="intro-grid">
                     <div class="intro-card">
                         <h3><span>1</span> The game</h3>
-                        <p>You're mayor for up to <b>5 years</b>. The game ends after at most <b>10 minutes</b>, including time spent paused or deciding. You might not reach Year 5.</p>
-                        <p>Each year the data center brings jobs - but also noise, pollution and heavy water and power use. Every choice you make changes your town.</p>
-                        <p class="intro-tip">🔊 Turn your sound on to hear what the neighbors hear.</p>
+                        <p>Play for up to <b>5 years or 10 minutes</b>. The clock keeps running while paused and while you decide.</p>
+                        <p>The town and its numbers are made up. Real data centers can have different impacts.</p>
                     </div>
                     <div class="intro-card">
                         <h3><span>2</span> Resident messages</h3>
-                        <p>Residents walk along the streets and speak up in speech bubbles on the map. Read them - they tell you how people are feeling.</p>
+                        <p>Read one pretend resident's message at a time next to the map.</p>
                         <div class="intro-bubble">😴 "That hum is all night, every night." - Neighbor</div>
                     </div>
                     <div class="intro-card">
-                        <h3><span>3</span> Issues to approve</h3>
-                        <p>Problems pop up in a yellow box at the top. <b>Raise a tax or rate</b> to address it, <b>cut a program</b> (like the library or buses) to pay for it, or <b>ignore</b> it and residents get unhappy. City activity pauses while you decide, but the 10-minute clock keeps running.</p>
-                        <div class="intro-issue">⚠️ Noise barriers: property tax up, or ignore?
-                            <div><span class="yes">✓ Raise tax</span><span class="cut">✂️ Cut a program</span><span class="no">✗ Ignore</span></div>
-                        </div>
+                        <h3><span>3</span> Make a choice</h3>
+                        <p>For each issue, raise a tax or rate, cut a program, or leave the issue unresolved. Each choice has a consequence.</p>
+                        <p>The game simplifies funding: a real program cut might not cover a project's cost.</p>
                     </div>
                     <div class="intro-card">
-                        <h3><span>4</span> City gauges <em>→</em></h3>
-                        <p>The panel on the right tracks your town: <b>jobs</b>, <b>taxes</b>, <b>electric</b> and <b>sewer rates</b>, <b>happiness</b>, <b>pollution</b> and <b>water use</b>. Watch them change every year.</p>
-                        <p>Happiness is a game estimate, not a real survey. It changes with city problems and your choices.</p>
+                        <h3><span>4</span> Watch your town</h3>
+                        <p>See how jobs, household rates and pollution change. Open “More details” for the other numbers.</p>
+                        <p>Sound is optional. Select “Sound off” if you prefer quiet.</p>
                     </div>
                 </div>
 
@@ -97,7 +96,7 @@
         </div>
 
         <!-- Right Panel - Stats & Issues -->
-        <div class="side-panel">
+        <div class="side-panel" role="region" aria-label="City statistics and resident messages" tabindex="0">
             <!-- Stats -->
             <div class="stats-container">
                 <h3>City Stats</h3>
@@ -108,43 +107,37 @@
                 </div>
                 
                 <div class="stat-row">
-                    <span>🏘️ Property Tax</span>
-                    <span class="stat-value" id="propertyTaxValue">11.08 m</span>
+                    <span>🏠 Household rates</span>
+                    <span class="stat-value" id="costsValue">No increase</span>
                 </div>
-                
                 <div class="stat-row">
-                    <span>⚡ Electricity Rate</span>
-                    <span class="stat-value" id="electricityValue">27.41¢</span>
+                    <span>🌍 Pollution (game score)</span>
+                    <span class="stat-value" id="pollutionValue">12%</span>
                 </div>
-                
-                <div class="stat-row">
-                    <span>💧 Sewer Rate</span>
-                    <span class="stat-value" id="sewerValue">$9.79</span>
-                </div>
-                
-                <div class="stat-row">
-                    <span>😊 Happiness</span>
-                    <span class="stat-value" id="happinessValue">100%</span>
-                </div>
-                
-                <div class="stat-row">
-                    <span>🌍 Pollution</span>
-                    <span class="stat-value alert" id="pollutionValue">12%</span>
-                </div>
-                
-                <div class="stat-row">
-                    <span>💧 Water Usage</span>
-                    <span class="stat-value" id="waterValue">45%</span>
-                </div>
+                <p class="stat-note">Rates track property tax, electricity and sewer rates, not actual bills. These are game values, not measurements of a real town.</p>
+                <details class="stat-details">
+                    <summary>More details</summary>
+                    <div class="stat-row"><span>Property tax</span><span class="stat-value" id="propertyTaxValue">11.08 mills</span></div>
+                    <div class="stat-row"><span>Electricity</span><span class="stat-value" id="electricityValue">27.41¢/kWh</span></div>
+                    <div class="stat-row"><span>Sewer</span><span class="stat-value" id="sewerValue">$9.79/1,000 gal</span></div>
+                    <div class="stat-row"><span>Happiness (game score)</span><span class="stat-value" id="happinessValue">100%</span></div>
+                    <div class="stat-row"><span>Water use (game score)</span><span class="stat-value" id="waterValue">45%</span></div>
+                    <div class="stat-row"><span>Noise (game score)</span><span class="stat-value" id="noiseValue">25%</span></div>
+                </details>
             </div>
 
-            <!-- Info -->
-            <div class="game-info">
-                <p><small>Click buildings to see details • Up to 5 years or 10 minutes</small></p>
-            </div>
+            <section class="resident-feed" aria-labelledby="residentTitle">
+                <h3 id="residentTitle">A resident says</h3>
+                <p id="residentMessages" aria-live="polite">Residents will speak up as the game goes on.</p>
+                <p class="stat-note">These residents are fictional.</p>
+            </section>
+            <div class="game-info"><p><small>Up to 5 years or 10 minutes</small></p></div>
         </div>
     </div>
-</div>
+</main>
 
+<script>
+    const CITY_SOURCES = {{ (course.modules | selectattr('id', 'equalto', 'module_2') | first).sources | tojson }};
+</script>
 <script src="{{ url_for('.static', filename='mayor/mayor.js') }}"></script>
 {% endblock %}

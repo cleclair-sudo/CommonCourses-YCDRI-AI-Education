@@ -28,6 +28,12 @@ body {
 .ph-back { color: var(--color-primary); text-decoration: none; font-size: 18px; }
 .ph-back:hover { text-decoration: underline; }
 
+.ph-screen [data-t]:focus-visible,
+.cm-screen [data-t]:focus-visible {
+    outline: 3px solid #005fcc;
+    outline-offset: 2px;
+}
+
 /* pick screen */
 .ph-pick, .ph-finish { text-align: center; }
 .ph-pick h2, .ph-finish h2 { font-size: 30px; margin-bottom: 8px; }

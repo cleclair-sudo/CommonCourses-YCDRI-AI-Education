@@ -46,9 +46,11 @@ For detailed instructions, see [QUICKSTART.md](QUICKSTART.md).
 Currently included:
 
 - **Not Open To AI: Avoiding & Disabling** - Understand AI limitations and when (and how) to turn it off
-- **Open to AI: Risks, Benefits, Community Impact & Self Assessment** - Resource simulator, data center city sim, and a personal AI self-assessment
+- **Open to AI: Risks, Benefits, Community Impact & Self Assessment** - Resource simulator, data center city sim, personal AI self-assessment, and activities for asking questions and checking answers. Ask about laptop help, McArthur Library Tech Help, or fun facts in prepared conversations; each includes an intentionally wrong answer that is corrected at the end. The practice activities do not use a live AI service.
 
 All courses are in the `plugins/` directory.
+
+The phone, computer, and hidden-AI simulations can be navigated with Tab and activated with Enter or Space. The phone activity runs on a laptop and does not require a phone. The city simulation shows one fictional resident message at a time and summarizes the effects of each choice. Its values are illustrative, its research links describe real examples, and its ten-minute clock continues during pauses and decisions.
 
 ## Plugin System
 

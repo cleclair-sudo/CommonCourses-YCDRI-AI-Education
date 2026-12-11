@@ -391,15 +391,23 @@ const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).
 class Hunt {
     constructor() {
         this.$ = id => document.getElementById(id);
-        this.$('goBtn').onclick = () => this.start();
-        this.$('againBtn').onclick = () => this.start();
-        this.$('giveBtn').onclick = () => this.giveUp();
-        this.$('nextBtn').onclick = () => this.stage === 'found' && this.hasQuiz ? this.quiz() : this.next();
+        this.$('goBtn').onclick = e => this.start(e.detail === 0);
+        this.$('againBtn').onclick = e => this.start(e.detail === 0);
+        this.$('giveBtn').onclick = e => this.giveUp(e.detail === 0);
+        this.$('nextBtn').onclick = e => this.stage === 'found' && this.hasQuiz
+            ? this.quiz(e.detail === 0) : this.next(e.detail === 0);
         this.$('page').addEventListener('click', e => this.tap(e));
+        this.$('page').addEventListener('keydown', e => {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            const target = e.target.closest('[data-id]');
+            if (!target || this.stage !== 'hunt') return;
+            e.preventDefault();
+            target.click();
+        });
         this.$('quiz').addEventListener('click', e => this.answer(e));
     }
 
-    start() {
+    start(focus) {
         this.n = 0;
         this.pts = 0;
         this.found = 0;   // found on their own
@@ -408,10 +416,10 @@ class Hunt {
         this.$('intro').hidden = true;
         this.$('finish').hidden = true;
         this.$('hunt').hidden = false;
-        this.load();
+        this.load(focus);
     }
 
-    load() {
+    load(focus) {
         const s = this.sc = SCENES[this.n];
         this.got = new Set();
         this.foundOnScreen = 0;
@@ -426,12 +434,29 @@ class Hunt {
             : `Find the ${this.ais.length} hidden AI features. Tap anything you think is AI.`;
         this.$('url').textContent = s.url;
         this.$('page').innerHTML = s.html;
+        const iconLabels = {
+            'Gmail:gemini': 'Sparkle button',
+            'Gmail:star': 'Star',
+            'iPhone Lock Screen:flash': 'Flashlight',
+            'Microsoft Word:bold': 'Bold',
+            'Microsoft Word:margin': 'Sparkle in document margin',
+            'Text Messages:cam': 'Camera',
+            'Text Messages:rewrite': 'Pen button',
+            'Photos:fav': 'Favorite'
+        };
+        this.$('page').querySelectorAll('[data-id]').forEach(target => {
+            target.tabIndex = 0;
+            target.setAttribute('role', 'button');
+            const label = iconLabels[`${s.app}:${target.dataset.id}`];
+            if (label) target.setAttribute('aria-label', label);
+        });
         this.$('page').scrollTop = 0;
         this.$('fb').hidden = true;
         this.$('quiz').hidden = true;
         this.$('giveBtn').hidden = false;
         this.$('nextBtn').hidden = true;
         this.dots();
+        if (focus) this.$('sceneTask').focus();
     }
 
     dots() {
@@ -451,8 +476,9 @@ class Hunt {
         const p = document.createElement('span');
         p.className = 'hd-pop' + (bad ? ' bad' : '');
         p.textContent = txt;
-        p.style.left = e.clientX + 'px';
-        p.style.top = e.clientY + 'px';
+        const rect = e.target.getBoundingClientRect();
+        p.style.left = (e.detail === 0 ? rect.left : e.clientX) + 'px';
+        p.style.top = (e.detail === 0 ? rect.top : e.clientY) + 'px';
         document.body.appendChild(p);
         setTimeout(() => p.remove(), 1000);
     }
@@ -492,10 +518,10 @@ class Hunt {
         this.mark(id);
         this.dots();
         this.say(`<b>Found it: ${sp.name}</b><p>${sp.what}</p><p><b>How to avoid it:</b> ${sp.off}</p>`, true);
-        if (this.ais.every(k => this.got.has(k))) this.done();
+        if (this.ais.every(k => this.got.has(k))) this.done(e.detail === 0);
     }
 
-    giveUp() {
+    giveUp(focus) {
         const left = this.ais.filter(k => !this.got.has(k));
         this.gaveUp = true;
         left.forEach(k => this.mark(k, true));
@@ -504,10 +530,10 @@ class Hunt {
             const sp = this.sc.spots[k];
             return `<p><b>${sp.name}</b> - ${sp.what} <br><i>How to avoid it:</i> ${sp.off}</p>`;
         }).join(''), true);
-        this.done();
+        this.done(focus);
     }
 
-    done() {
+    done(focus) {
         // 3 stars = found everything with at most 1 wrong tap
         const st = this.gaveUp ? 1 : this.wrong <= 1 ? 3 : 2;
         this.stars.push(st);
@@ -518,11 +544,13 @@ class Hunt {
         this.$('nextBtn').hidden = false;
         const nextLabel = this.n < SCENES.length - 1 ? 'Next screen →' : 'See my results →';
         this.$('nextBtn').textContent = this.hasQuiz ? '🧠 Pop quiz →' : nextLabel;
+        this.$('page').querySelectorAll('[data-id]').forEach(target => { target.tabIndex = -1; });
+        if (focus) this.$('nextBtn').focus();
     }
 
-    quiz() {
+    quiz(focus) {
         const q = QUIZ[this.sc.app];
-        if (!q) return this.next();
+        if (!q) return this.next(focus);
         this.stage = 'quiz';
         this.$('fb').hidden = true;
         this.$('nextBtn').hidden = true;
@@ -530,7 +558,8 @@ class Hunt {
         this.$('quiz').innerHTML = `<p class="hd-q">${q.q}</p>` +
             shuffle(q.opts.map((o, i) => [o, i])).map(([o, i]) =>
                 `<button class="hd-opt" data-ok="${i === 0}">${o}</button>`).join('') +
-            '<p class="hd-why" id="why" hidden></p>';
+            '<p class="hd-why" id="why" role="status" hidden></p>';
+        if (focus) this.$('quiz').querySelector('.hd-opt').focus();
     }
 
     answer(e) {
@@ -550,11 +579,12 @@ class Hunt {
         w.innerHTML = `<b>${ok ? 'Right! +50' : `Not quite. -${OOPS}`}</b> ${QUIZ[this.sc.app].why}`;
         this.$('nextBtn').hidden = false;
         this.$('nextBtn').textContent = this.n < SCENES.length - 1 ? 'Next screen →' : 'See my results →';
+        if (e.detail === 0) this.$('nextBtn').focus();
     }
 
-    next() {
+    next(focus) {
         this.n++;
-        if (this.n < SCENES.length) return this.load();
+        if (this.n < SCENES.length) return this.load(focus);
 
         const got = this.stars.reduce((a, b) => a + b, 0), max = SCENES.length * 3;
         const [, rank, blurb] = RANKS.find(r => got / max >= r[0]);
@@ -563,6 +593,7 @@ class Hunt {
         this.$('rank').textContent = rank;
         this.$('score').textContent = `${this.pts} points · ${got} of ${max} stars`;
         this.$('blurb').textContent = `You spotted ${this.found} of ${this.total} hidden AI features on your own. ${blurb}`;
+        if (focus) this.$('rank').focus();
         this.$('sheet').innerHTML = SCENES.map((s, i) =>
             `<div class="hd-sheet-app"><h3>${s.app} <span class="hd-stars">${this.stars[i]} of 3 stars</span></h3>${Object.values(s.spots).filter(x => x.ai)
                 .map(x => `<p><b>${x.name}:</b> ${x.off}</p>`).join('')}</div>`).join('');

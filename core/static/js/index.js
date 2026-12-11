@@ -48,13 +48,10 @@ function renderCourses(courses) {
 }
 
 function buildCard(course) {
-    const div = document.createElement('div');
+    const div = document.createElement('a');
     div.className = 'course-card';
     div.setAttribute('data-course', course.id);
-    
-    // Click to go to course
-    div.onclick = () => location.href = `/course/${course.id}`;
-    div.style.cursor = 'pointer';
+    div.href = `/course/${course.id}`;
 
     div.innerHTML = `
         <div class="course-icon">${course.icon}</div>

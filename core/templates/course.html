@@ -21,13 +21,13 @@
             </div>
             <p class="course-subtitle">{{ course.subtitle }}</p>
         </div>
-        <div class="progress-bar-container">
+        <div class="progress-bar-container" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
             <div class="progress-bar" id="progressBar"></div>
         </div>
     </div>
 
     <!-- Main Content -->
-    <div class="course-content">
+    <main class="course-content">
         <div class="modules-container">
             <!-- Modules will be loaded here -->
             <div id="modulesContainer"></div>
@@ -37,28 +37,28 @@
         <div class="activity-panel" id="activityPanel">
             <div class="activity-content">
                 <div class="question-container">
-                    <h2 id="questionTitle"></h2>
+                    <h2 id="questionTitle" tabindex="-1"></h2>
                     <div id="optionsContainer" class="options-container"></div>
                 </div>
             </div>
         </div>
-    </div>
+    </main>
 
     <!-- Results Modal -->
-    <div class="modal" id="resultModal">
+    <dialog class="modal" id="resultModal" aria-labelledby="resultTitle">
         <div class="modal-content">
             <div class="result-icon" id="resultIcon"></div>
-            <h2 id="resultTitle"></h2>
+            <h2 id="resultTitle" tabindex="-1"></h2>
             <p id="resultMessage"></p>
             <p id="resultExplanation" class="explanation"></p>
             <button class="btn btn-primary" id="nextButton">Continue</button>
         </div>
-    </div>
+    </dialog>
 
     <!-- Course Complete Modal -->
-    <div class="modal" id="completeModal">
+    <dialog class="modal" id="completeModal" aria-labelledby="completeTitle">
         <div class="modal-content">
-            <h2>Course complete</h2>
+            <h2 id="completeTitle" tabindex="-1">Course complete</h2>
             <p>You've completed {{ course.title }}.</p>
             <div class="completion-stats">
                 <div class="stat">
@@ -71,7 +71,7 @@
                 <button class="btn btn-secondary" id="retakeButton">Retake This Path</button>
             </div>
         </div>
-    </div>
+    </dialog>
 </div>
 
 <script>

@@ -34,12 +34,12 @@
     user-select: none;
 }
 .cm-screen [data-t] { cursor: pointer; }
-.cm-screen small { display: block; font-size: 11px; color: #666; }
+.cm-screen small { display: block; font-size: 13px; color: #666; }
 
 /* ---------- Windows 11 ---------- */
 .w-desk { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 110%, #8fc3ff, #2b6fd6 45%, #0b2a6b); }
 .w-icons { position: absolute; top: 14px; left: 14px; display: grid; gap: 14px; color: #fff; text-align: center; font-size: 30px; }
-.w-icons span { display: block; font-size: 11px; text-shadow: 0 1px 2px #000; }
+.w-icons span { display: block; font-size: 13px; text-shadow: 0 1px 2px #000; }
 .w-bar {
     position: absolute; left: 0; right: 0; bottom: 0; height: 44px;
     background: rgba(235, 240, 248, .92); backdrop-filter: blur(10px);

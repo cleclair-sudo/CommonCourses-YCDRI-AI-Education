@@ -7,7 +7,7 @@
 {% endblock %}
 
 {% block content %}
-<div class="container">
+<main class="container">
     {% if show_toggle %}
     <button class="theme-toggle corner" id="themeToggle" type="button"></button>
     {% endif %}
@@ -26,7 +26,7 @@
     <div class="footer-info">
         <p id="heroTip">💡 Pro tip: Start with what interests YOU most!</p>
     </div>
-</div>
+</main>
 
 <script src="{{ url_for('static', filename='js/index.js') }}"></script>
 {% endblock %}

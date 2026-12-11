@@ -33,7 +33,7 @@ class CourseExperience {
         }
     }
 
-    showModuleSelection() {
+    showModuleSelection(focus = false) {
         this.showingModuleSelection = true;
         document.querySelector('.course-content').classList.add('selecting');
         const container = document.getElementById('modulesContainer');
@@ -46,6 +46,8 @@ class CourseExperience {
         this.course.modules.forEach((module, index) => {
             const card = document.createElement('div');
             card.className = 'module-card';
+            card.setAttribute('role', 'button');
+            card.tabIndex = 0;
             if (this.completedModules.has(module.id)) card.classList.add('completed');
             
             const icon = module.icon || '📚';
@@ -68,6 +70,11 @@ class CourseExperience {
             card.addEventListener('click', () => {
                 this.loadModule(index);
             });
+            card.addEventListener('keydown', (event) => {
+                if (event.key !== 'Enter' && event.key !== ' ') return;
+                event.preventDefault();
+                this.loadModule(index);
+            });
             
             selectionGrid.appendChild(card);
         });
@@ -75,6 +82,7 @@ class CourseExperience {
         const activityPanel = document.getElementById('activityPanel');
         activityPanel.style.display = 'none';
         container.appendChild(selectionGrid);
+        if (focus) selectionGrid.querySelector('.module-card')?.focus();
         
         this.updateProgress();
     }
@@ -93,18 +101,19 @@ class CourseExperience {
             if (this.completedModules.has(module.id)) item.classList.add('completed');
 
             item.innerHTML = `
-                <span class="module-number">${index + 1}</span>
-                <span class="module-name">${module.title}</span>
-                <span class="module-selector" title="Back to module list">≡</span>
+                <button class="module-link" type="button">
+                    <span class="module-number">${index + 1}</span>
+                    <span class="module-name">${module.title}</span>
+                </button>
+                <button class="module-selector" type="button" aria-label="Back to module list" title="Back to module list">≡</button>
             `;
 
             const selector = item.querySelector('.module-selector');
-            selector.addEventListener('click', (e) => {
-                e.stopPropagation();
-                this.showModuleSelection();
+            selector.addEventListener('click', () => {
+                this.showModuleSelection(true);
             });
 
-            item.addEventListener('click', () => this.loadModule(index));
+            item.querySelector('.module-link').addEventListener('click', () => this.loadModule(index));
             container.appendChild(item);
         });
 
@@ -119,6 +128,8 @@ class CourseExperience {
         const progressBar = document.getElementById('progressBar');
         if (progressBar) {
             progressBar.style.width = percentage + '%';
+            progressBar.parentElement.setAttribute('aria-valuenow', String(Math.min(100, Math.round(percentage))));
+            progressBar.parentElement.setAttribute('aria-valuetext', `${completed} of ${total} modules complete`);
         }
     }
 
@@ -136,6 +147,7 @@ class CourseExperience {
         activityPanel.style.display = 'block';
         
         this.displayActivity();
+        document.getElementById('questionTitle').focus();
     }
 
     displayActivity() {
@@ -249,6 +261,7 @@ class CourseExperience {
             b.className = 'option sa-option';
             b.textContent = o.text;
             if (picked.has(j)) b.classList.add('selected');
+            if (q.multi) b.setAttribute('aria-pressed', String(picked.has(j)));
             b.addEventListener('click', () => {
                 if (!q.multi) {
                     this.answers[i] = [j];
@@ -256,6 +269,7 @@ class CourseExperience {
                 }
                 picked.has(j) ? picked.delete(j) : picked.add(j);
                 b.classList.toggle('selected');
+                b.setAttribute('aria-pressed', String(picked.has(j)));
                 next.disabled = picked.size === 0;
             });
             box.appendChild(b);
@@ -282,7 +296,8 @@ class CourseExperience {
             nav.appendChild(next);
         }
         box.appendChild(nav);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        title.focus();
+        window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }
 
     nextQ(i) {
@@ -315,6 +330,7 @@ class CourseExperience {
         }).join('');
 
         document.getElementById('questionTitle').textContent = m.plan_title || 'Your Personal AI Plan';
+        document.getElementById('questionTitle').focus();
         document.getElementById('optionsContainer').innerHTML = `
             <div class="sa-plan">
                 ${lvl ? `<div class="sa-level"><span>You are:</span> <strong>${lvl.title}</strong><p>${lvl.text}</p></div>` : ''}
@@ -328,8 +344,8 @@ class CourseExperience {
         `;
         document.getElementById('saRetake').addEventListener('click', () => { this.answers = []; this.askQ(0); });
         document.getElementById('saPrint').addEventListener('click', () => window.print());
-        document.getElementById('saDone').addEventListener('click', () => this.showModuleSelection());
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        document.getElementById('saDone').addEventListener('click', () => this.showModuleSelection(true));
+        window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 
         // finishing it counts as completing the module
         if (!this.completedModules.has(m.id)) {
@@ -387,12 +403,15 @@ class CourseExperience {
 
         explanation.textContent = option.explanation;
         modal.classList.add('active');
+        modal.showModal();
+        title.focus();
 
         nextButton.onclick = () => this.handleNext(option.correct);
     }
 
     async handleNext(wasCorrect) {
         const modal = document.getElementById('resultModal');
+        modal.close();
         modal.classList.remove('active');
 
         if (wasCorrect) {
@@ -436,16 +455,22 @@ class CourseExperience {
         retakeBtn.onclick = () => {
             this.completedModules.clear();
             this.currentModuleIndex = 0;
+            modal.close();
             modal.classList.remove('active');
             this.init();
         };
 
         modal.classList.add('active');
+        modal.showModal();
+        document.getElementById('completeTitle').focus();
     }
 }
 
 // Initialize course when page loads
 document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.modal').forEach(modal => {
+        modal.addEventListener('cancel', event => event.preventDefault());
+    });
     if (typeof courseData !== 'undefined') {
         new CourseExperience(courseData);
     }

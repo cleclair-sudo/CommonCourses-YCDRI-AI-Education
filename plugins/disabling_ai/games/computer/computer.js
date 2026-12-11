@@ -219,24 +219,26 @@ const FLOWS = {
 class ComputerPractice {
     constructor() {
         this.$ = id => document.getElementById(id);
-        document.querySelectorAll('.ph-pick-btn').forEach(b => b.addEventListener('click', () => this.start(b.dataset.os)));
-        this.$('restartBtn').onclick = () => this.start(this.os);
-        this.$('switchBtn').onclick = () => this.showPick();
-        this.$('againBtn').onclick = () => this.start(this.os);
-        this.$('otherBtn').onclick = () => this.showPick();
+        document.querySelectorAll('.ph-pick-btn').forEach(b => b.addEventListener('click', e => this.start(b.dataset.os, e.detail === 0)));
+        this.$('restartBtn').onclick = e => this.start(this.os, e.detail === 0);
+        this.$('switchBtn').onclick = e => this.showPick(e.detail === 0);
+        this.$('againBtn').onclick = e => this.start(this.os, e.detail === 0);
+        this.$('otherBtn').onclick = e => this.showPick(e.detail === 0);
         // right-click counts too - and don't pop up the real browser menu
         const scr = this.$('screen');
         scr.addEventListener('click', e => this.tapped(e));
         scr.addEventListener('contextmenu', e => { e.preventDefault(); this.tapped(e); });
+        scr.addEventListener('keydown', activatePracticeTarget);
     }
 
-    showPick() {
+    showPick(focus) {
         this.$('pick').hidden = false;
         this.$('practice').hidden = true;
         this.$('finish').hidden = true;
+        if (focus) document.querySelector('.ph-pick-btn').focus();
     }
 
-    start(os) {
+    start(os, focus) {
         this.os = os;
         this.flow = FLOWS[os];
         this.i = 0;
@@ -245,16 +247,27 @@ class ComputerPractice {
         this.$('finish').hidden = true;
         this.$('practice').hidden = false;
         this.$('monitor').className = 'cm-monitor ' + this.flow.look;
-        this.draw();
+        this.draw(focus);
     }
 
-    draw() {
+    draw(focus) {
         const s = this.flow.steps[this.i];
         this.$('stepNum').textContent = `Step ${this.i + 1} of ${this.flow.steps.length}`;
         this.$('stepSay').textContent = s.say;
         this.$('stepWhy').textContent = s.why || '';
         this.$('oops').hidden = true;
         this.$('screen').innerHTML = s.scr();
+        preparePracticeTargets(this.$('screen'), {
+            copi: 'Copilot',
+            start: 'Start',
+            dots: 'More options for Copilot',
+            apple: 'Apple menu',
+            close: 'Close window',
+            tog: this.os === 'mac' ? 'Apple Intelligence switch, on' : 'Help me read and write switch, on',
+            gem: 'Gemini',
+            gear: 'Settings'
+        });
+        if (focus) this.$('screen').focus();
     }
 
     tapped(e) {
@@ -277,15 +290,16 @@ class ComputerPractice {
         setTimeout(() => {
             this.busy = false;
             this.i++;
-            if (this.i < this.flow.steps.length) this.draw();
-            else this.finish();
+            if (this.i < this.flow.steps.length) this.draw(e.detail === 0);
+            else this.finish(e.detail === 0);
         }, 600);
     }
 
-    finish() {
+    finish(focus) {
         this.$('practice').hidden = true;
         this.$('finish').hidden = false;
         this.$('finishText').textContent = this.flow.done;
+        if (focus) this.$('finishTitle').focus();
         const device = document.querySelector(`[data-os="${this.os}"] strong`).textContent;
         renderPracticeInstructions(device, this.flow.steps);
         if (typeof saveProgress === 'function') {

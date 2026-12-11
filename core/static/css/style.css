@@ -82,6 +82,15 @@ html {
     scroll-behavior: smooth;
 }
 
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
 /* Global Styles */
 .container {
     max-width: 1200px;
@@ -186,6 +195,7 @@ a:hover {
 }
 
 .course-card {
+    display: block;
     background: linear-gradient(135deg, var(--color-bg-secondary) 0%, var(--color-bg-tertiary) 100%);
     border: 1px solid var(--color-border);
     border-radius: 1rem;
@@ -196,6 +206,16 @@ a:hover {
     overflow: hidden;
     animation: fadeInUp 0.6s ease-out;
     animation-fill-mode: both;
+}
+
+:focus-visible {
+    outline: 3px solid #e8a000;
+    outline-offset: 3px;
+}
+
+.course-card:focus-visible,
+.module-card:focus-visible {
+    outline-offset: 4px;
 }
 
 .course-card:nth-child(1) {

@@ -16,3 +16,20 @@ function renderPracticeInstructions(device, steps) {
 
     document.getElementById('printBtn').onclick = () => window.print();
 }
+
+function preparePracticeTargets(screen, labels) {
+    screen.querySelectorAll('[data-t]').forEach(target => {
+        target.tabIndex = 0;
+        target.setAttribute('role', 'button');
+        const label = labels[target.dataset.t];
+        if (label) target.setAttribute('aria-label', label);
+    });
+}
+
+function activatePracticeTarget(event) {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    const target = event.target.closest('[data-t]');
+    if (!target) return;
+    event.preventDefault();
+    target.click();
+}

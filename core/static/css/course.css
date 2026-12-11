@@ -185,7 +185,7 @@ body {
 }
 
 .module-card-description {
-    font-size: 0.95rem;
+    font-size: 1.05rem;
     color: var(--color-text-secondary);
     margin: 0;
     line-height: 1.5;
@@ -213,11 +213,25 @@ body {
     background: var(--color-bg-secondary);
     border: 1px solid var(--color-border);
     border-radius: 0.5rem;
-    cursor: pointer;
     transition: var(--transition);
     display: flex;
     align-items: center;
     gap: 1rem;
+}
+
+.module-link {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
 }
 
 .module-item:hover {
@@ -241,6 +255,9 @@ body {
     opacity: 0.6;
     transition: opacity 0.2s;
     font-size: 1.2rem;
+    border: 0;
+    background: none;
+    color: inherit;
 }
 
 .module-selector:hover {
@@ -361,6 +378,12 @@ body {
     left: 0;
     width: 100%;
     height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 1rem;
+    border: 0;
+    overflow-y: auto;
     background: rgba(0, 0, 0, 0.7);
     z-index: 1000;
     place-items: center;

@@ -71,17 +71,18 @@ class CitySkylinesSim {
         this.yearTimer = null;
         this.endTimer = null;
         
-        // Initial stats to track changes - York County, ME averages (see york* sources)
+        // Starting values for the fictional town.
         this.initialStats = {
             jobs: 450,
             happiness: 100,
             pollution: 12,
+            water: 45,
+            noise: 25,
             propertyTaxRate: 11.08,
             electricityRate: 27.41,
             sewerRate: 9.79
         };
         
-        // City stats - a typical York County, ME town
         this.stats = {
             jobs: 450,
             totalSpent: 0,  // Track total spending instead of remaining budget
@@ -90,9 +91,9 @@ class CitySkylinesSim {
             pollution: 12,
             water: 45,
             noise: 25,
-            propertyTaxRate: 11.08, // mills - avg of all 29 York County towns (MRS 2025)
-            electricityRate: 27.41, // cents per kWh - Central Maine Power (EIA)
-            sewerRate: 9.79         // $ per 1000 gal - avg of Sanford & Biddeford
+            propertyTaxRate: 11.08,
+            electricityRate: 27.41,
+            sewerRate: 9.79
         };
         
         // Grid & buildings - LARGER for seniors
@@ -128,165 +129,71 @@ class CitySkylinesSim {
 
 
         ];
-        // every issue points at real sources here - all of them get listed on the game over screen
-        // $ in messages = real events. tax bumps are slices of the real-world caps below
-        this.sources = {
-            yorkmrs: { name: 'Maine Revenue Services, 2025 Municipal Valuation Return Summary', url: 'https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/2025%20MVR%20statistical%20summary.pdf',
-                   finding: 'York County town tax rates run 6.46 (Wells) to 17.10 mills (Sanford); average of all 29 towns = 11.08 mills.' },
-            yorkcmp: { name: 'EIA data via StatNorth (2026)', url: 'https://energy.statnorth.us/electricity/me',
-                   finding: 'Central Maine Power (serves York County): 27.41¢/kWh. Avg Maine home uses 533 kWh/mo.' },
-            yorksan: { name: 'Sanford Sewerage District rates', url: 'https://www.sanfordsewerage.org/rates/',
-                   finding: '$8.20 per 100 cu ft (= $10.96 per 1,000 gal); a 3-person home uses ~1,600 cu ft a quarter (~4,000 gal/mo).' },
-            yorkbid: { name: 'Utility-Rates.com, Biddeford (2026)', url: 'https://utility-rates.com/maine/biddeford',
-                   finding: 'Biddeford sewer: $8.61 per 1,000 gal.' },
-            yorkhome: { name: 'Data USA / Census ACS, York County ME (2024)', url: 'https://datausa.io/profile/geo/york-county-me',
-                   finding: 'Median home value $395,700; median household income $88,333.' },
-            eia: { name: 'U.S. EIA Electric Power Monthly, Table 5.6.B (2026)', url: 'https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_5_06_b',
-                   finding: 'Home power prices Jan-Aug 2026 vs 2025 in data center states: VA 15.00 to 16.95¢, OH 16.64 to 18.81¢, MD +12.6%.' },
-            imm26: { name: 'PJM Market Monitor (2026)', url: 'https://www.monitoringanalytics.com/reports/presentations/2026/IMM_MC_Market_Monitor_Report_20260728.pdf',
-                   finding: 'Data center load added $11.11/MWh (~1.1¢/kWh) to wholesale power in early 2026.' },
-            vascc: { name: 'Virginia State Corporation Commission (2025)', url: 'https://scc.virginia.gov/about-the-scc/newsreleases/release/scc-issues-order-on-dev-biennial-review-2025/scc-rules-in-dev-biennial-review-case.html',
-                   finding: 'Dominion order: typical home bill +$11.24/mo in 2026, +$2.36 more in 2027.' },
-            columbus: { name: 'E&E News (2026)', url: 'https://www.eenews.net/articles/thirsty-data-centers-fuel-local-angst-over-water-infrastructure/',
-                   finding: 'Columbus, OH raised water 18% and sewer 8% in 2026; residents blame data centers, experts say the link is unclear.' },
-            eagle: { name: 'Yahoo News (2026)', url: 'https://ca.news.yahoo.com/utah-towns-183-property-tax-231900676.html',
-                   finding: 'Eagle Mountain, UT gave Meta & QTS tax breaks, then raised its city levy ~0.37 mills (+$99/yr per home), first hike in 15 yrs.' },
-            loudounrate: { name: 'Loudoun County VA Budget', url: 'https://www.loudoun.gov/6409/Tax-Revenues-County-Budget',
-                   finding: 'Other side: fully-taxed data centers helped Loudoun CUT its rate from $1.145 to $0.805 per $100 (2016-2026).' },
-            gjfga: { name: 'Good Jobs First, Georgia audit (2025)', url: 'https://goodjobsfirst.org/clouded-judgment-data-center-subsidies-dont-add-up/',
-                   finding: 'Georgia lost $433M net in one year to its data center tax break - enough for ~8,000 public jobs.' },
-            ferguson: { name: 'St. Louis Public Radio (2026)', url: 'https://www.stlpr.org/economy-business/2026-09-10/ferguson-tax-break-plan-data-center-emerson-redevelopment',
-                   finding: 'Ferguson, MO cut 12 city jobs to save $2.2M while weighing a data center tax break; schools fear a $71M loss.' },
-            biddmuni: { name: 'City of Biddeford FY26 Budget - Municipal Services (2025)', url: 'https://www.biddefordmaine.org/DocumentCenter/View/14366/21128---Municipal-Services',
-                   finding: 'City funds McArthur Library $1M, Teen Center $80K, City Theater $36,750, Bon Appetit meals $24K, Historical Society $7,500 & more. Council cut Seeds of Hope to $0.' },
-            biddadmin: { name: 'City of Biddeford FY26 Budget - General Administration (2025)', url: 'https://www.biddefordmaine.org/DocumentCenter/View/14359/21111---General-Administration',
-                   finding: 'City pays $280,000/yr in BSOOB Transit (ShuttleBus) dues.' },
-            biddga: { name: 'City of Biddeford FY26 Budget - Health & Welfare (2025)', url: 'https://www.biddefordmaine.org/DocumentCenter/View/14364/21125---Health-and-Welfare',
-                   finding: 'General Assistance food/grocery vouchers: $60,000/yr.' },
-            pjm: { name: 'PJM 2025/26 Capacity Auction Report (2024)', url: 'https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2025-2026/2025-2026-base-residual-auction-report.ashx',
-                   finding: 'Price jumped $28.92 to $269.92/MW-day; $14.7B cost to customers.' },
-            imm: { name: 'PJM Market Monitor (2025)', url: 'https://www.monitoringanalytics.com/reports/reports/2025/IMM_Analysis_of_the_20252026_RPM_Base_Residual_Auction_Part_G_20250603_Revised.pdf',
-                   finding: 'Data center load added $9.33B to that auction.' },
-            ucs: { name: 'Union of Concerned Scientists (2025)', url: 'https://www.ucs.org/about/news/billions-dollars-unreported-data-center-costs-pjm',
-                   finding: '$4.3B of 2024 data center hookups in 7 states; 95%+ paid by ratepayers.' },
-            opc: { name: 'Maryland Office of People\'s Counsel', url: 'https://opc.maryland.gov/Consumer-Learning/Data-Centers',
-                   finding: '~$2B data center transmission costs assigned to MD customers.' },
-            mdback: { name: 'Mintz AG Watch, Maryland (2026)', url: 'https://www.mintz.com/sites/default/files/media/documents/2026-10-05/AG-Watch-How-Maryland-Is-Meeting-The-Data-Center-Age_Erek-L.-Barron.pdf',
-                   finding: 'MD advocate: grid backstop deal could add up to $562M to bills over 15 yrs.' },
-            eenews: { name: 'E&E News / POLITICO (2026)', url: 'https://www.eenews.net/articles/virginia-mulls-shifting-major-grid-costs-to-data-centers/',
-                   finding: '$2.8B of Dominion power lines since 2021 tied to specific data centers.' },
-            georgia: { name: 'AP via Yahoo Finance (2025)', url: 'https://finance.yahoo.com/news/georgia-regulators-approve-huge-electric-195440703.html',
-                   finding: 'Georgia approved $16.3B data-center-driven buildout; customers may pay $50-60B.' },
-            scc: { name: 'Inside Climate News (2026)', url: 'https://insideclimatenews.org/news/07012026/virginia-regulators-approve-new-dominion-rates/',
-                   finding: 'VA approved Dominion hike: +$16/mo per home; $1.2B ask cut to $775.6M.' },
-            vamerc: { name: 'Virginia Mercury (2026)', url: 'https://virginiamercury.com/2026/02/10/bill-would-put-more-energy-costs-on-data-centers-slash-residential-customerss-rates/',
-                   finding: 'Shifting costs to data centers would cut home bills ~$5.52/mo.' },
-            harvard: { name: 'Harvard Electricity Law Initiative (2025)', url: 'https://eelp.law.harvard.edu/extracting-profits-from-the-public-how-utility-ratepayers-are-paying-for-big-techs-power/',
-                   finding: 'Rate structures & secret contracts can shift Big Tech power costs to others.' },
-            jlarc: { name: 'Virginia JLARC (2024)', url: 'https://jlarc.virginia.gov/pdfs/reports/Rpt598.pdf',
-                   finding: 'Typical data center: ~50 full-time jobs, saves $9-15.5M in sales tax.' },
-            gjf: { name: 'Good Jobs First (2025)', url: 'https://goodjobsfirst.org/cloudy-with-a-loss-of-spending-control-how-data-centers-are-endangering-state-budgets/',
-                   finding: 'Texas data center tax break estimate went from $130M to $1B.' },
-            ohio: { name: 'WOSU / Signal Ohio (2026)', url: 'https://www.wosu.org/politics-government/2026-05-21/ohio-data-center-tax-break-cost-1-4-billion-more-than-expected-in-2025',
-                   finding: 'Ohio data center tax break cost $1.57B in 2025.' },
-            dalles: { name: 'AP via KNKX (2022)', url: 'https://www.knkx.org/business/2022-12-20/oregon-city-drops-fight-to-keep-google-water-use-private',
-                   finding: 'Google data centers in The Dalles, OR used 274.5M gal of water in 2021.' },
-            dalles28: { name: 'Southern Oregon Business Journal (2025)', url: 'https://southernoregonbusiness.com/google-advances-commitment-to-the-dalles-launching-sustainable-water-storage-system/',
-                   finding: 'The Dalles water system needed a $28M upgrade (Google paid).' },
-            loudoun: { name: 'Loudoun County VA', url: 'https://www.loudoun.gov/6405/Noise-Air-Quality-Concerns',
-                   finding: 'Noise is a top complaint; 55 dBA limit at homes; generators tested weekly.' },
-            vanoise: { name: 'Virginia DEQ bid via HigherGov (2026)', url: 'https://www.highergov.com/sl/contract-opportunity/va-data-center-noise-regulation-study-servi-75360980/',
-                   finding: 'State data center noise study: $250K-$900K.' },
-            deq: { name: 'Virginia DEQ (2026)', url: 'https://www.deq.virginia.gov/news-info/shortcuts/permits/air/issued-air-permits-for-data-centers',
-                   finding: 'Data center diesel generators now need Tier 4-level controls.' },
-            memphis: { name: 'Local Memphis (2025)', url: 'https://www.localmemphis.com/article/news/local/health-department-approves-permit-for-15-new-xai-gas-turbines/522-02036179-3438-4fd6-8f4d-b84b515346f5',
-                   finding: 'Neighbors put up $250K for air monitors near xAI\'s turbines.' },
-            korea: { name: 'The Straits Times (2025)', url: 'https://www.straitstimes.com/asia/east-asia/south-korea-data-centre-fires-ripple-effects-felt-nationwide',
-                   finding: 'Battery fire at a S. Korean gov\'t data center hit services nationwide.' },
-            swatara: { name: 'Fire Apparatus Magazine (2026)', url: 'https://www.fireapparatusmagazine.com/fire-apparatus/pa-township-data-center-agreement-funds-fire-stations-apparatus/',
-                   finding: 'Swatara Twp, PA deal: $8M fire trucks, $3M training center (developer paid).' },
-            roads: { name: 'Montana Free Press (2026)', url: 'https://montanafreepress.org/2026/10/27/yellowstone-county-signs-deal-for-data-center-developer-to-pay-road-costs/',
-                   finding: 'Yellowstone County made a developer post a $250K road bond.' },
-            sullivan: { name: 'Inside INdiana Business (2026)', url: 'https://www.insideindianabusiness.com/articles/road-funding-agreements-detailed-for-65-billion-sullivan-county-project',
-                   finding: 'Sullivan County, IN: $250K+ for road review, $500K/mile bond.' },
-            palm: { name: 'WPBF (2026)', url: 'https://www.wpbf.com/article/palm-beach-county-data-center-consultant-options/74219852',
-                   finding: 'Palm Beach County weighed a $199,900 data center rules consultant.' },
-            apa: { name: 'American Planning Association (2026)', url: 'https://www.planning.org/planning/2026/oct/feeding-the-beast-behind-the-ai/',
-                   finding: 'Oklahoma City planners overwhelmed by data center applications.' }
-        };
-        
         // smaller costs between the yearly ones (these can repeat)
         this.smallIssueIdx = 0;
         this.bigDone = new Set();
         this.unfixed = 0;
         this.complaintQueue = [];
         
-        // all your tax bumps added up can't go past these over 5 yrs
-        // numbers come from real cases, not made up - see src + why
+        // These limits are part of the game, not forecasts of local rates.
         this.rateKey = { property: 'propertyTaxRate', electricity: 'electricityRate', sewer: 'sewerRate' };
         this.caps = {
-            electricity: { max: 1.5, unit: '¢/kWh', src: ['eia', 'imm26', 'vascc', 'yorkcmp'],
-                why: 'Home power in data center states rose ~2¢ in one year (EIA). Data centers added ~1.1¢ wholesale (Market Monitor). Cap: 1.5¢ (~5% of CMP\'s 27.41¢, ~$8/mo for a 533 kWh York County home).' },
-            property: { max: 0.5, unit: 'mills', src: ['eagle', 'loudounrate', 'yorkmrs', 'yorkhome'],
-                why: 'Eagle Mountain, UT went up 0.37 mills after DC tax breaks. Loudoun, VA went DOWN when DCs paid full tax. Cap: 0.5 mills (~$198/yr on York County\'s $395,700 median home).' },
-            sewer: { max: 0.4, unit: '$/1000 gal', src: ['columbus', 'yorksan', 'yorkbid'],
-                why: 'Columbus, OH sewer +8% in 2026, but the data center share is unclear - so about half that. Cap: $0.40 (~4% of the $9.79 local avg, ~$1.60/mo per home).' }
+            electricity: { max: 1.5, unit: '¢/kWh' },
+            property: { max: 0.5, unit: 'mills' },
+            sewer: { max: 0.4, unit: '$/1,000 gal' }
         };
         
-        // the other way out - keep taxes flat by cutting something people use
-        // these are real things Biddeford pays for - $ = FY26 city budget (amt), see bidd* sources
-        // real basis for cutting: Ferguson MO cut 12 city jobs, Biddeford's council zeroed Seeds of Hope in FY26
         this.cuts = [];
         this.programs = [
-            { name: 'Library hours', amt: 1000000, src: 'biddmuni', msgs: [
+            { name: 'Library hours', msgs: [
                 { emoji: '📚', text: '"They cut library hours. That was the only place I could get help with my computer." - Senior', type: 'complaint' },
                 { emoji: '🧒', text: '"No more after-school reading time at the library. Where do the kids go now?" - Parent', type: 'complaint' }
             ]},
-            { name: 'Public bus routes', amt: 280000, src: 'biddadmin', msgs: [
+            { name: 'Public bus routes', msgs: [
                 { emoji: '🚌', text: '"They cut my bus route. How am I supposed to get to the doctor?" - Senior', type: 'health' },
                 { emoji: '🛒', text: '"Half my workers ride the bus. Now they can\'t get here on time." - Shop owner', type: 'warning' }
             ]},
-            { name: 'Teen center', amt: 80000, src: 'biddmuni', msgs: [
+            { name: 'Teen center', msgs: [
                 { emoji: '🏀', text: '"The teen center was where my son went after school. Now he\'s home alone." - Parent', type: 'complaint' },
                 { emoji: '🧑', text: '"That place got me through high school. Now there\'s nowhere to go." - Teen', type: 'complaint' }
             ]},
-            { name: 'Food assistance', amt: 60000, src: 'biddga', msgs: [
+            { name: 'Food assistance', msgs: [
                 { emoji: '🛒', text: '"The city food vouchers got my family through the month. Now what?" - Resident', type: 'health' },
                 { emoji: '🥫', text: '"The pantries can\'t keep up since the city stopped its food help." - Volunteer', type: 'warning' }
             ]},
-            { name: 'Community theater', amt: 36750, src: 'biddmuni', msgs: [
+            { name: 'Community theater', msgs: [
                 { emoji: '🎭', text: '"The community theater cancelled the spring show. Downtown was empty that weekend." - Restaurant owner', type: 'complaint' },
                 { emoji: '🎟️', text: '"Ticket prices went way up after the city pulled its money." - Resident', type: 'complaint' }
             ]},
-            { name: 'Community meals', amt: 24000, src: 'biddmuni', msgs: [
+            { name: 'Community meals', msgs: [
                 { emoji: '🍲', text: '"No more community dinners. Some nights that was my only hot meal." - Retiree', type: 'health' },
                 { emoji: '👵', text: '"Mom went to those dinners to see people. Now she just sits home." - Caregiver', type: 'complaint' }
             ]},
-            { name: 'Community garden', amt: 17871, src: 'biddmuni', msgs: [
+            { name: 'Community garden', msgs: [
                 { emoji: '🥕', text: '"I grew half my vegetables at the community garden. Not anymore." - Senior', type: 'complaint' },
                 { emoji: '🌱', text: '"The garden was how I met my neighbors. Sad to see it go." - Resident', type: 'complaint' }
             ]},
-            { name: 'Heritage festival', amt: 15000, src: 'biddmuni', msgs: [
+            { name: 'Heritage festival', msgs: [
                 { emoji: '🎪', text: '"That festival was our Franco-American heritage. Now it\'s cut to save a few bucks?" - Resident', type: 'complaint' },
                 { emoji: '🏪', text: '"Festival weekend was my best sales of the year." - Shop owner', type: 'warning' }
             ]},
-            { name: 'Senior support services', amt: 8500, src: 'biddmuni', msgs: [
+            { name: 'Senior support services', msgs: [
                 { emoji: '👴', text: '"That senior program helped me find rides and grab bars for my tub. Who do I call now?" - Senior', type: 'health' },
                 { emoji: '📞', text: '"My dad lives alone. That program checked on folks like him." - Daughter', type: 'complaint' }
             ]},
-            { name: 'Historical society', amt: 7500, src: 'biddmuni', msgs: [
+            { name: 'Historical society', msgs: [
                 { emoji: '🏛️', text: '"The historical society closed its archive. Our town\'s history sits in boxes." - Volunteer', type: 'complaint' },
                 { emoji: '📜', text: '"I was tracing my family back to the mills. Now I can\'t get in." - Retiree', type: 'complaint' }
             ]},
-            { name: 'Domestic violence help', amt: 6766, src: 'biddmuni', msgs: [
+            { name: 'Domestic violence help', msgs: [
                 { emoji: '🆘', text: '"That program helped me get out safely. Cutting it puts people at risk." - Resident', type: 'health' },
                 { emoji: '🚓', text: '"Fewer advocates means more calls land on us." - Police officer', type: 'warning' }
             ]},
-            { name: 'Household goods pantry', amt: 4500, src: 'biddmuni', msgs: [
+            { name: 'Household goods pantry', msgs: [
                 { emoji: '🧻', text: '"The pantry gave us diapers and soap. SNAP doesn\'t cover those." - Parent', type: 'health' },
                 { emoji: '🧼', text: '"We\'re turning families away now that the city money is gone." - Volunteer', type: 'warning' }
             ]},
-            { name: 'History museum', amt: 2625, src: 'biddmuni', msgs: [
+            { name: 'History museum', msgs: [
                 { emoji: '🏭', text: '"The mill tours were how kids learned where this city came from." - Teacher', type: 'complaint' },
                 { emoji: '📷', text: '"Tourists used to stop for the museum, then eat downtown." - Business owner', type: 'warning' }
             ]}
@@ -339,38 +246,27 @@ class CitySkylinesSim {
             ]
         };
         this.smallIssueTimer = null;
-        // York County: ~$40/yr per 0.1 mill on the $395,700 median home. power: ~$0.53/mo per 0.1¢ at 533 kWh/mo. sewer: ~4,000 gal/mo
         this.smallIssues = [
-            { type: 'unhappy', taxType: 'property', taxIncrease: 0.04, src: ['sullivan', 'roads'],
-              message: `Should the city repair roads damaged by data center trucks? Paying through property tax would add up to 0.04 mills (about $16 a year per home).`,
-              story: `In Sullivan County, Indiana, a developer agreed to pay more than $250,000 for road reviews and provide a $500,000-per-mile road bond. Our city's deal did not include that.` },
-            { type: 'pollution', taxType: 'property', taxIncrease: 0.03, src: ['memphis', 'deq'],
-              message: `Should the city monitor the air near the data center's backup generators? Paying through property tax would add up to 0.03 mills (about $12 a year per home).`,
-              story: `In Memphis, neighbors raised $250,000 for their own air monitors.` },
-            { type: 'unhappy', taxType: 'electricity', taxIncrease: 0.15, src: ['pjm', 'imm', 'imm26'],
-              message: `Should the city pay to keep enough power available for the data center? Paying through electricity rates would add up to 0.15 cents per kWh (about 80 cents a month per home).`,
-              story: `Grid capacity prices rose from $28.92 to $269.92 per megawatt-day, and data centers accounted for $9.3 billion of the increase.` },
-            { type: 'unhappy', taxType: 'electricity', taxIncrease: 0.1, src: ['ucs', 'opc'],
-              message: `Should the city help pay for new power lines serving the data center? Paying through electricity rates would add up to 0.1 cents per kWh (about 53 cents a month per home).`,
-              story: `In 2024, regular customers were assigned more than 95% of $4.3 billion in power hookup costs.` },
-            { type: 'unhappy', taxType: 'property', taxIncrease: 0.05, src: ['korea', 'swatara'],
-              message: `Should the city buy fire equipment for a possible data center battery fire? Paying through property tax would add up to 0.05 mills (about $20 a year per home).`,
-              story: `A battery fire in South Korea in 2025 showed the risk. Swatara Township, Pennsylvania, received $8 million in fire trucks as part of its deal; our city received none.` },
-            { type: 'unhappy', taxType: 'property', taxIncrease: 0.04, src: ['gjf', 'gjfga'],
-              message: `Should the city provide more money to its underfunded schools? Paying through property tax would add up to 0.04 mills (about $16 a year per home).`,
-              story: `Texas initially expected a data center tax break to cost $130 million, but the cost reached $1 billion. In our city, school costs are rising while the data center brings in less tax revenue.` },
-            { type: 'water', taxType: 'sewer', taxIncrease: 0.05, src: ['columbus'],
-              message: `Should the city upgrade its strained sewer pumps? Paying through sewer rates would add up to 5 cents per 1,000 gallons (about 20 cents a month per home).`,
-              story: `Columbus, Ohio, raised sewer rates by 8% in 2026. Some residents blamed data centers, though experts said the link was unclear.` },
-            { type: 'unhappy', taxType: 'property', taxIncrease: 0.03, src: ['palm', 'apa'],
-              message: `Should the city hire help to review data center applications? Paying through property tax would add up to 0.03 mills (about $12 a year per home).`,
-              story: `Palm Beach County estimated that a consultant would cost $199,900. Our planning office is also swamped with applications.` },
-            { type: 'unhappy', taxType: 'property', taxIncrease: 0.02, src: ['scc', 'harvard'],
-              message: `Should the city hire an expert to review the utility's proposed rate increase? Paying through property tax would add up to 0.02 mills (about $8 a year per home).`,
-              story: `In Virginia, a review reduced Dominion's requested $1.2 billion rate increase to $775.6 million. Our utility also wants a rate increase for data center growth.` },
-            { type: 'unhappy', taxType: 'electricity', taxIncrease: 0.1, src: ['vamerc'],
-              message: `Should the city help cover power grid costs caused by the data center? Paying through electricity rates would add up to 0.1 cents per kWh (about 53 cents a month per home).`,
-              story: `A Virginia proposal estimated that shifting more energy costs to data centers could lower home bills by about $5.52 a month.` }
+            { type: 'unhappy', taxType: 'property', taxIncrease: 0.04,
+              message: 'Should the town repair roads damaged by data center trucks?' },
+            { type: 'pollution', taxType: 'property', taxIncrease: 0.03,
+              message: 'Should the town monitor air near the backup generators?' },
+            { type: 'unhappy', taxType: 'electricity', taxIncrease: 0.15,
+              message: 'Should the town help pay to keep enough power available?' },
+            { type: 'unhappy', taxType: 'electricity', taxIncrease: 0.1,
+              message: 'Should the town help pay for new power lines?' },
+            { type: 'unhappy', taxType: 'property', taxIncrease: 0.05,
+              message: 'Should the town buy equipment for a possible data center fire?' },
+            { type: 'unhappy', taxType: 'property', taxIncrease: 0.04,
+              message: 'Should the town provide more money to its schools?' },
+            { type: 'water', taxType: 'sewer', taxIncrease: 0.05,
+              message: 'Should the town upgrade its strained sewer pumps?' },
+            { type: 'unhappy', taxType: 'property', taxIncrease: 0.03,
+              message: 'Should the town hire help to review data center applications?' },
+            { type: 'unhappy', taxType: 'property', taxIncrease: 0.02,
+              message: 'Should the town hire an expert to review a proposed utility rate increase?' },
+            { type: 'unhappy', taxType: 'electricity', taxIncrease: 0.1,
+              message: 'Should the town help pay for power grid upgrades?' }
         ];
         this.selectedBuilding = null;
         this.mousePos = { x: 0, y: 0 };
@@ -586,8 +482,7 @@ class CitySkylinesSim {
     }
     
     updateCitySim() {
-        // Simulate city changes each year
-        // sources for all of this live in this.sources (constructor)
+        // Simulate city changes each year.
         
         const dcBuildings = this.buildings.filter(b => b.type === 'datacenter');
         
@@ -606,8 +501,7 @@ class CitySkylinesSim {
             }
             
             // Data center impacts on city
-            this.stats.jobs += 15; // DC jobs (JLARC: ~50 full-time per typical data center)
-            // most DC jobs are construction (JLARC ~80%), so they fade after year 1
+            this.stats.jobs += 15;
             if (this.year > 1) {
                 this.stats.jobs -= 8;
             }
@@ -630,9 +524,7 @@ class CitySkylinesSim {
                             buildingId: b.id,
                             taxIncrease: 0.08,
                             taxType: 'property',
-                            src: ['vanoise', 'loudoun'],
-                            message: `Should the city study the data center's noise and build barriers to help neighbors sleep? Paying through property tax would add up to 0.08 mills (about $32 a year per home).`,
-                            story: `Virginia estimated that studying data center noise would cost $250,000 to $900,000. In our city, neighbors say the hum keeps them awake.`
+                            message: "Should the town study the noise and build barriers for neighbors?"
                         });
                     }
                     // Electricity rate pressure from DC power consumption
@@ -643,9 +535,7 @@ class CitySkylinesSim {
                             buildingId: b.id,
                             taxIncrease: 0.4,
                             taxType: 'electricity',
-                            src: ['vascc', 'scc'],
-                            message: `Should the city pay to keep enough power available as the data center uses more electricity? Paying through electricity rates would add up to 0.4 cents per kWh (about $2.13 a month per home).`,
-                            story: `Virginia regulators approved a Dominion rate increase of $11.24 a month for a typical home in 2026.`
+                            message: 'Should the town help pay to keep enough power available?'
                         });
                     }
                     // Property value decline & tax burden shift
@@ -656,9 +546,7 @@ class CitySkylinesSim {
                             buildingId: b.id,
                             taxIncrease: 0.15,
                             taxType: 'property',
-                            src: ['eagle', 'ohio'],
-                            message: `Should the city cover the shortfall as the data center's tax burden falls? Paying through property tax would add up to 0.15 mills (about $59 a year per home).`,
-                            story: `Eagle Mountain, Utah, gave data centers tax breaks and later raised its city property tax by about 0.37 mills, or $99 a year per home.`
+                            message: "Should the town cover a shortfall in data center tax revenue?"
                         });
                     }
                 }
@@ -673,9 +561,7 @@ class CitySkylinesSim {
                             buildingId: b.id,
                             taxIncrease: 0.3,
                             taxType: 'electricity',
-                            src: ['mdback', 'harvard'],
-                            message: `Should the city help pay the data center's power grid costs? Paying through electricity rates would add up to 0.3 cents per kWh (about $1.60 a month per home).`,
-                            story: `Maryland's consumer advocate said a data center grid deal could add up to $562 million to bills over 15 years. Our city is also asking businesses to contribute.`
+                            message: "Should the town help pay the data center's power grid costs?"
                         });
                     }
                     // Water/sewer rate pressure from massive consumption
@@ -686,9 +572,7 @@ class CitySkylinesSim {
                             buildingId: b.id,
                             taxIncrease: 0.25,
                             taxType: 'sewer',
-                            src: ['dalles', 'dalles28', 'columbus'],
-                            message: `Should the city upgrade its water system to support the data center? Paying through sewer rates would add up to 25 cents per 1,000 gallons (about $1 a month per home).`,
-                            story: `Google's data centers in The Dalles, Oregon, used 274.5 million gallons of water in one year. The city's water system needed a $28 million upgrade, which Google paid for.`
+                            message: 'Should the town upgrade its water system for the data center?'
                         });
                     }
                     // Employee turnover from noise/conditions
@@ -699,9 +583,7 @@ class CitySkylinesSim {
                             buildingId: b.id,
                             taxIncrease: 0.2,
                             taxType: 'electricity',
-                            src: ['georgia'],
-                            message: `Should the city help pay for expanded power infrastructure for the data center? Paying through electricity rates would add up to 0.2 cents per kWh (about $1.07 a month per home).`,
-                            story: `Georgia approved a $16.3 billion power buildout driven by data centers; customers may pay $50 billion to $60 billion.`
+                            message: 'Should the town help pay to expand the power system?'
                         });
                     }
                 }
@@ -716,9 +598,7 @@ class CitySkylinesSim {
                             buildingId: b.id,
                             taxIncrease: 0.2,
                             taxType: 'electricity',
-                            src: ['eenews'],
-                            message: `Should the city help pay for power lines serving the data center? Paying through electricity rates would add up to 0.2 cents per kWh (about $1.07 a month per home).`,
-                            story: `In Virginia, $2.8 billion of power lines built since 2021 were tied to specific data centers. In our city, factories are also being asked to pay.`
+                            message: 'Should the town help pay for power lines to the data center?'
                         });
                     }
                     // Industrial power costs
@@ -729,9 +609,7 @@ class CitySkylinesSim {
                             buildingId: b.id,
                             taxIncrease: 0.2,
                             taxType: 'electricity',
-                            src: ['ucs'],
-                            message: `Should the city help pay for the data center's new power lines? Paying through electricity rates would add up to 0.2 cents per kWh (about $1.07 a month per home).`,
-                            story: `In 2024, ratepayers were assigned more than 95% of $4.3 billion in data center hookup costs.`
+                            message: "Should the town help pay for the data center's new power lines?"
                         });
                     }
                 }
@@ -744,9 +622,7 @@ class CitySkylinesSim {
                         buildingId: b.id,
                         taxIncrease: 0.06,
                         taxType: 'property',
-                        src: ['jlarc'],
-                        message: `Should the city fund job retraining as data center construction crews leave? Paying through property tax would add up to 0.06 mills (about $24 a year per home).`,
-                        story: `A Virginia study found that a typical data center keeps about 50 full-time jobs and saves $9 million to $15.5 million in sales tax.`
+                        message: 'Should the town fund job retraining as construction crews leave?'
                     });
                 }
             }
@@ -867,8 +743,8 @@ class CitySkylinesSim {
             walkerId: walker ? walker.id : null,
             born: this.messageClock
         });
-        // only 5 bubbles on the map at once, oldest goes first
-        if (this.publicMessages.length > 5) this.publicMessages.shift();
+        this.publicMessages = this.publicMessages.slice(-1);
+        document.getElementById('residentMessages').textContent = message.text;
     }
     
     // figure out which building is talking based on who signed the quote
@@ -1072,94 +948,36 @@ class CitySkylinesSim {
         this.residentMessageTimer = null;
         clearInterval(this.smallIssueTimer);
         this.smallIssueTimer = null;
-        const score = Math.round((this.stats.happiness * 0.4 + (100 - this.stats.pollution) * 0.3 + (100 - this.stats.noise) * 0.2) / 0.9);
-        
-        // Calculate changes from start (absolute and percentage)
-        const happinessChange = this.stats.happiness - this.initialStats.happiness;
-        const pollutionChange = this.stats.pollution - this.initialStats.pollution;
-        const pollutionPercent = ((this.stats.pollution - this.initialStats.pollution) / this.initialStats.pollution * 100).toFixed(1);
-        
-        const jobsChange = this.stats.jobs - this.initialStats.jobs;
-        const jobsPercent = ((this.stats.jobs - this.initialStats.jobs) / this.initialStats.jobs * 100).toFixed(1);
-        
-        const propertyTaxChange = this.stats.propertyTaxRate - this.initialStats.propertyTaxRate;
-        const propertyTaxPercent = ((this.stats.propertyTaxRate - this.initialStats.propertyTaxRate) / this.initialStats.propertyTaxRate * 100).toFixed(1);
-        
-        const electricityChange = this.stats.electricityRate - this.initialStats.electricityRate;
-        const electricityPercent = ((this.stats.electricityRate - this.initialStats.electricityRate) / this.initialStats.electricityRate * 100).toFixed(1);
-        
-        const sewerChange = this.stats.sewerRate - this.initialStats.sewerRate;
-        const sewerPercent = ((this.stats.sewerRate - this.initialStats.sewerRate) / this.initialStats.sewerRate * 100).toFixed(1);
-        
-        // Show custom end game modal
-        const modal = document.createElement('div');
+        const { improved, worse } = this.summarizeChanges();
+        const items = (list, empty) => list.length
+            ? `<ul>${list.map(text => `<li>${text}</li>`).join('')}</ul>`
+            : `<p>${empty}</p>`;
+        const modal = document.createElement('dialog');
         modal.className = 'game-over-modal';
+        modal.setAttribute('aria-labelledby', 'gameOverTitle');
         modal.innerHTML = `
             <div class="game-over-content">
-                <h2>${quit ? `🚪 You left office in Year ${this.year}` : timedOut ? `⏱️ Time is up - Year ${this.year}` : '🎮 Game Over'}</h2>
-                ${timedOut && this.activeIssues.length ? '<p>Unanswered issues were not counted as ignored.</p>' : ''}
-                <div class="score-display">
-                    <div class="final-score">Score: <span>${score}</span>/100</div>
+                <h2 id="gameOverTitle" tabindex="-1">${quit ? `🚪 You left office in Year ${this.year}` : timedOut ? `⏱️ Time is up - Year ${this.year}` : '🎮 Game Over'}</h2>
+                <p>This is what changed in your pretend town. The numbers are game values, not predictions.</p>
+                ${(quit || timedOut) && (this.activeIssues.length || this.queuedIssues.length) ? '<p>Unanswered issues were not counted as unresolved.</p>' : ''}
+                <div class="outcome-grid">
+                    <section class="outcome-card">
+                        <h3>What improved</h3>
+                        ${items(improved, 'No improvements compared with the start.')}
+                    </section>
+                    <section class="outcome-card">
+                        <h3>What got worse</h3>
+                        ${items(worse, 'No declines compared with the start.')}
+                    </section>
                 </div>
-                
-                <div class="game-over-body">
-                <div class="stats-summary">
-                    <div class="stat-line">
-                        <span>😊 Happiness</span>
-                        <span class="value">${this.stats.happiness}% <small style="color: ${happinessChange < 0 ? 'var(--accent-red)' : 'var(--accent-green)'}">(${happinessChange > 0 ? '+' : ''}${happinessChange} points)</small></span>
-                    </div>
-                    <div class="stat-line">
-                        <span>🌍 Pollution</span>
-                        <span class="value">${this.stats.pollution}% <small style="color: ${pollutionChange > 0 ? 'var(--accent-red)' : 'var(--accent-green)'}">(${pollutionChange > 0 ? '+' : ''}${pollutionChange}% / ${pollutionPercent > 0 ? '+' : ''}${pollutionPercent}%)</small></span>
-                    </div>
-                    <div class="stat-line">
-                        <span>💼 Jobs</span>
-                        <span class="value">${this.stats.jobs} <small style="color: ${jobsChange < 0 ? 'var(--accent-red)' : 'var(--accent-green)'}">(${jobsChange > 0 ? '+' : ''}${jobsChange} / ${jobsPercent > 0 ? '+' : ''}${jobsPercent}%)</small></span>
-                    </div>
-                    <div class="stat-line">
-                        <span>🏘️ Property Tax</span>
-                        <span class="value">${this.stats.propertyTaxRate.toFixed(2)} m <small style="color: ${propertyTaxChange > 0 ? 'var(--accent-red)' : 'var(--accent-green)'}">(${propertyTaxChange > 0 ? '+' : ''}${propertyTaxChange.toFixed(2)} m / ${propertyTaxPercent > 0 ? '+' : ''}${propertyTaxPercent}%)</small></span>
-                    </div>
-                    <div class="stat-line">
-                        <span>⚡ Electricity Rate</span>
-                        <span class="value">${this.stats.electricityRate.toFixed(2)}¢ <small style="color: ${electricityChange > 0 ? 'var(--accent-red)' : 'var(--accent-green)'}">(${electricityChange > 0 ? '+' : ''}${electricityChange.toFixed(2)}¢ / ${electricityPercent > 0 ? '+' : ''}${electricityPercent}%)</small></span>
-                    </div>
-                    <div class="stat-line">
-                        <span>💧 Sewer Rate</span>
-                        <span class="value">$${this.stats.sewerRate.toFixed(2)} <small style="color: ${sewerChange > 0 ? 'var(--accent-red)' : 'var(--accent-green)'}">(${sewerChange > 0 ? '+' : ''}$${sewerChange.toFixed(2)} / ${sewerPercent > 0 ? '+' : ''}${sewerPercent}%)</small></span>
-                    </div>
-                    <div class="stat-line">
-                        <span>✅ Taxes Raised</span>
-                        <span class="value">${this.taxesRaised || 0}</span>
-                    </div>
-                    <div class="stat-line">
-                        <span>✂️ Programs Cut</span>
-                        <span class="value">${this.cuts.length ? this.cuts.map(p => p.name).join(', ') + ` ($${this.cuts.reduce((s, p) => s + p.amt, 0).toLocaleString()}/yr)` : 'None'}</span>
-                    </div>
-                    <div class="stat-line">
-                        <span>🚫 Issues Ignored</span>
-                        <span class="value">${this.unfixed}</span>
-                    </div>
-                </div>
-                
-                <div class="research-section">
-                    <h4>📏 Tax limits (from real cases)</h4>
+                <p class="takeaway"><strong>Takeaway:</strong> Data centers can bring jobs and tax revenue, but communities may also face costs and other impacts. The outcome depends on local decisions and agreements.</p>
+                <details class="research-section">
+                    <summary>Learn more: research and sources</summary>
+                    <p>These sources describe real examples and broader issues. They do not predict this fictional town's results.</p>
                     <ul class="source-list">
-                        ${Object.entries(this.caps).map(([t, c]) => {
-                            const used = this.stats[this.rateKey[t]] - this.initialStats[this.rateKey[t]];
-                            return `<li><strong>${t[0].toUpperCase() + t.slice(1)}:</strong> used ${used.toFixed(2)} of ${c.max} ${c.unit}. ${c.why}</li>`;
-                        }).join('')}
+                        ${CITY_SOURCES.map(s => `<li><a href="${s.url}" target="_blank" rel="noopener noreferrer">${s.title}</a>: ${s.finding}</li>`).join('')}
                     </ul>
-                </div>
-                
-                <div class="research-section">
-                    <h4>📚 Sources (every issue in the game comes from these)</h4>
-                    <ul class="source-list">
-                        ${Object.values(this.sources).map(s => `<li><a href="${s.url}" target="_blank" rel="noopener">${s.name}</a> ${s.finding}</li>`).join('')}
-                    </ul>
-                    <p class="source-note">$ figures are real events. Each tax bump is a slice of the real-world limits above. Not every town sees rises: Loudoun, VA cut taxes because its data centers pay full tax.</p>
-                </div>
-                </div>
+                </details>
                 
                 <div class="end-buttons">
                     <button class="restart-btn" onclick="location.reload()">Play Again</button>
@@ -1168,6 +986,42 @@ class CitySkylinesSim {
             </div>
         `;
         document.body.appendChild(modal);
+        modal.addEventListener('cancel', event => event.preventDefault());
+        modal.showModal();
+        modal.querySelector('#gameOverTitle').focus();
+    }
+
+    summarizeChanges() {
+        const improved = [];
+        const worse = [];
+        const measures = [
+            { key: 'jobs', name: 'Jobs', betterUp: true, suffix: '' },
+            { key: 'happiness', name: 'Happiness', betterUp: true, suffix: '%' },
+            { key: 'pollution', name: 'Pollution', betterUp: false, suffix: '%' },
+            { key: 'water', name: 'Water use', betterUp: false, suffix: '%' },
+            { key: 'noise', name: 'Noise', betterUp: false, suffix: '%' }
+        ];
+        for (const { key, name, betterUp, suffix } of measures) {
+            const before = this.initialStats[key];
+            const after = this.stats[key];
+            if (before === after) continue;
+            const list = (after > before) === betterUp ? improved : worse;
+            list.push(`${name}: ${before}${suffix} → ${after}${suffix}.`);
+        }
+        const rates = [
+            { key: 'propertyTaxRate', name: 'Property tax', unit: 'mills' },
+            { key: 'electricityRate', name: 'Electricity rate', unit: '¢/kWh' },
+            { key: 'sewerRate', name: 'Sewer rate', unit: '$/1,000 gal' }
+        ];
+        for (const { key, name, unit } of rates) {
+            const change = this.stats[key] - this.initialStats[key];
+            if (Math.abs(change) < 0.001) continue;
+            const list = change < 0 ? improved : worse;
+            list.push(`${name} ${change > 0 ? 'rose' : 'fell'} by ${Math.abs(change).toFixed(2)} ${unit}.`);
+        }
+        if (this.cuts.length) worse.push(`Programs cut: ${this.cuts.map(p => p.name).join(', ')}.`);
+        if (this.unfixed) worse.push(`Issues left unresolved: ${this.unfixed}.`);
+        return { improved, worse };
     }
     
     // what goes wrong when you say no - stats take a hit and residents start complaining
@@ -1199,7 +1053,7 @@ class CitySkylinesSim {
         this.pushResidentMessage(picks[0]);
     }
     
-    // how much tax room is left before hitting the real-world cap
+    // how much room is left before hitting the game's rate cap
     room(t) {
         const k = this.rateKey[t];
         if (!k || !this.caps[t]) return 0;
@@ -1256,12 +1110,15 @@ class CitySkylinesSim {
     
     updateUI() {
         document.getElementById('jobsValue').textContent = this.stats.jobs;
-        document.getElementById('propertyTaxValue').textContent = this.stats.propertyTaxRate.toFixed(2) + ' m';
-        document.getElementById('electricityValue').textContent = this.stats.electricityRate.toFixed(2) + '¢';
-        document.getElementById('sewerValue').textContent = '$' + this.stats.sewerRate.toFixed(2);
+        const costsHigher = Object.values(this.rateKey).some(key => this.stats[key] > this.initialStats[key]);
+        document.getElementById('costsValue').textContent = costsHigher ? 'Higher than start' : 'No increase';
+        document.getElementById('propertyTaxValue').textContent = this.stats.propertyTaxRate.toFixed(2) + ' mills';
+        document.getElementById('electricityValue').textContent = this.stats.electricityRate.toFixed(2) + '¢/kWh';
+        document.getElementById('sewerValue').textContent = '$' + this.stats.sewerRate.toFixed(2) + '/1,000 gal';
         document.getElementById('happinessValue').textContent = this.stats.happiness + '%';
         document.getElementById('pollutionValue').textContent = this.stats.pollution + '%';
         document.getElementById('waterValue').textContent = this.stats.water + '%';
+        document.getElementById('noiseValue').textContent = this.stats.noise + '%';
         document.getElementById('timeDisplay').textContent = `Year ${this.year}`;
         
         if (!this.activeIssues.length && !this.pendingDecision && this.queuedIssues.length) {
@@ -1274,24 +1131,7 @@ class CitySkylinesSim {
             const panel = document.getElementById('topWarning');
             if (panel) {
                 document.getElementById('topWarningTitle').textContent = '⚠️ City Issue - Your Decision Needed';
-                document.getElementById('topWarningText').textContent = this.pendingDecision.message;
-                document.getElementById('decisionHelp').textContent = this.decisionsMade === 0
-                    ? 'Raise the tax or rate, choose a program to cut, or ignore the issue. City activity pauses while you decide, but the 10-minute clock keeps running.'
-                    : 'City activity pauses while you decide, but the 10-minute clock keeps running.';
                 const d = this.pendingDecision;
-                const story = document.createElement('span');
-                story.className = 'issue-story';
-                story.textContent = 'Background: ' + d.story;
-                document.getElementById('topWarningText').appendChild(story);
-                const src = (d.src || []).map(k => this.sources[k].name).join('; ');
-                if (src) {
-                    const s = document.createElement('small');
-                    s.className = 'issue-source';
-                    s.textContent = 'Source: ' + src;
-                    document.getElementById('topWarningText').appendChild(s);
-                }
-                // show how close we are to the real-world cap
-                const cap = this.caps[d.taxType];
                 const left = this.room(d.taxType);
                 const progs = this.programs;
                 const rateName = {
@@ -1299,42 +1139,54 @@ class CitySkylinesSim {
                     electricity: 'electricity rate',
                     sewer: 'sewer rate'
                 }[d.taxType];
-                if (cap) {
-                    const c = document.createElement('small');
-                    c.className = 'issue-cap';
-                    c.textContent = left > 0
-                        ? `Remaining ${rateName} increase: ${left} of ${cap.max} ${cap.unit} (limit based on real cases).`
-                        : `The ${rateName} limit is reached (${cap.max} ${cap.unit}, based on real cases). Cut a program or ignore the issue.`;
-                    document.getElementById('topWarningText').appendChild(c);
-                }
+                const question = d.message;
+                const increase = Math.min(d.taxIncrease, left).toFixed(2);
+                document.getElementById('topWarningText').textContent = question;
+                document.getElementById('decisionHelp').textContent = left > 0
+                    ? `In this game, paying raises the ${rateName} by ${increase} ${this.caps[d.taxType].unit}. You can also cut a program or leave the issue unresolved. The clock keeps running.`
+                    : `The game's ${rateName} limit is reached. Cut a program or leave the issue unresolved. The clock keeps running.`;
                 document.getElementById('topWarningButtons').innerHTML = `
                     <button class="btn-warning-approve" id="topYes" ${left > 0 ? '' : 'disabled'}>${left > 0 ? `✓ Raise ${rateName}` : '✓ Limit reached'}</button>
-                    ${progs.length ? `<button class="btn-warning-cut" id="topCut">✂️ Cut a program instead</button>` : ''}
-                    <button class="btn-warning-reject" id="topNo">✗ Ignore</button>
+                    ${progs.length ? `<button class="btn-warning-cut" id="topCut" aria-expanded="false" aria-controls="cutList">✂️ Cut a program instead</button>` : ''}
+                    <button class="btn-warning-reject" id="topNo">✗ Leave unresolved</button>
                     <div class="cut-list" id="cutList" hidden>
-                        <p>Pick what the city stops paying for (real FY26 budget amounts):</p>
-                        ${progs.map((p, i) => `<button class="cut-pick" data-i="${i}">${p.name} <small>$${p.amt.toLocaleString()}/yr</small></button>`).join('')}
+                        <p>Pick a program to cut in this pretend town:</p>
+                        ${progs.map((p, i) => `<button class="cut-pick" data-i="${i}">${p.name}</button>`).join('')}
                     </div>
                 `;
                 panel.style.display = 'block';
+                document.getElementById('issueAnnouncement').textContent =
+                    `City issue: ${question} Choose an action in the city issue panel.`;
                 
-                const done = (how) => {
+                const done = (how, focus) => {
                     if (this.gameState !== 'playing' || this.finishIfTimeUp() || !this.pendingDecision) return;
+                    let result = 'The issue was left unresolved. Residents may be affected.';
+                    if (how === true) {
+                        result = `The city addressed the issue, but the ${rateName} rose by ${increase} ${this.caps[d.taxType].unit}.`;
+                    } else if (how && how.cut !== undefined) {
+                        result = `The city addressed the issue, but cut ${progs[how.cut].name}.`;
+                    }
                     this.spendMoney(this.pendingDecision, how);
                     this.decisionsMade++;
                     this.pendingDecision = null;
                     document.getElementById('topWarning').style.display = 'none';
+                    const resultPanel = document.getElementById('decisionResult');
+                    resultPanel.textContent = result;
+                    resultPanel.hidden = false;
                     this.updateUI();
+                    if (focus) resultPanel.focus();
                 };
-                document.getElementById('topYes').addEventListener('click', () => done(true));
-                document.getElementById('topNo').addEventListener('click', () => done(false));
+                document.getElementById('topYes').addEventListener('click', e => done(true, e.detail === 0));
+                document.getElementById('topNo').addEventListener('click', e => done(false, e.detail === 0));
                 if (progs.length) {
-                    document.getElementById('topCut').addEventListener('click', () => {
+                    document.getElementById('topCut').addEventListener('click', e => {
                         const l = document.getElementById('cutList');
                         l.hidden = !l.hidden;
+                        e.currentTarget.setAttribute('aria-expanded', String(!l.hidden));
+                        if (!l.hidden && e.detail === 0) l.querySelector('.cut-pick').focus();
                     });
                     document.querySelectorAll('#cutList .cut-pick').forEach(b =>
-                        b.addEventListener('click', () => done({ cut: +b.dataset.i })));
+                        b.addEventListener('click', e => done({ cut: +b.dataset.i }, e.detail === 0)));
                 }
             }
         } else if (this.activeIssues.length === 0) {
@@ -1589,9 +1441,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const btn = document.getElementById('speedBtn');
     const quit = document.getElementById('quitBtn');
     // big PLAY under the instructions starts it, top button is just pause after that
-    document.getElementById('introPlay').addEventListener('click', () => {
+    document.getElementById('introPlay').addEventListener('click', e => {
         sim.startGame();
         btn.style.display = quit.style.display = '';
+        if (e.detail === 0) document.getElementById('topWarningTitle').focus();
     });
     quit.addEventListener('click', () => {
         if (sim.gameState !== 'playing') return;

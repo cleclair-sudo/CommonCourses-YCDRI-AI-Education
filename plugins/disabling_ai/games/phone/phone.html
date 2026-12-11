@@ -7,7 +7,7 @@
 {% endblock %}
 
 {% block content %}
-<div class="ph-page practice-print-page">
+<main class="ph-page practice-print-page">
     <div class="ph-top">
         <a href="/course/{{ course.id }}" class="ph-back">← Back to course</a>
         <h1>Turn Off AI on Your Phone</h1>
@@ -17,7 +17,7 @@
     <!-- step 1: which phone? -->
     <div id="pick" class="ph-pick">
         <h2>Which phone do you have?</h2>
-        <p>Pick one. We'll practice on a pretend phone - nothing on your real phone changes.</p>
+        <p>Pick one. You'll practice on a pretend phone on this laptop - no real phone is needed or changed.</p>
         <div class="ph-pick-row">
             <button class="ph-pick-btn" data-phone="iphone">
                 <span class="big">🍎</span>
@@ -44,7 +44,8 @@
             <p class="ph-step" id="stepNum"></p>
             <h2 id="stepSay"></h2>
             <p class="ph-why" id="stepWhy"></p>
-            <p class="ph-oops" id="oops" hidden>Not quite - read the step above and try again.</p>
+            <p class="ph-help">Use Tab to move through the pretend screen and Enter or Space to select.</p>
+            <p class="ph-oops" id="oops" role="status" hidden>Not quite - read the step above and try again.</p>
             <div class="ph-guide-btns">
                 <button class="btn btn-secondary" id="restartBtn">↺ Start over</button>
                 <button class="btn btn-secondary" id="switchBtn">Switch phone</button>
@@ -53,13 +54,13 @@
 
         <div class="ph-device" id="device">
             <div class="ph-notch"></div>
-            <div class="ph-screen" id="screen"></div>
+            <div class="ph-screen" id="screen" role="group" aria-labelledby="stepSay" tabindex="-1"></div>
         </div>
     </div>
 
     <!-- all done -->
     <div id="finish" class="ph-finish" hidden>
-        <h2>You did it!</h2>
+        <h2 id="finishTitle" tabindex="-1">You did it!</h2>
         <p id="finishText"></p>
         <section class="practice-instructions" aria-labelledby="printTitle">
             <h3 id="printTitle"></h3>
@@ -73,7 +74,7 @@
             <a class="btn btn-primary" href="/course/{{ course.id }}">Back to course</a>
         </div>
     </div>
-</div>
+</main>
 {% endblock %}
 
 {% block extra_js %}

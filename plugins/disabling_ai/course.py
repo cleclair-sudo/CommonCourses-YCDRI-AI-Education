@@ -136,13 +136,13 @@ class DisablingAIPlugin(CoursePlugin):
                             {'text': 'Written steps I can follow', 'tags': ['help_print']},
                             {'text': 'A family member or friend', 'tags': ['help_family']},
                         ]},
-                        {'q': 'Survey Question: How helpful was this survey for you?', 'multi': True, 'options': [
+                        {'q': 'Survey Question: How helpful was this survey for you?', 'options': [
                             {'text': 'Very helpful', 'tags': ['survey_very_helpful']},
                             {'text': 'Somewhat helpful', 'tags': ['survey_somewhat_helpful']},
                             {'text': 'Not very helpful', 'tags': ['survey_not_very_helpful']},
                             {'text': 'Not at all helpful', 'tags': ['survey_not_at_all_helpful']},
                         ]},
-                        {'q': 'Survey Question: How would you rank your presenter? 1 being the best, 4 being the worst', 'multi': True, 'options': [
+                        {'q': 'Survey Question: How would you rank your presenter? 1 being the best, 4 being the worst', 'options': [
                             {'text': '1 - Best', 'tags': ['survey_rank_1']},
                             {'text': '2', 'tags': ['survey_rank_2']},
                             {'text': '3', 'tags': ['survey_rank_3']},

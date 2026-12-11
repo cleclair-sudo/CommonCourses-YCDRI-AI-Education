@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Check an AI Answer{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('.static', filename='simulator/simulator.css') }}">
+<link rel="stylesheet" href="{{ url_for('.static', filename='practice/practice.css') }}">
+{% endblock %}
+
+{% block content %}
+<main class="practice-page">
+    <header class="practice-header">
+        <a href="/course/{{ course.id }}" class="practice-back">← Back to course</a>
+        {% if show_toggle %}<button class="theme-toggle" id="themeToggle" type="button"></button>{% endif %}
+        <h1>Check an AI Answer</h1>
+        <p>AI can sound sure even when it gets something wrong. Let's check an answer before making plans.</p>
+        <p>This practice chat uses a made-up answer, not a live AI.</p>
+    </header>
+
+    <section class="assistant-panel" aria-labelledby="assistantTitle">
+        <div class="assistant-header">
+            <span class="assistant-avatar" aria-hidden="true">✦</span>
+            <div>
+                <h2 id="assistantTitle">AI assistant</h2>
+                <p>Practice conversation</p>
+            </div>
+            <span class="practice-badge">Not live AI</span>
+        </div>
+        <div id="chat" class="chat" role="region" aria-label="Conversation" aria-live="polite" tabindex="0">
+            <div class="chat-message assistant-message">You're planning a trip to Acadia National Park. Ask if you need an entrance pass.</div>
+            <section class="chat-stage" id="checkChoices" hidden aria-labelledby="choiceTitle">
+                <h2 id="choiceTitle" tabindex="-1">Check the answer</h2>
+                <form id="sourceForm">
+                    <fieldset>
+                        <legend>Where would you check the answer?</legend>
+                        <label class="practice-choice"><input type="radio" name="source" value="park"> The National Park Service's Acadia page</label>
+                        <label class="practice-choice"><input type="radio" name="source" value="repeat"> Ask the same AI question again</label>
+                        <label class="practice-choice"><input type="radio" name="source" value="guess"> Trust the answer because it sounds certain</label>
+                    </fieldset>
+                    <button class="choice-button primary" type="submit">Check my choice</button>
+                </form>
+                <p class="practice-feedback" id="sourceFeedback" role="status"></p>
+            </section>
+            <section class="chat-stage" id="checkSource" hidden aria-labelledby="sourceTitle">
+                <h2 id="sourceTitle" tabindex="-1">Look at the source</h2>
+                <p>Open the park service page and look for “Entrance Passes.” It opens in a new tab; come back here when you're ready.</p>
+                <p><a class="source-link" href="https://www.nps.gov/acad/planyourvisit/fees.htm" target="_blank" rel="noopener noreferrer">National Park Service: Acadia fees and passes ↗</a></p>
+                <form id="answerForm">
+                    <fieldset>
+                        <legend>What did you find?</legend>
+                        <label class="practice-choice"><input type="radio" name="answer" value="required"> A pass is required year-round</label>
+                        <label class="practice-choice"><input type="radio" name="answer" value="free"> No pass is needed at any time.</label>
+                        <label class="practice-choice"><input type="radio" name="answer" value="unsure"> I'm not sure yet.</label>
+                    </fieldset>
+                    <button class="choice-button primary" type="submit">Check my answer</button>
+                </form>
+                <p class="practice-feedback" id="answerFeedback" role="status"></p>
+            </section>
+            <section class="chat-stage" id="checkFinish" hidden aria-labelledby="finishTitle">
+                <h2 id="finishTitle" tabindex="-1">What we learned</h2>
+                <p>The example answer was wrong. The park service says an entrance pass is required year-round. Different passes and discounts may be available.</p>
+                <p>For plans, prices, health, or money, check important details with a current, reliable source. If you're still unsure, ask the organization or someone you trust.</p>
+                <p id="saveStatus" role="status"></p>
+                <button class="choice-button" id="retrySave" type="button" hidden>Try saving progress again</button>
+                <div class="practice-actions">
+                    <a class="choice-button" href="/course/{{ course.id }}">Back to course</a>
+                </div>
+            </section>
+        </div>
+        <section class="suggestion-options" id="startingOptions" aria-label="Ask the question">
+            <button class="choice-button suggestion-choice" id="prepareCheck" type="button">Do I need an entrance pass to visit Acadia?</button>
+        </section>
+        <section class="suggestion-options" id="checkSuggestions" hidden tabindex="-1" aria-label="Choose a follow-up question">
+            <button class="choice-button suggestion-choice check-follow-up" id="checkChoice0" type="button"></button>
+            <button class="choice-button suggestion-choice check-follow-up" id="checkChoice1" type="button"></button>
+        </section>
+        <form id="messageForm" class="message-form">
+            <label for="messageInput">Message</label>
+            <div class="message-composer">
+                <textarea id="messageInput" rows="2" readonly aria-describedby="messageStatus" placeholder="Choose a suggestion to send a message"></textarea>
+                <div class="message-actions">
+                    <p id="messageStatus" role="status">Choose a suggestion. It will send automatically.</p>
+                    <button id="cancelMessage" class="choice-button" type="button" hidden>Cancel</button>
+                    <button id="sendMessage" class="choice-button primary" type="submit" disabled>Send <span aria-hidden="true">↑</span></button>
+                </div>
+            </div>
+        </form>
+    </section>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script>const courseId = {{ course.id | tojson }};</script>
+<script src="{{ url_for('.static', filename='practice/practice.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Try Asking AI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('.static', filename='simulator/simulator.css') }}">
+<link rel="stylesheet" href="{{ url_for('.static', filename='practice/practice.css') }}">
+{% endblock %}
+
+{% block content %}
+<main class="practice-page">
+    <header class="practice-header">
+        <a href="/course/{{ course.id }}" class="practice-back">← Back to course</a>
+        {% if show_toggle %}<button class="theme-toggle" id="themeToggle" type="button"></button>{% endif %}
+        <h1>Try Asking AI</h1>
+        <p>Pick a suggestion to send a question, then keep the conversation going.</p>
+        <p>These are prepared examples, not a live AI. One answer in each topic is deliberately wrong—see if you can spot it.</p>
+    </header>
+
+    <section class="assistant-panel" aria-labelledby="assistantTitle">
+        <div class="assistant-header">
+            <span class="assistant-avatar" aria-hidden="true">✦</span>
+            <div>
+                <h2 id="assistantTitle">AI assistant</h2>
+                <p>Practice conversation</p>
+            </div>
+            <span class="practice-badge">Not live AI</span>
+        </div>
+        <div id="chat" class="chat" role="region" aria-label="Conversation" aria-live="polite" tabindex="0">
+            <div class="chat-message assistant-message">What would you like to chat about? Pick a suggestion below to get started.</div>
+            <div class="practice-feedback save-feedback" id="saveFeedback" hidden>
+                <p id="saveStatus" role="status" data-errors-only></p>
+                <button class="choice-button" id="retrySave" type="button" hidden>Try saving progress again</button>
+            </div>
+        </div>
+        <section class="suggestion-options" id="startingOptions" aria-label="Choose a topic">
+            <button class="choice-button suggestion-choice example-choice" value="tech" type="button">Help me use my laptop</button>
+            <button class="choice-button suggestion-choice example-choice" value="facts" type="button">Tell me a funny fact</button>
+            <button class="choice-button suggestion-choice example-choice" value="help" type="button">Where to get help with AI or other tech issues?</button>
+        </section>
+        <section class="suggestion-options" id="firstExample" hidden tabindex="-1" aria-label="Choose a follow-up question">
+            <button class="choice-button suggestion-choice revision-choice" id="revisionChoice0" type="button"></button>
+            <button class="choice-button suggestion-choice revision-choice" id="revisionChoice1" type="button"></button>
+        </section>
+        <section class="suggestion-options" id="endingOptions" hidden aria-label="Conversation complete">
+            <button class="choice-button" id="reviewEnding" type="button">Review the ending</button>
+        </section>
+        <form id="messageForm" class="message-form">
+            <label for="messageInput">Message</label>
+            <div class="message-composer">
+                <textarea id="messageInput" rows="2" readonly aria-describedby="messageStatus" placeholder="Choose a suggestion to send a message"></textarea>
+                <div class="message-actions">
+                    <p id="messageStatus" role="status">Choose a suggestion. It will send automatically.</p>
+                    <button id="cancelMessage" class="choice-button" type="button" hidden>Cancel</button>
+                    <button id="sendMessage" class="choice-button primary" type="submit" disabled>Send <span aria-hidden="true">↑</span></button>
+                </div>
+            </div>
+        </form>
+    </section>
+</main>
+<dialog id="endingDialog" class="summary-dialog practice-dialog" aria-labelledby="endingTitle" aria-describedby="endingIntro">
+    <button id="closeEnding" class="summary-close" type="button" aria-label="Close and review the conversation">×</button>
+    <h2 id="endingTitle" tabindex="-1">Before you go</h2>
+    <p id="endingIntro">AI can often give wrong answers, even when it sounds confident. For important questions, verify the answer with a trustworthy source.</p>
+    <h3>Did you miss this?</h3>
+    <p>The practice AI said: <span id="endingClaim"></span></p>
+    <p id="endingCorrection"></p>
+    <p>This was an intentionally incorrect example.</p>
+    <p><a class="source-link" id="endingSource" target="_blank" rel="noopener noreferrer"><span id="endingSourceLabel"></span> <span aria-hidden="true">↗</span><span class="chat-speaker"> (opens in a new tab)</span></a></p>
+    <div class="summary-actions">
+        <button id="restartAsking" class="choice-button primary" type="button">Restart</button>
+        <a class="choice-button" href="{{ url_for('index') }}">Back to courses</a>
+    </div>
+</dialog>
+{% endblock %}
+
+{% block extra_js %}
+<script>const courseId = {{ course.id | tojson }};</script>
+<script src="{{ url_for('.static', filename='practice/practice.js') }}"></script>
+{% endblock %}

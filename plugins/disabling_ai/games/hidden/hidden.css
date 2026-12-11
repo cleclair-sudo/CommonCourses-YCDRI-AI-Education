@@ -49,6 +49,7 @@
 }
 .hd-page { padding: 16px 20px 24px; max-height: 640px; overflow-y: auto; cursor: zoom-in; }
 .hd-page [data-id] { cursor: zoom-in; }
+.hd-page [data-id]:focus-visible { outline: 3px solid #005fcc; outline-offset: 3px; }
 .hd-page p { margin: 6px 0; }
 
 /* after a tap - green = found it, orange = we showed you */
