@@ -13,7 +13,8 @@ class DisablingAIPlugin(CoursePlugin):
     def get_games(self):
         return {'/game/phone-ai': 'phone/phone.html',
                 '/game/hidden-ai': 'hidden/hidden.html',
-                '/game/computer-ai': 'computer/computer.html'}
+                '/game/computer-ai': 'computer/computer.html',
+                '/game/scam-spotter-no-ai': 'scams/scam-spotter.html'}
 
     def get_course(self):
         return {
@@ -263,6 +264,14 @@ class DisablingAIPlugin(CoursePlugin):
                         'help_print': {'sec': 'help', 'title': 'Use this plan', 'text': 'Use this plan to follow the steps at your own pace. Menus change with updates - if a step looks different, search the Settings app for the feature\'s name.'},
                         'help_family': {'sec': 'help', 'title': 'With family or a friend', 'text': 'Give this sheet to someone you trust and do it together. Sit with them while they help - you never need to hand over your passwords.'},
                     }
+                },
+                {
+                    'id': 'module_5',
+                    'title': 'Spot the AI Scam: Maine Edition',
+                    'content': 'Turning off AI does not stop scammers from using it. Inspect pretend texts, emails, social messages, calls, and mail about MaineCare, the IRS, and family emergencies, and practice verifying safely.',
+                    'activity_type': 'game',
+                    'game_url': '/game/scam-spotter-no-ai',
+                    'button_text': 'Start Scam Practice'
                 }
             ]
         }

@@ -52,6 +52,8 @@ All courses are in the `plugins/` directory.
 
 The phone, computer, and hidden-AI simulations can be navigated with Tab and activated with Enter or Space. The phone activity runs on a laptop and does not require a phone. The city simulation shows one fictional resident message at a time and summarizes the effects of each choice. Its values are illustrative, its research links describe real examples, and its ten-minute clock continues during pauses and decisions.
 
+Both pathways include the Maine scam-spotting simulation. Each scenario starts with a notification on a practice iPhone, where players use simulated apps and pop-ups to handle fictional texts, emails, social messages, calls, and mail. Each scenario explains how AI could be used, while noting that scams can happen without it. Optional hints point to warning signs, and simulated government pages let players practice checking independently. The simulation makes no real calls or payments, sends no messages, and asks players not to enter personal information; course progress is saved when the activity is finished.
+
 ## Plugin System
 
 ### Architecture

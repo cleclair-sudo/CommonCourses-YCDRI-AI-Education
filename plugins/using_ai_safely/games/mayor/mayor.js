@@ -1110,8 +1110,11 @@ class CitySkylinesSim {
     
     updateUI() {
         document.getElementById('jobsValue').textContent = this.stats.jobs;
-        const costsHigher = Object.values(this.rateKey).some(key => this.stats[key] > this.initialStats[key]);
-        document.getElementById('costsValue').textContent = costsHigher ? 'Higher than start' : 'No increase';
+        for (const [type, key] of Object.entries(this.rateKey)) {
+            const change = (this.stats[key] - this.initialStats[key]) / this.initialStats[key] * 100;
+            const sign = change > 0 ? '+' : '';
+            document.getElementById(`${type}Change`).textContent = `${sign}${change.toFixed(2)}%`;
+        }
         document.getElementById('propertyTaxValue').textContent = this.stats.propertyTaxRate.toFixed(2) + ' mills';
         document.getElementById('electricityValue').textContent = this.stats.electricityRate.toFixed(2) + '¢/kWh';
         document.getElementById('sewerValue').textContent = '$' + this.stats.sewerRate.toFixed(2) + '/1,000 gal';

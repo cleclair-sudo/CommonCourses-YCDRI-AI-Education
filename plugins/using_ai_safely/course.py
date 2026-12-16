@@ -17,6 +17,7 @@ class UsingAISafelyPlugin(CoursePlugin):
             '/game/ai-usage': 'simulator/simulator.html',
             '/game/asking-ai': 'practice/asking.html',
             '/game/checking-ai': 'practice/checking.html',
+            '/game/scam-spotter': 'scams/scam-spotter.html',
         }
     
     def get_course(self):
@@ -195,6 +196,14 @@ class UsingAISafelyPlugin(CoursePlugin):
                     'activity_type': 'game',
                     'game_url': '/game/checking-ai',
                     'button_text': 'Check the Answer'
+                },
+                {
+                    'id': 'module_6',
+                    'title': 'Spot the AI Scam: Maine Edition',
+                    'content': 'Inspect pretend messages and practice responding to MaineCare, IRS, and family emergency scams across texts, email, social media, phone calls, and mail. Learn to verify safely, whether or not you use AI.',
+                    'activity_type': 'game',
+                    'game_url': '/game/scam-spotter',
+                    'button_text': 'Start Scam Practice'
                 }
             ]
         }

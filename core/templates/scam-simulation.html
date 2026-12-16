@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Spot the AI Scam: Maine Edition{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/scam-spotter.css') }}">
+{% endblock %}
+
+{% block content %}
+{% set game = course.modules | selectattr('game_url', 'defined') | selectattr('game_url', 'equalto', request.path) | first %}
+<main class="scam-game" data-course-id="{{ course.id }}" data-module-id="{{ game.id }}">
+    <header class="scam-header">
+        <a href="/course/{{ course.id }}" class="scam-back">← Back to course</a>
+        {% if show_toggle %}<button class="theme-toggle" id="themeToggle" type="button"></button>{% endif %}
+        <h1>Spot the AI Scam: Maine Edition</h1>
+        <p>Practice handling unexpected messages and calls. Scammers can use AI to make them sound convincing, even if you don’t use AI yourself. Scams don’t always use AI, and you usually can’t tell just by looking or listening.</p>
+        <p class="scam-note">This is a practice iPhone. Nothing is actually sent, called, or opened online. Please don’t enter real personal information. Your course progress is saved when you finish.</p>
+    </header>
+
+    <section class="scam-card" id="casePanel" aria-labelledby="caseTitle">
+        <div class="scam-case-meta">
+            <span class="scam-platform" id="casePlatform"></span>
+            <span id="caseCount"></span>
+        </div>
+        <h2 id="caseTitle" tabindex="-1"></h2>
+        <div class="scam-play-layout">
+            <div class="scam-guide">
+                <p class="scam-situation" id="caseSituation"></p>
+                <h3>What to do</h3>
+                <p id="taskPrompt"></p>
+                <p class="guide-help" id="guideHelp"></p>
+                <details id="hintBox">
+                    <summary>Need a hint?</summary>
+                    <p id="hintText"></p>
+                </details>
+                <h3>How AI could be involved</h3>
+                <p id="aiExplanation"></p>
+                <p class="device-status" id="deviceStatus" role="status" hidden></p>
+                <div class="scam-feedback" id="caseFeedback" role="status" aria-live="polite" hidden>
+                    <h3 id="feedbackTitle" tabindex="-1"></h3>
+                    <p id="feedbackText"></p>
+                    <button class="scam-choice scam-next" id="continueButton" type="button"></button>
+                </div>
+            </div>
+            <div class="scam-device" id="caseDevice" aria-label="Practice device" tabindex="-1">
+                <div class="device-shell" id="deviceScreen"></div>
+            </div>
+        </div>
+        <div class="scam-progress" role="progressbar" aria-label="Scenarios completed" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
+            <span id="progressBar"></span>
+        </div>
+    </section>
+
+    <section class="scam-card scam-results" id="resultsPanel" aria-labelledby="resultsTitle" hidden>
+        <h2 id="resultsTitle" tabindex="-1">You finished the practice</h2>
+        <p id="resultsScore"></p>
+        <p id="saveStatus" role="status"></p>
+        <button class="scam-choice" id="retrySave" type="button" hidden>Try saving progress again</button>
+        <h3>Keep these habits</h3>
+        <ul>
+            <li>Don’t use unexpected links or share passwords, verification codes, or payment details with someone who contacts you.</li>
+            <li>Pressure, secrecy, gift cards, crypto, and unexpected requests for money are warning signs.</li>
+            <li>Contact the organization or person using a number or website you find yourself—not the one in the message.</li>
+            <li>AI can imitate a familiar voice or writing style. Call the person back using a number you already trust.</li>
+            <li>Scams can be made with or without AI. Smooth writing, a familiar voice, or a convincing image doesn’t prove a message is genuine.</li>
+            <li>If you shared information or sent money, contact your bank or the affected organization using a trusted number, and report the scam. Ask someone you trust for help if you need it.</li>
+        </ul>
+        <h3>Trusted Maine and federal resources</h3>
+        <p>These are real resources, outside the simulator. Links open in a new tab.</p>
+        <ul class="scam-resources">
+            <li><a href="https://www5.maine.gov/dhhs/oms/contact-us" target="_blank" rel="noopener noreferrer">MaineCare: official contact information</a></li>
+            <li><a href="https://mobile.maine.gov/dhhs/ofi/programs-services/food-supplement/ebt-scams" target="_blank" rel="noopener noreferrer">Maine DHHS: EBT scam warnings</a></li>
+            <li><a href="https://www.irs.gov/newsroom/beware-of-scammers-posing-as-the-irs" target="_blank" rel="noopener noreferrer">IRS: beware of scammers posing as the IRS</a></li>
+            <li><a href="https://reportfraud.ftc.gov/" target="_blank" rel="noopener noreferrer">Federal Trade Commission: report fraud</a></li>
+        </ul>
+        <div class="scam-result-actions">
+            <button class="scam-choice" id="playAgain" type="button">Practice again</button>
+            <a class="scam-choice scam-link" href="/course/{{ course.id }}">Back to course</a>
+        </div>
+    </section>
+    <dialog class="phone-dialog" id="phoneDialog" aria-labelledby="phoneDialogTitle" aria-describedby="phoneDialogText">
+        <h2 id="phoneDialogTitle"></h2>
+        <p id="phoneDialogText"></p>
+        <div class="phone-dialog-actions">
+            <button type="button" id="phoneDialogCancel">Cancel</button>
+            <button type="button" id="phoneDialogConfirm"></button>
+        </div>
+    </dialog>
+    <noscript><p>This practice activity needs JavaScript to run.</p></noscript>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/scam-spotter.js') }}"></script>
+{% endblock %}

@@ -454,6 +454,14 @@ body, html {
     color: var(--accent-red);
 }
 
+.rate-changes {
+    padding-top: 10px;
+}
+
+.rate-changes .stat-row {
+    padding-left: 20px;
+}
+
 .stat-note {
     color: var(--text-muted);
     font-size: 14px;
