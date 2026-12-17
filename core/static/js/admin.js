@@ -223,6 +223,12 @@ function renderPlugins() {
     tbody.innerHTML = '';
     for (const p of state.plugins) {
         const tr = document.createElement('tr');
+        tr.className = 'adm-plugin-row';
+        tr.draggable = true;
+        tr.dataset.id = p.id;
+        const gripCell = document.createElement('td');
+        gripCell.appendChild(document.getElementById('pluginGripTpl').content.firstElementChild.cloneNode(true));
+        tr.appendChild(gripCell);
         const cells = [p.id, p.name, p.version, p.games.length ? p.games.join(', ') : '—'];
         for (const text of cells) {
             const td = document.createElement('td');
@@ -278,6 +284,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (location.hash) showTab(location.hash.slice(1));
 
     sortable(document.getElementById('courseList'), '.adm-course', 'id', saveOrder);
+    sortable(document.getElementById('pluginRows'), '.adm-plugin-row', 'id', saveOrder);
     document.getElementById('siteForm').addEventListener('submit', e => saveSite(e).catch(fail));
     document.getElementById('accountForm').addEventListener('submit', e => saveAccount(e).catch(fail));
     document.getElementById('reloadBtn').addEventListener('click', () => reloadPlugins().catch(fail));

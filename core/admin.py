@@ -110,8 +110,16 @@ def make_admin(store, loader, all_courses):
                 'customized': bool(store.course_overrides(cid)),
             })
 
-        plugins = [{'id': cid, 'name': p.get_name(), 'version': p.get_version(), 'games': list(p.get_games().keys())}
-                   for cid, p in loader.get_all_plugins().items()]
+        loaded_plugins = loader.get_all_plugins()
+        plugins = []
+        for cid in store.sorted_ids(loaded_plugins):
+            plugin = loaded_plugins[cid]
+            plugins.append({
+                'id': cid,
+                'name': plugin.get_name(),
+                'version': plugin.get_version(),
+                'games': list(plugin.get_games().keys()),
+            })
 
         return jsonify({
             'courses': courses,

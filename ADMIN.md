@@ -27,7 +27,7 @@ Blank fields fall back to whatever the plugin's `course.py` says. Everything is 
 Homepage title, subtitle, description, footer tip, default theme and whether the light/dark toggle shows. This writes `plugins/config.json` (same file described in [CONFIG.md](CONFIG.md)), and the change is live immediately - no restart.
 
 ### Plugins tab
-Lists loaded plugins with version and game pages. **Reload course data** re-runs every `course.py` and refreshes course content without a restart. Brand new plugin folders still need a restart because Flask can't register new routes after boot.
+Lists loaded plugins with version and game pages. Drag plugins to reorder them; this also changes the course order on the homepage. **Reload course data** re-runs every `course.py` and refreshes course content without a restart. Brand new plugin folders still need a restart because Flask can't register new routes after boot.
 
 ### Account tab
 Change the admin username and/or password. Current password is required.
@@ -37,7 +37,7 @@ Change the admin username and/or password. Current password is required.
 | File | What | In Git? |
 |------|------|---------|
 | `data/admin.json` | username, password hash, session secret | no |
-| `data/overrides.json` | course order, renames, colors, hidden flags, module order/names | no |
+| `data/overrides.json` | course/plugin order, renames, colors, hidden flags, module order/names | no |
 | `plugins/config.json` | homepage text + theme | no |
 
 Back up `data/` if you care about your customizations.
@@ -49,7 +49,7 @@ Everything the dashboard does goes through `/admin/api/*` and needs the logged-i
 | Method | Path | Body |
 |--------|------|------|
 | GET | `/admin/api/state` | - |
-| PUT | `/admin/api/courses/order` | `{"order": ["id1", "id2"]}` |
+| PUT | `/admin/api/courses/order` | `{"order": ["id1", "id2"]}` (used by course and plugin reordering) |
 | PUT | `/admin/api/courses/<id>` | `{"title", "subtitle", "description", "icon", "color", "hidden"}` (any subset) |
 | DELETE | `/admin/api/courses/<id>` | - (reset overrides) |
 | PUT | `/admin/api/courses/<id>/modules` | `{"order": [...], "titles": {"mod_id": "New name"}}` |

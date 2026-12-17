@@ -268,7 +268,7 @@ class DisablingAIPlugin(CoursePlugin):
                 {
                     'id': 'module_5',
                     'title': 'Spot the AI Scam: Maine Edition',
-                    'content': 'Turning off AI does not stop scammers from using it. Inspect pretend texts, emails, social messages, calls, and mail about MaineCare, the IRS, and family emergencies, and practice verifying safely.',
+                    'content': 'Turning off AI does not stop scammers from using it. Practice distinguishing legitimate reminders from scams in texts, emails, social messages, calls, and mail about MaineCare, the IRS, and family scenarios, and verify safely.',
                     'activity_type': 'game',
                     'game_url': '/game/scam-spotter-no-ai',
                     'button_text': 'Start Scam Practice'

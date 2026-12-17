@@ -200,7 +200,7 @@ class UsingAISafelyPlugin(CoursePlugin):
                 {
                     'id': 'module_6',
                     'title': 'Spot the AI Scam: Maine Edition',
-                    'content': 'Inspect pretend messages and practice responding to MaineCare, IRS, and family emergency scams across texts, email, social media, phone calls, and mail. Learn to verify safely, whether or not you use AI.',
+                    'content': 'Practice distinguishing legitimate reminders from scams across MaineCare, IRS, and family scenarios using texts, email, social media, phone calls, and mail. Learn to verify safely, whether or not you use AI.',
                     'activity_type': 'game',
                     'game_url': '/game/scam-spotter',
                     'button_text': 'Start Scam Practice'

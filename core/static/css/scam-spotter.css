@@ -812,6 +812,58 @@
     overflow-wrap: anywhere;
 }
 
+.scam-address {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    font-size: .82rem;
+}
+
+.scam-site-brand {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    padding-bottom: .85rem;
+    border-bottom: 1px solid #e1e6ed;
+}
+
+.scam-site-brand > span {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: #e3f0e8;
+    color: #285d3b;
+    font-weight: 700;
+}
+
+.scam-site-brand strong {
+    flex: 1;
+    color: #263445;
+    font-size: .9rem;
+}
+
+.scam-site-brand small {
+    text-align: right;
+}
+
+.scam-site-alert {
+    display: flex;
+    justify-content: space-between;
+    margin: 1rem 0;
+    padding: .55rem .7rem;
+    border-left: 3px solid #b4232d;
+    background: #fff1f1;
+    color: #80252b;
+    font-size: .85rem;
+    font-weight: 700;
+}
+
+.scam-site-alert span {
+    font-weight: 400;
+}
+
 .official-page {
     min-height: 18rem;
     padding: 1.25rem;
@@ -874,8 +926,15 @@
     padding: .65rem;
     border: 1px solid #aeb9c7;
     border-radius: .4rem;
-    background: #f0f3f8;
+    background: #fff;
     color: #354357;
+}
+
+.scam-entry-form small {
+    display: block;
+    margin-top: .5rem;
+    color: #536274;
+    font-size: .8rem;
 }
 
 .scam-site button {

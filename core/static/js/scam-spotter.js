@@ -5,13 +5,19 @@ const scamCases = [
         title: 'A MaineCare renewal text',
         situation: 'You get a notification from Messages.',
         device: 'Messages · Unknown sender',
-        notice: { app: 'Messages', icon: '💬', sender: 'MaineCare Support', preview: 'Your MaineCare ends TODAY. Confirm your Social Security number and date of birth…' },
+        notice: { app: 'Messages', icon: '💬', sender: 'MaineCare Support', preview: 'Action required: confirm your renewal today…' },
         avatar: '?',
         subtitle: 'Text message · Today 9:41 AM',
         sender: 'MaineCare Support',
-        message: 'Your MaineCare ends TODAY. Confirm your Social Security number and date of birth at mainecare-renewal.example to keep benefits. Reply YES now.',
+        scamUrl: 'https://mainecare-renewal.example/secure/renew?case=MC-48271',
+        scamSite: {
+            title: 'MaineCare Renewal Center',
+            intro: 'Your benefits are scheduled to end today. Confirm your details now to avoid an interruption in coverage.',
+            fields: ['Social Security number', 'Date of birth']
+        },
+        message: 'MAINECARE: Action required. Your coverage renewal is pending. Confirm your information today to avoid an interruption: https://mainecare-renewal.example/secure/renew?case=MC-48271 Reply STOP to opt out.',
         inspectLabel: 'Inspect the link',
-        inspection: 'The displayed address is mainecare-renewal.example, not a Maine government website. Sender names and links can be disguised. No link was opened.',
+        inspection: 'The link uses mainecare-renewal.example/secure/renew, not an official Maine government address. Sender names and links can be disguised. No link was opened.',
         stages: [
             {
                 prompt: 'Choose what to do with the text',
@@ -32,19 +38,60 @@ const scamCases = [
         ]
     },
     {
+        kind: 'text',
+        genuine: true,
+        officialAgency: 'Pine Tree Family Health',
+        officialDomain: 'portal.pinetreehealth.example',
+        platform: 'TEXT MESSAGE',
+        title: 'A routine appointment reminder',
+        situation: 'You booked an annual checkup last week. Today, you get a reminder in Messages.',
+        device: 'Messages · Pine Tree Family Health',
+        notice: { app: 'Messages', icon: '💬', sender: 'Pine Tree Family Health', preview: 'Reminder: your appointment is tomorrow at 10:30 AM…' },
+        avatar: 'P',
+        subtitle: 'Text message · Today 9:41 AM',
+        sender: 'Pine Tree Family Health',
+        message: 'Reminder: your annual checkup is tomorrow at 10:30 AM. Reply C to confirm. If you need to change the appointment, use the patient portal or the number on your patient card.',
+        inspectLabel: 'Check the sender details',
+        inspection: 'This is a fictional clinic reminder. You remember booking the appointment, but a familiar name alone still does not verify who sent a message.',
+        stages: [
+            {
+                prompt: 'Choose what to do with the reminder',
+                choices: [
+                    { label: 'Reply with my date of birth to confirm who I am', feedback: 'A routine reminder does not need your date of birth by text. Use a channel you already trust to check the appointment.' },
+                    { label: 'Delete it because all unexpected texts are scams', feedback: 'Not every unexpected message is a scam. Since you booked this appointment, check it through the patient portal you already use.' },
+                    { label: 'Check the appointment in the patient portal I already use', safe: true, feedback: 'Good choice. You had already booked this appointment, and checking the portal you already use lets you confirm it without trusting the text alone.' }
+                ]
+            },
+            {
+                prompt: 'The patient portal confirms the appointment. What should you do?',
+                choices: [
+                    { label: 'Confirm the appointment in the portal', safe: true, feedback: 'Correct. This reminder was legitimate in the scenario, and you verified it through a trusted channel before confirming.' },
+                    { label: 'Send my health card details by text', feedback: 'The portal does not need you to send sensitive details by text. Keep personal information in the trusted service.' },
+                    { label: 'Cancel the appointment because the reminder was unexpected', feedback: 'The appointment was real and already on your calendar. Verifying helps you avoid both scams and missed care.' }
+                ]
+            }
+        ]
+    },
+    {
         kind: 'email',
         platform: 'EMAIL',
         title: 'An unexpected IRS refund',
         situation: 'You get a notification from Mail.',
         device: 'Mail · Inbox',
-        notice: { app: 'Mail', icon: '✉️', sender: 'IRS Tax Refund Center', preview: 'You qualify for a refund of $846. Pay a $29 release fee…' },
+        notice: { app: 'Mail', icon: '✉️', sender: 'IRS Tax Refund Center', preview: 'Refund pending — action required today…' },
         avatar: 'I',
         subtitle: 'to me · Today, 9:41 AM',
-        subject: 'Your refund is ready to claim',
+        subject: 'Action required: your tax refund is pending',
         sender: 'IRS Tax Refund Center',
-        message: 'You qualify for a refund of $846. Pay a $29 release fee and enter your bank login today. Select “Claim refund” to avoid losing it.',
+        scamUrl: 'https://irs-refund-center.example/claim/refund?ref=846-2025',
+        scamSite: {
+            title: 'IRS Refund Claim Center',
+            intro: 'Your refund is ready. Verify your account and pay the processing fee to release your funds.',
+            fields: ['Online banking username', 'Online banking password']
+        },
+        message: 'You qualify for a refund of $846. Pay a $29 release fee and enter your bank login today. Select “Claim refund” to avoid losing it. Claim securely: https://irs-refund-center.example/claim/refund?ref=846-2025',
         inspectLabel: 'Show sender details',
-        inspection: 'The sender address is refund-claim@example.com. A familiar display name does not prove who sent an email. Addresses can also be forged.',
+        inspection: 'The sender address is refunds@irs-refund-center.example. The display name says “IRS,” but the address is not irs.gov. Display names can be chosen by the sender.',
         stages: [
             {
                 prompt: 'Choose what to do with the email',
@@ -74,9 +121,15 @@ const scamCases = [
         avatar: 'M',
         subtitle: 'Community group · New message',
         sender: 'Maine Enrollment Helper',
-        message: 'I can renew your MaineCare faster for $50. Send a photo of your MaineCare card and driver’s license here. Keep this between us so your case isn’t delayed.',
+        scamUrl: 'https://mainecare-fasttrack.example/apply/secure?source=community',
+        scamSite: {
+            title: 'MaineCare Fast-Track Application',
+            intro: 'Community enrollment partner: complete this quick form and pay the $50 processing fee to move your renewal to the front of the queue.',
+            fields: ['Benefits card number', 'Driver license details']
+        },
+        message: 'I can renew your MaineCare faster for $50. Send a photo of your MaineCare card and driver’s license here. Keep this between us so your case isn’t delayed. Fast-track form: https://mainecare-fasttrack.example/apply/secure?source=community',
         inspectLabel: 'View profile details',
-        inspection: 'The account says it helps with enrollment, but a profile name and local group membership do not prove a person is authorized.',
+        inspection: 'The account says it helps with enrollment, but a profile name and local group membership do not prove a person is authorized. The link is on an unrelated .example domain.',
         stages: [
             {
                 prompt: 'Choose what to do with the message',
@@ -215,6 +268,13 @@ const guides = {
         verify: 'Check the renewal through a source you find independently, not the text.',
         verifyHint: 'Use Safari and a trusted bookmark or type the Maine government address yourself.'
     },
+    genuineText: {
+        task: 'Read the reminder and decide how to check the appointment.',
+        ai: 'A real message can be brief and routine, and a scam can look polished. Writing style alone cannot prove who sent a message.',
+        hint: 'You remember booking this appointment. Check it in the patient portal you already use before responding.',
+        verify: 'Confirm the appointment through the patient portal you already use.',
+        verifyHint: 'Use the saved bookmark, not a link in a message.'
+    },
     email: {
         task: 'Read the email and decide how to check whether the refund is real.',
         ai: 'AI can help scammers write polished emails that imitate an agency’s style. An email can look professional and still be fake, whether or not AI was used.',
@@ -246,7 +306,8 @@ const guides = {
 };
 
 function updateGuide() {
-    const guide = guides[scamCases[caseIndex].kind];
+    const current = scamCases[caseIndex];
+    const guide = current.genuine ? guides.genuineText : guides[current.kind];
     taskPrompt.textContent = stageIndex === 0 ? guide.task : guide.verify;
     aiExplanation.textContent = guide.ai;
     hintText.textContent = stageIndex === 0 ? guide.hint : guide.verifyHint;
@@ -449,7 +510,7 @@ function renderEmail(current) {
                 <h3 data-subject></h3>
                 <div class="contact-row"><span class="contact-avatar" aria-hidden="true" data-avatar></span><div><strong data-sender></strong><small data-subtitle></small>${inspection()}</div></div>
                 <div class="email-body" data-message></div>
-                <button class="claim-button" type="button" data-choice="0">Claim refund</button>
+                <button class="claim-button" type="button" data-action="scam-link">Claim refund</button>
                 <div class="email-reply"><button type="button" data-action="reply">↶ Reply</button></div>
                 <form class="email-compose" data-form="reply" hidden>
                     <label for="practiceReply">Reply (practice only; don’t enter personal information)</label>
@@ -508,14 +569,13 @@ function fillMessage(current) {
     });
 
     const message = deviceScreen.querySelector('[data-message]');
-    const link = current.kind === 'text' ? 'mainecare-renewal.example'
-        : current.kind === 'mail' ? '207-555-0104' : '';
+    const link = current.scamUrl || (current.kind === 'mail' ? '207-555-0104' : '');
     if (link) {
         const [before, after] = current.message.split(link);
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'message-link';
-        button.dataset.choice = '0';
+        button.dataset.action = 'scam-link';
         button.textContent = link;
         message.append(document.createTextNode(before), button, document.createTextNode(after));
     } else {
@@ -529,8 +589,8 @@ function fillMessage(current) {
 
 function renderBrowser(current) {
     caseDevice.dataset.kind = 'phone-browser';
-    const agency = current.kind === 'email' ? 'IRS' : 'Maine DHHS';
-    const domain = current.kind === 'email' ? 'irs.gov' : 'maine.gov';
+    const agency = current.officialAgency || (current.kind === 'email' ? 'IRS' : 'Maine DHHS');
+    const domain = current.officialDomain || (current.kind === 'email' ? 'irs.gov' : 'maine.gov');
     const browser = `
         <div class="browser-page">
             <div class="browser-title"><strong>Safari</strong><span class="practice-badge">Practice · offline</span></div>
@@ -551,6 +611,7 @@ function renderBrowser(current) {
 
 function renderOfficialPage(current) {
     const isIRS = current.kind === 'email';
+    const isGenuine = Boolean(current.genuine);
     const canVerify = caseViewed && stageIndex === 1 && ['text', 'email', 'social'].includes(current.kind);
     caseDevice.dataset.kind = 'phone-browser';
     deviceScreen.innerHTML = phoneFrame(`
@@ -558,32 +619,40 @@ function renderOfficialPage(current) {
             <div class="browser-title"><button class="ios-back" type="button" data-action="browser-back">‹ Back</button><strong>Safari</strong><span class="practice-badge">Practice · offline</span></div>
             <div class="official-address" data-domain></div>
             <div class="official-page">
-                <small>SIMULATED GOVERNMENT WEBSITE</small>
+                <small data-site-label></small>
                 <h3 data-agency></h3>
                 <p data-official-text></p>
                 <button type="button" data-official-action></button>
             </div>
         </div>
     `);
-    deviceScreen.querySelector('[data-domain]').textContent = isIRS ? 'irs.gov' : 'maine.gov';
-    deviceScreen.querySelector('[data-agency]').textContent = isIRS ? 'Internal Revenue Service' : 'Maine Department of Health and Human Services';
-    deviceScreen.querySelector('[data-official-text]').textContent = isIRS
-        ? 'Check a tax account or find official contact information.'
-        : 'Find official information and contact options for MaineCare.';
+    deviceScreen.querySelector('[data-domain]').textContent = current.officialDomain || (isIRS ? 'irs.gov' : 'maine.gov');
+    deviceScreen.querySelector('[data-site-label]').textContent = isGenuine ? 'SIMULATED PATIENT PORTAL' : 'SIMULATED GOVERNMENT WEBSITE';
+    deviceScreen.querySelector('[data-agency]').textContent = isGenuine
+        ? current.officialAgency
+        : isIRS ? 'Internal Revenue Service' : 'Maine Department of Health and Human Services';
+    deviceScreen.querySelector('[data-official-text]').textContent = isGenuine
+        ? 'This is the patient portal you already use. Review the details of your upcoming appointment.'
+        : isIRS
+            ? 'Check a tax account or find official contact information.'
+            : 'Find official information and contact options for MaineCare.';
     const action = deviceScreen.querySelector('[data-official-action]');
     action.dataset.action = canVerify ? 'official-details' : 'browser-back';
-    action.textContent = canVerify ? (isIRS ? 'Check my account' : 'Find MaineCare contacts') : 'Back to browser';
+    action.textContent = canVerify
+        ? isGenuine ? 'Check appointment details' : isIRS ? 'Check my account' : 'Find MaineCare contacts'
+        : 'Back to browser';
 }
 
 function renderOfficialDetails(current) {
     const isIRS = current.kind === 'email';
+    const isGenuine = Boolean(current.genuine);
     caseDevice.dataset.kind = 'phone-browser';
     deviceScreen.innerHTML = phoneFrame(`
         <div class="browser-page">
             <div class="browser-title"><button class="ios-back" type="button" data-action="official-back">‹ Back</button><strong>Safari</strong><span class="practice-badge">Practice · offline</span></div>
             <div class="official-address" data-domain></div>
             <div class="official-page">
-                <small>SIMULATED GOVERNMENT WEBSITE</small>
+                <small data-site-label></small>
                 <h3 data-title></h3>
                 <p data-explanation></p>
                 <p class="official-contact" data-contact-info></p>
@@ -591,43 +660,68 @@ function renderOfficialDetails(current) {
             </div>
         </div>
     `);
-    deviceScreen.querySelector('[data-domain]').textContent = isIRS ? 'irs.gov' : 'maine.gov';
-    deviceScreen.querySelector('[data-title]').textContent = isIRS ? 'IRS online account' : 'MaineCare eligibility and renewals';
-    deviceScreen.querySelector('[data-explanation]').textContent = isIRS
-        ? 'On the real IRS site, you can check your account or find official contact information. This practice page does not ask for a login.'
-        : 'Maine DHHS lists this number for eligibility, applications, and changes. Check the official contact page for current details.';
-    deviceScreen.querySelector('[data-contact-info]').textContent = isIRS
-        ? 'You reached the site independently, not through the email.'
-        : 'Maine DHHS: 1-855-797-4357 · TTY 711';
-    deviceScreen.querySelector('[data-action="verified"]').textContent = isIRS ? 'Continue to account (practice)' : 'Call Maine DHHS (practice)';
+    deviceScreen.querySelector('[data-domain]').textContent = current.officialDomain || (isIRS ? 'irs.gov' : 'maine.gov');
+    deviceScreen.querySelector('[data-site-label]').textContent = isGenuine ? 'SIMULATED PATIENT PORTAL' : 'SIMULATED GOVERNMENT WEBSITE';
+    deviceScreen.querySelector('[data-title]').textContent = isGenuine
+        ? 'Appointment details'
+        : isIRS ? 'IRS online account' : 'MaineCare eligibility and renewals';
+    deviceScreen.querySelector('[data-explanation]').textContent = isGenuine
+        ? 'This matches the appointment you booked last week.'
+        : isIRS
+            ? 'On the real IRS site, you can check your account or find official contact information. This practice page does not ask for a login.'
+            : 'Maine DHHS lists this number for eligibility, applications, and changes. Check the official contact page for current details.';
+    deviceScreen.querySelector('[data-contact-info]').textContent = isGenuine
+        ? 'Annual checkup · Tomorrow at 10:30 AM · Status: Confirmed'
+        : isIRS
+            ? 'You reached the site independently, not through the email.'
+            : 'Maine DHHS: 1-855-797-4357 · TTY 711';
+    deviceScreen.querySelector('[data-action="verified"]').textContent = isGenuine
+        ? 'Done (practice)'
+        : isIRS ? 'Continue to account (practice)' : 'Call Maine DHHS (practice)';
 }
 
 function renderScamPage(current) {
-    const isIRS = current.kind === 'email';
     caseHadMistake = true;
     openedSuspiciousLink = true;
     caseDevice.dataset.kind = 'phone-browser';
     deviceScreen.innerHTML = phoneFrame(`
         <div class="browser-page">
             <div class="browser-title"><button class="ios-back" type="button" data-app="case">‹ Back</button><strong>Safari</strong><span class="practice-badge">Practice · offline</span></div>
-            <div class="official-address" data-domain></div>
+            <div class="official-address scam-address"><span aria-hidden="true">🔒</span><span data-domain></span></div>
             <div class="scam-site">
-                <small>FICTIONAL PRACTICE PAGE</small>
+                <div class="scam-site-brand"><span aria-hidden="true">✓</span><strong data-site-brand></strong><small>Secure member portal</small></div>
+                <div class="scam-site-alert">Action required <span>Today</span></div>
                 <h3 data-site-title></h3>
                 <p data-site-intro></p>
-                <label for="fakePrivateField" data-field-label></label>
-                <input id="fakePrivateField" disabled placeholder="No real information can be entered">
-                <button type="button" data-action="submit-scam">Continue</button>
-                <p class="scam-site-note">Nothing is sent. Look at the address above before proceeding.</p>
+                    <form class="scam-entry-form" data-form="scam-info" autocomplete="off">
+                        <div data-fields></div>
+                    <small>Use fictional details only. This practice form does not save or send anything.</small>
+                    <button type="submit">Continue</button>
+                </form>
+                <p class="scam-site-note">Fictional practice page. Nothing is sent. A lock icon does not prove that a site belongs to the organization it claims to represent.</p>
             </div>
         </div>
     `);
-    deviceScreen.querySelector('[data-domain]').textContent = isIRS ? 'tax-refund-claim.example' : 'mainecare-renewal.example';
-    deviceScreen.querySelector('[data-site-title]').textContent = isIRS ? 'Claim your refund' : 'Renew your coverage';
-    deviceScreen.querySelector('[data-site-intro]').textContent = isIRS
-        ? 'Complete the refund request and pay the release fee.'
-        : 'Confirm your information to avoid losing your benefits.';
-    deviceScreen.querySelector('[data-field-label]').textContent = isIRS ? 'Bank login' : 'Social Security number';
+    deviceScreen.querySelector('[data-domain]').textContent = current.scamUrl.replace(/^https:\/\//, '');
+    deviceScreen.querySelector('[data-site-brand]').textContent = current.scamSite.title;
+    deviceScreen.querySelector('[data-site-title]').textContent = current.scamSite.title;
+    deviceScreen.querySelector('[data-site-intro]').textContent = current.scamSite.intro;
+    const fields = deviceScreen.querySelector('[data-fields]');
+    current.scamSite.fields.forEach((field, index) => {
+        const id = `practiceInformation${index + 1}`;
+        const label = document.createElement('label');
+        const input = document.createElement('input');
+        label.htmlFor = id;
+        label.textContent = field;
+        input.id = id;
+        input.name = 'practiceInfo';
+        input.type = 'text';
+        input.autocomplete = 'off';
+        input.spellcheck = false;
+        input.placeholder = 'Use made-up practice details only';
+        input.required = true;
+        fields.append(label, input);
+    });
     deviceStatus.textContent = 'This is a fictional page. Look at the website address and what it asks for.';
     deviceStatus.hidden = false;
     caseDevice.focus();
@@ -743,6 +837,29 @@ function updateProgress() {
     progressBar.style.width = `${(caseIndex / scamCases.length) * 100}%`;
 }
 
+function advanceCase() {
+    if (!caseHadMistake) firstTryCount += 1;
+    caseIndex += 1;
+    updateProgress();
+    if (caseIndex === scamCases.length) {
+        showResults();
+        return;
+    }
+    stageIndex = 0;
+    caseHadMistake = false;
+    showCase();
+    caseTitle.focus();
+}
+
+function showMistake(message, retryAction = showStage) {
+    caseFeedback.hidden = true;
+    showPhoneDialog('What could happen?', message, 'Retry this scenario', () => {
+        deviceStatus.hidden = true;
+        retryAction();
+        caseDevice.focus();
+    }, 'Next scenario', advanceCase);
+}
+
 async function saveGameProgress() {
     retrySave.hidden = true;
     playAgain.disabled = true;
@@ -768,10 +885,17 @@ function showResults() {
 }
 
 function choose(index, choiceStage = stageIndex) {
-    const stage = scamCases[caseIndex].stages[choiceStage];
+    const current = scamCases[caseIndex];
+    const stage = current.stages[choiceStage];
     const choice = stage.choices[index];
     lastChoiceWasSafe = Boolean(choice.safe);
     if (!lastChoiceWasSafe) caseHadMistake = true;
+
+    if (!lastChoiceWasSafe) {
+        deviceStatus.hidden = true;
+        showMistake(choice.feedback);
+        return;
+    }
 
     if (lastChoiceWasSafe && choiceStage === 0) {
         callActive = false;
@@ -779,8 +903,8 @@ function choose(index, choiceStage = stageIndex) {
         updateGuide();
         showStage();
         if (openedSuspiciousLink) {
-            const address = scamCases[caseIndex].kind === 'email' ? 'tax-refund-claim.example' : 'mainecare-renewal.example';
-            deviceStatus.textContent = `You left ${address}, which is not an official government address. Don’t enter information on a page reached through an unexpected link. Now check independently.`;
+            const address = current.scamUrl ? new URL(current.scamUrl).host : 'the suspicious page';
+            deviceStatus.textContent = `You left ${address}. Do not enter information on a page reached through an unexpected message. Now verify independently.`;
         } else {
             deviceStatus.textContent = choice.feedback;
         }
@@ -792,13 +916,9 @@ function choose(index, choiceStage = stageIndex) {
     deviceStatus.hidden = true;
     caseDevice.inert = true;
     caseFeedback.hidden = false;
-    feedbackTitle.textContent = lastChoiceWasSafe ? 'Good choice' : 'Pause and try another action';
+    feedbackTitle.textContent = 'Good choice';
     feedbackText.textContent = choice.feedback;
-    if (!lastChoiceWasSafe) {
-        continueButton.textContent = 'Try another action';
-    } else {
-        continueButton.textContent = caseIndex === scamCases.length - 1 ? 'See results' : 'Next scenario';
-    }
+    continueButton.textContent = caseIndex === scamCases.length - 1 ? 'See results' : 'Next scenario';
     feedbackTitle.focus();
 }
 
@@ -811,19 +931,13 @@ deviceScreen.addEventListener('click', (event) => {
         if (!phoneDialog.open) caseDevice.focus();
         return;
     }
+    if (button.dataset.action === 'scam-link' && stageIndex === 0) {
+        renderScamPage(scamCases[caseIndex]);
+        return;
+    }
     if (button.dataset.choice !== undefined) {
         const index = Number(button.dataset.choice);
-        const current = scamCases[caseIndex];
-        if (index === 0 && ['text', 'email'].includes(current.kind)) {
-            renderScamPage(current);
-            return;
-        }
-        if (index === 2) {
-            choose(index, 0);
-        } else {
-            const title = current.kind === 'mail' && index === 1 ? 'Discard this letter?' : 'Continue in practice?';
-            showPhoneDialog(title, 'This action is simulated. Nothing will be sent, paid, or opened online.', 'Continue', () => choose(index, 0));
-        }
+        choose(index, stageIndex);
         return;
     }
     if (button.dataset.action === 'inspect') {
@@ -871,14 +985,13 @@ deviceScreen.addEventListener('click', (event) => {
         renderOfficialDetails(scamCases[caseIndex]);
         caseDevice.focus();
     } else if (button.dataset.action === 'verified') {
-        const index = scamCases[caseIndex].kind === 'social' ? 0 : 1;
-        if (scamCases[caseIndex].kind === 'email') {
+        const current = scamCases[caseIndex];
+        const index = current.genuine ? 0 : current.kind === 'social' ? 0 : 1;
+        if (current.genuine || current.kind === 'email') {
             choose(index, 1);
         } else {
             showPhoneDialog('Call Maine DHHS?', 'This is a practice call. No real call will be placed.', 'Call', () => choose(index, 1));
         }
-    } else if (button.dataset.action === 'submit-scam') {
-        choose(0, 0);
     } else if (button.dataset.action === 'basic-call') {
         showPhoneDialog('Practice call', 'No real call will be placed. Open the scenario notification to continue.', 'OK', () => {});
     } else if (button.dataset.contact) {
@@ -911,6 +1024,12 @@ phoneDialog.addEventListener('cancel', () => {
 deviceScreen.addEventListener('submit', (event) => {
     event.preventDefault();
     const form = event.target;
+    if (form.dataset.form === 'scam-info') {
+        form.reset();
+        caseHadMistake = true;
+        showMistake('On a real scam page, information entered here could be sent to criminals and misused. This practice form clears your entry immediately and never saves or sends it.', () => showStage());
+        return;
+    }
     if (form.dataset.form === 'reply') {
         showPhoneDialog('Send practice message?', 'This message stays on the practice phone and will not be sent.', 'Send', () => choose(1, 0));
         return;
@@ -927,7 +1046,8 @@ deviceScreen.addEventListener('submit', (event) => {
         deviceScreen.querySelector('.address-error').hidden = false;
         return;
     }
-    const expected = scamCases[caseIndex].kind === 'email' ? 'irs.gov' : 'maine.gov';
+    const current = scamCases[caseIndex];
+    const expected = current.officialDomain || (current.kind === 'email' ? 'irs.gov' : 'maine.gov');
     if (url.protocol === 'https:' &&
         (url.hostname === expected || url.hostname.endsWith(`.${expected}`))) {
         renderOfficialPage(scamCases[caseIndex]);
@@ -939,22 +1059,7 @@ deviceScreen.addEventListener('submit', (event) => {
 });
 
 continueButton.addEventListener('click', () => {
-    if (!lastChoiceWasSafe) {
-        showStage();
-        caseDevice.focus();
-        return;
-    }
-    if (!caseHadMistake) firstTryCount += 1;
-    caseIndex += 1;
-    updateProgress();
-    if (caseIndex === scamCases.length) {
-        showResults();
-        return;
-    }
-    stageIndex = 0;
-    caseHadMistake = false;
-    showCase();
-    caseTitle.focus();
+    advanceCase();
 });
 
 retrySave.addEventListener('click', saveGameProgress);

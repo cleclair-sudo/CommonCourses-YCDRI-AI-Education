@@ -82,13 +82,14 @@
         <div class="adm-panel-head">
             <div>
                 <h2>Plugins</h2>
-                <p class="adm-muted">What's loaded right now. Reload re-reads each <code>course.py</code> without restarting.</p>
+                <p class="adm-muted">Drag to reorder plugins. Reload re-reads each <code>course.py</code> without restarting.</p>
             </div>
             <button class="btn btn-secondary" id="reloadBtn" type="button">↻ Reload course data</button>
         </div>
         <table class="adm-table">
             <thead>
                 <tr>
+                    <th></th>
                     <th>ID</th>
                     <th>Name</th>
                     <th>Version</th>
@@ -167,6 +168,10 @@
             </div>
         </form>
     </article>
+</template>
+
+<template id="pluginGripTpl">
+    <span class="adm-grip" title="Drag to reorder plugins" aria-label="Drag to reorder plugins">⋮⋮</span>
 </template>
 
 <template id="moduleTpl">
