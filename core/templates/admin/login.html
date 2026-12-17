@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Admin login{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
+{% block content %}
+<main class="adm-login-wrap">
+    <form class="adm-login" method="post" action="{{ url_for('admin.login', next=request.args.get('next', '')) }}">
+        <h1>🔐 Admin</h1>
+        <p class="adm-muted">Sign in to manage courses and site settings.</p>
+
+        {% if error %}
+        <div class="adm-alert adm-alert-err">{{ error }}</div>
+        {% endif %}
+
+        <label>
+            Username
+            <input type="text" name="username" autocomplete="username" autofocus required>
+        </label>
+        <label>
+            Password
+            <input type="password" name="password" autocomplete="current-password" required>
+        </label>
+
+        <button class="btn btn-primary" type="submit">Sign in</button>
+        <a class="adm-back" href="/">← Back to site</a>
+    </form>
+</main>
+{% endblock %}

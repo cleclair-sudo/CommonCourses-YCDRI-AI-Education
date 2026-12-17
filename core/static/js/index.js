@@ -52,6 +52,7 @@ function buildCard(course) {
     div.className = 'course-card';
     div.setAttribute('data-course', course.id);
     div.href = `/course/${course.id}`;
+    div.style.setProperty('--course-color', course.color);
 
     div.innerHTML = `
         <div class="course-icon">${course.icon}</div>

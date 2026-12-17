@@ -1,0 +1,482 @@
+/* admin panel - leans on the vars from style.css */
+
+.adm-muted {
+    color: var(--color-text-secondary);
+    font-size: 0.9rem;
+}
+
+code {
+    background: var(--color-bg-tertiary);
+    padding: 0.1rem 0.4rem;
+    border-radius: 0.3rem;
+    font-size: 0.85em;
+}
+
+/* ---- login ---- */
+
+.adm-login-wrap {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 2rem;
+}
+
+.adm-login {
+    width: 100%;
+    max-width: 380px;
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    padding: 2rem;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.adm-login h1 {
+    font-size: 1.8rem;
+}
+
+.adm-back {
+    text-align: center;
+    font-size: 0.9rem;
+}
+
+/* ---- top bar ---- */
+
+.adm-top {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 0.75rem 1.5rem;
+    background: var(--color-bg-secondary);
+    border-bottom: 1px solid var(--color-border);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    flex-wrap: wrap;
+}
+
+.adm-brand {
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+.adm-tabs {
+    display: flex;
+    gap: 0.25rem;
+    flex: 1;
+}
+
+.adm-tab {
+    background: none;
+    border: none;
+    color: var(--color-text-secondary);
+    font: inherit;
+    font-weight: 600;
+    padding: 0.5rem 0.9rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.adm-tab:hover {
+    background: var(--color-bg-tertiary);
+    color: var(--color-text);
+}
+
+.adm-tab.active {
+    background: var(--color-primary);
+    color: #fff;
+}
+
+.adm-top-right {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.adm-top-right .theme-toggle {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.85rem;
+}
+
+/* ---- panels ---- */
+
+.adm-main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+}
+
+.adm-panel {
+    display: none;
+}
+
+.adm-panel.active {
+    display: block;
+    animation: fadeIn 0.3s ease-out;
+}
+
+.adm-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.adm-panel-head h2 {
+    font-size: 1.6rem;
+    margin-bottom: 0.25rem;
+}
+
+/* ---- alerts + toast ---- */
+
+.adm-alert {
+    padding: 0.85rem 1rem;
+    border-radius: 0.6rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.adm-alert-warn {
+    background: rgba(245, 158, 11, 0.12);
+    border-color: var(--color-warning);
+}
+
+.adm-alert-err {
+    background: rgba(239, 68, 68, 0.12);
+    border-color: var(--color-error);
+}
+
+.adm-link {
+    background: none;
+    border: none;
+    color: var(--color-primary);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 0;
+}
+
+.adm-toast {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translate(-50%, 150%);
+    background: var(--color-bg-tertiary);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    padding: 0.75rem 1.25rem;
+    border-radius: 0.6rem;
+    box-shadow: var(--shadow-md);
+    transition: transform 0.3s ease;
+    z-index: 100;
+    max-width: 90vw;
+}
+
+.adm-toast.show {
+    transform: translate(-50%, 0);
+}
+
+.adm-toast.err {
+    border-color: var(--color-error);
+}
+
+.adm-toast.ok {
+    border-color: var(--color-success);
+}
+
+/* ---- forms ---- */
+
+.adm-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.adm-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    flex: 1;
+}
+
+.adm-form input[type="text"],
+.adm-form input[type="password"],
+.adm-form textarea,
+.adm-form select,
+.adm-login input {
+    font: inherit;
+    padding: 0.6rem 0.75rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--color-border);
+    background: var(--color-bg);
+    color: var(--color-text);
+    width: 100%;
+}
+
+.adm-form input:focus,
+.adm-form textarea:focus,
+.adm-login input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+}
+
+.adm-form textarea {
+    resize: vertical;
+}
+
+.adm-row {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-end;
+    flex-wrap: wrap;
+}
+
+.adm-narrow {
+    flex: 0 0 160px;
+}
+
+.adm-check {
+    flex-direction: row !important;
+    align-items: center;
+    gap: 0.5rem !important;
+    padding-bottom: 0.6rem;
+}
+
+.adm-check input {
+    width: 1.1rem;
+    height: 1.1rem;
+}
+
+.adm-color {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.adm-color input[type="color"] {
+    width: 2.6rem;
+    height: 2.4rem;
+    padding: 0.15rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.5rem;
+    background: var(--color-bg);
+    cursor: pointer;
+}
+
+.adm-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    padding-top: 0.5rem;
+}
+
+.adm-form h4 {
+    margin-top: 0.5rem;
+    font-size: 1rem;
+}
+
+/* ---- course list ---- */
+
+.adm-course-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.adm-course {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: 0.8rem;
+    transition: border-color 0.2s, opacity 0.2s, transform 0.2s;
+}
+
+.adm-course.dragging,
+.adm-module.dragging {
+    opacity: 0.4;
+}
+
+.adm-course.over,
+.adm-module.over {
+    border-color: var(--color-primary);
+    transform: translateY(2px);
+}
+
+.adm-course-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+}
+
+.adm-grip {
+    cursor: grab;
+    color: var(--color-text-secondary);
+    font-size: 1.1rem;
+    letter-spacing: -0.2em;
+    user-select: none;
+}
+
+.adm-grip:active {
+    cursor: grabbing;
+}
+
+.adm-swatch {
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    flex-shrink: 0;
+}
+
+.adm-course-icon {
+    font-size: 1.6rem;
+}
+
+.adm-course-text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.adm-course-title,
+.adm-course-sub {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.adm-badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.2rem 0.5rem;
+    border-radius: 1rem;
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-secondary);
+}
+
+.adm-badge-hidden {
+    background: rgba(239, 68, 68, 0.15);
+    color: var(--color-error);
+}
+
+.adm-badge-custom {
+    background: rgba(99, 102, 241, 0.15);
+    color: var(--color-primary);
+}
+
+.adm-course.is-hidden .adm-course-text {
+    opacity: 0.55;
+}
+
+.adm-course-form {
+    padding: 0 1rem 1.25rem;
+    border-top: 1px solid var(--color-border);
+    padding-top: 1.25rem;
+    margin-top: 0.25rem;
+}
+
+/* ---- module list ---- */
+
+.adm-module-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.adm-module {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.5rem;
+    background: var(--color-bg);
+}
+
+.adm-module input {
+    flex: 1;
+    font: inherit;
+    padding: 0.35rem 0.5rem;
+    border-radius: 0.4rem;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--color-text);
+}
+
+.adm-module input:hover,
+.adm-module input:focus {
+    border-color: var(--color-border);
+    background: var(--color-bg-secondary);
+    outline: none;
+}
+
+.adm-module-id {
+    opacity: 0.6;
+}
+
+/* ---- plugins table ---- */
+
+.adm-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: 0.8rem;
+    overflow: hidden;
+    margin-bottom: 1rem;
+}
+
+.adm-table th,
+.adm-table td {
+    text-align: left;
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.adm-table th {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-text-secondary);
+}
+
+.adm-table tr:last-child td {
+    border-bottom: none;
+}
+
+@media (max-width: 700px) {
+    .adm-top {
+        gap: 0.75rem;
+    }
+
+    .adm-tabs {
+        order: 3;
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .adm-course-sub {
+        display: none;
+    }
+
+    .adm-narrow {
+        flex: 1 1 100%;
+    }
+}

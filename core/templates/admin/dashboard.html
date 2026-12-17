@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}Admin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
+{% block content %}
+<header class="adm-top">
+    <div class="adm-brand">⚙️ CommonCourse Admin</div>
+    <nav class="adm-tabs" role="tablist">
+        <button class="adm-tab active" data-tab="courses" role="tab">Courses</button>
+        <button class="adm-tab" data-tab="site" role="tab">Site</button>
+        <button class="adm-tab" data-tab="plugins" role="tab">Plugins</button>
+        <button class="adm-tab" data-tab="account" role="tab">Account</button>
+    </nav>
+    <div class="adm-top-right">
+        {% if show_toggle %}
+        <button class="theme-toggle" id="themeToggle" type="button"></button>
+        {% endif %}
+        <a class="btn btn-secondary btn-small" href="/" target="_blank" rel="noopener">View site ↗</a>
+        <form method="post" action="{{ url_for('admin.logout') }}">
+            <button class="btn btn-secondary btn-small" type="submit">Log out ({{ username }})</button>
+        </form>
+    </div>
+</header>
+
+<main class="adm-main">
+    {% if default_pw %}
+    <div class="adm-alert adm-alert-warn" id="defaultPwWarning">
+        ⚠️ You're still using the default <code>admin / admin</code> login.
+        <button class="adm-link" data-goto="account">Change it now</button>
+    </div>
+    {% endif %}
+
+    <!-- Courses -->
+    <section class="adm-panel active" data-panel="courses">
+        <div class="adm-panel-head">
+            <div>
+                <h2>Courses</h2>
+                <p class="adm-muted">Drag to reorder. Changes here sit on top of the plugin code, so updating a plugin won't wipe them.</p>
+            </div>
+        </div>
+        <div id="courseList" class="adm-course-list"></div>
+        <p class="adm-muted adm-empty" id="noCourses" hidden>No plugins loaded. Drop a course into <code>plugins/</code> and restart.</p>
+    </section>
+
+    <!-- Site -->
+    <section class="adm-panel" data-panel="site">
+        <div class="adm-panel-head">
+            <div>
+                <h2>Site settings</h2>
+                <p class="adm-muted">Homepage text and theme. Saved to <code>plugins/config.json</code>.</p>
+            </div>
+        </div>
+        <form id="siteForm" class="adm-form">
+            <label>Title <input name="title" type="text"></label>
+            <label>Subtitle <input name="subtitle" type="text"></label>
+            <label>Description <textarea name="description" rows="3"></textarea></label>
+            <label>Footer tip <input name="hero_tip" type="text"></label>
+            <div class="adm-row">
+                <label>Default theme
+                    <select name="theme_default">
+                        <option value="light">Light</option>
+                        <option value="dark">Dark</option>
+                    </select>
+                </label>
+                <label class="adm-check">
+                    <input name="show_toggle" type="checkbox">
+                    Show light/dark toggle
+                </label>
+            </div>
+            <div class="adm-actions">
+                <button class="btn btn-primary" type="submit">Save</button>
+            </div>
+        </form>
+    </section>
+
+    <!-- Plugins -->
+    <section class="adm-panel" data-panel="plugins">
+        <div class="adm-panel-head">
+            <div>
+                <h2>Plugins</h2>
+                <p class="adm-muted">What's loaded right now. Reload re-reads each <code>course.py</code> without restarting.</p>
+            </div>
+            <button class="btn btn-secondary" id="reloadBtn" type="button">↻ Reload course data</button>
+        </div>
+        <table class="adm-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Version</th>
+                    <th>Game pages</th>
+                </tr>
+            </thead>
+            <tbody id="pluginRows"></tbody>
+        </table>
+        <p class="adm-muted">New plugin folders still need a server restart (Flask can't add routes after boot).</p>
+    </section>
+
+    <!-- Account -->
+    <section class="adm-panel" data-panel="account">
+        <div class="adm-panel-head">
+            <div>
+                <h2>Account</h2>
+                <p class="adm-muted">Single admin login. Stored hashed in <code>data/admin.json</code>.</p>
+            </div>
+        </div>
+        <form id="accountForm" class="adm-form">
+            <label>Username <input name="username" type="text" autocomplete="username" minlength="3" required></label>
+            <label>New password <input name="password" type="password" autocomplete="new-password" minlength="6" placeholder="leave blank to keep current"></label>
+            <label>Confirm new password <input name="confirm" type="password" autocomplete="new-password"></label>
+            <label>Current password <input name="current_password" type="password" autocomplete="current-password" required></label>
+            <div class="adm-actions">
+                <button class="btn btn-primary" type="submit">Update login</button>
+            </div>
+        </form>
+    </section>
+</main>
+
+<div id="toast" class="adm-toast" role="status" aria-live="polite"></div>
+
+<!-- one of these per course, filled in by admin.js -->
+<template id="courseTpl">
+    <article class="adm-course" draggable="true">
+        <div class="adm-course-row">
+            <span class="adm-grip" title="Drag to reorder">⋮⋮</span>
+            <span class="adm-swatch"></span>
+            <span class="adm-course-icon"></span>
+            <div class="adm-course-text">
+                <strong class="adm-course-title"></strong>
+                <span class="adm-course-sub adm-muted"></span>
+            </div>
+            <span class="adm-badge adm-badge-hidden" hidden>Hidden</span>
+            <span class="adm-badge adm-badge-custom" hidden>Customized</span>
+            <button class="btn btn-secondary btn-small adm-edit" type="button">Edit</button>
+        </div>
+        <form class="adm-course-form adm-form" hidden>
+            <div class="adm-row">
+                <label class="adm-narrow">Icon <input name="icon" type="text" maxlength="4"></label>
+                <label>Title <input name="title" type="text"></label>
+            </div>
+            <label>Subtitle <input name="subtitle" type="text"></label>
+            <label>Description <textarea name="description" rows="3"></textarea></label>
+            <div class="adm-row">
+                <label class="adm-narrow">Color
+                    <span class="adm-color">
+                        <input name="color_pick" type="color">
+                        <input name="color" type="text" pattern="#[0-9a-fA-F]{6}" placeholder="#aabbcc">
+                    </span>
+                </label>
+                <label class="adm-check">
+                    <input name="hidden" type="checkbox">
+                    Hide from homepage
+                </label>
+            </div>
+
+            <h4>Modules <span class="adm-muted">(drag to reorder, edit names)</span></h4>
+            <ol class="adm-module-list"></ol>
+
+            <div class="adm-actions">
+                <button class="btn btn-primary" type="submit">Save</button>
+                <button class="btn btn-secondary adm-reset" type="button">Reset to plugin defaults</button>
+                <button class="btn btn-secondary adm-cancel" type="button">Close</button>
+            </div>
+        </form>
+    </article>
+</template>
+
+<template id="moduleTpl">
+    <li class="adm-module" draggable="true">
+        <span class="adm-grip">⋮⋮</span>
+        <input type="text" class="adm-module-title">
+        <code class="adm-module-id"></code>
+    </li>
+</template>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}

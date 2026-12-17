@@ -1,8 +1,9 @@
 from flask import Flask, render_template, jsonify, request, session
 import os
-import json
 from datetime import datetime
 from core.plugin_loader import PluginLoader
+from core.store import Store
+from core.admin import make_admin
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -10,29 +11,38 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 app = Flask(__name__,
             template_folder=os.path.join(HERE, 'core', 'templates'),
             static_folder=os.path.join(HERE, 'core', 'static'))
-app.config['SECRET_KEY'] = 'ai-education-event-2027'
+
+# admin login, course overrides and site config all persist through here (data/ + plugins/config.json)
+store = Store(HERE)
+app.config['SECRET_KEY'] = store.secret_key()
 # Using flask's built-in session instead of flask-session to avoid dependency issues
 app.config['SESSION_PERMANENT'] = False
 app.config['SESSION_TYPE'] = 'null'
-
-# Load local configuration when present, otherwise use the tracked example.
-config_path = os.path.join(HERE, 'plugins', 'config.json')
-if not os.path.exists(config_path):
-    config_path = os.path.join(HERE, 'plugins', 'config.example.json')
-
-with open(config_path, 'r') as f:
-    CONFIG = json.load(f)
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+app.config['SESSION_COOKIE_HTTPONLY'] = True
 
 # Load courses from plugins (also registers their game pages)
 loader = PluginLoader(os.path.join(HERE, 'plugins'))
 loader.load_plugins(app)
-COURSES = loader.get_all_courses()
 PLUGINS = loader.get_all_plugins()
+
+
+def all_courses():
+    # plugin data + whatever the admin changed, hidden ones included
+    return store.merged(loader.get_all_courses())
+
+
+def courses():
+    # what visitors actually get
+    return {cid: c for cid, c in all_courses().items() if not c['hidden']}
+
+
+app.register_blueprint(make_admin(store, loader, all_courses))
 
 
 @app.context_processor
 def theme_stuff():
-    t = CONFIG.get('theme', {})
+    t = store.config.get('theme', {})
     return {'theme': t.get('default', 'light'), 'show_toggle': t.get('show_toggle', True)}
 
 
@@ -43,21 +53,22 @@ def index():
 
 @app.route('/course/<course_id>')
 def course(course_id):
-    if course_id not in COURSES:
+    c = courses().get(course_id)
+    if not c:
         return "Course not found", 404
     
-    return render_template('course.html', course=COURSES[course_id])
+    return render_template('course.html', course=c)
 
 
 @app.route('/api/config')
 def get_config():
-    return jsonify(CONFIG)
+    return jsonify(store.config)
 
 
 @app.route('/api/courses')
 def api_courses():
     result = []
-    for cid, cdata in COURSES.items():
+    for cid, cdata in courses().items():
         result.append({
             'id': cdata['id'],
             'title': cdata['title'],
@@ -72,9 +83,10 @@ def api_courses():
 
 @app.route('/api/course/<course_id>')
 def api_course(course_id):
-    if course_id not in COURSES:
+    c = courses().get(course_id)
+    if not c:
         return jsonify({'error': 'nope'}), 404
-    return jsonify(COURSES[course_id])
+    return jsonify(c)
 
 
 @app.route('/api/progress', methods=['POST'])

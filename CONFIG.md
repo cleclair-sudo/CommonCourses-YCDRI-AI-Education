@@ -28,6 +28,8 @@ Copy `plugins/config.example.json` to `plugins/config.json`, then edit the copy:
 
 Changes take effect immediately after restarting the server.
 
+> Prefer clicking over editing json? The **Site** tab at `/admin` edits this same file and applies live without a restart. See [ADMIN.md](ADMIN.md).
+
 ## Configuration Options
 
 ### Project Settings (`config.project`)

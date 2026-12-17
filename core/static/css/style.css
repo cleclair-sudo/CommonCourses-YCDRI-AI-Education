@@ -298,29 +298,13 @@ a:hover {
     transform: translateX(4px);
 }
 
-/* Color overlays for each course */
-.course-card[data-course="identifying_ai"] {
-    border-color: rgba(255, 107, 107, 0.3);
+/* each card gets --course-color from the plugin (or whatever the admin set) */
+.course-card {
+    border-color: color-mix(in srgb, var(--course-color, var(--color-border)) 35%, transparent);
 }
 
-.course-card[data-course="identifying_ai"]:hover {
-    color: #FF6B6B;
-}
-
-.course-card[data-course="disabling_ai"] {
-    border-color: rgba(78, 205, 196, 0.3);
-}
-
-.course-card[data-course="disabling_ai"]:hover {
-    color: #4ECDC4;
-}
-
-.course-card[data-course="using_ai_safely"] {
-    border-color: rgba(149, 225, 211, 0.3);
-}
-
-.course-card[data-course="using_ai_safely"]:hover {
-    color: #95E1D3;
+.course-card:hover {
+    color: var(--course-color, var(--color-primary));
 }
 
 /* Footer */

@@ -7,7 +7,7 @@
 {% endblock %}
 
 {% block content %}
-<div class="course-container">
+<div class="course-container" style="--course-color: {{ course.color }}">
     {% if show_toggle %}
     <button class="theme-toggle corner" id="themeToggle" type="button"></button>
     {% endif %}

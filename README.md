@@ -76,7 +76,12 @@ The platform uses an auto-discovery plugin system:
 
 - [QUICKSTART.md](QUICKSTART.md) - 30-second guide to creating your first course
 - [PLUGINS.md](PLUGINS.md) - Complete plugin development reference
+- [ADMIN.md](ADMIN.md) - The `/admin` dashboard (rename/reorder/recolor courses, site text, login)
 - [ARCHITECTURE.md](ARCHITECTURE.md) - Technical deep dive
+
+## Admin Panel
+
+Go to `http://localhost:5000/admin` and sign in with `admin` / `admin` (change it on the Account tab - the dashboard will nag you until you do). From there you can rename courses, drag them into a new order, pick colors/icons, hide courses, rename/reorder modules, edit the homepage text and theme, and hot-reload plugin course data. See [ADMIN.md](ADMIN.md).
 
 ## Project Structure
 
@@ -88,8 +93,14 @@ The platform uses an auto-discovery plugin system:
 ├── core/                       # BUILT-IN - the platform itself
 │   ├── plugin_base.py          # Base class for plugins
 │   ├── plugin_loader.py        # Finds + loads plugins/<name>/course.py
-│   ├── templates/              # base, homepage, course page
+│   ├── admin.py                # /admin routes + json api
+│   ├── store.py                # Saves admin login, course overrides, site config
+│   ├── templates/              # base, homepage, course page, admin/
 │   └── static/                 # css/js for those pages
+│
+├── data/                       # Created on first run (Git-ignored)
+│   ├── admin.json              # Hashed login + session secret
+│   └── overrides.json          # Course renames, order, colors, hidden flags
 │
 └── plugins/                    # PLUGINS - one folder per course
     ├── config.example.json     # Default platform settings
