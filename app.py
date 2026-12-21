@@ -2,8 +2,8 @@ from flask import Flask, render_template, jsonify, request, session
 import os
 from datetime import datetime
 from core.plugin_loader import PluginLoader
-from core.store import Store
-from core.admin import make_admin
+from core.store import Store, DEFAULT_PRIMARY_COLOR, DEFAULT_SECONDARY_COLOR
+from core.admin import HEX, color_text, make_admin
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -43,7 +43,20 @@ app.register_blueprint(make_admin(store, loader, all_courses))
 @app.context_processor
 def theme_stuff():
     t = store.config.get('theme', {})
-    return {'theme': t.get('default', 'light'), 'show_toggle': t.get('show_toggle', True)}
+    colors = {}
+    for key, default in (('primary_color', DEFAULT_PRIMARY_COLOR),
+                         ('secondary_color', DEFAULT_SECONDARY_COLOR)):
+        value = t.get(key, default)
+        if not isinstance(value, str) or not HEX.fullmatch(value):
+            app.logger.warning('Invalid theme color for %s; using default', key)
+            value = default
+        colors[key] = value
+    return {
+        'theme': t.get('default', 'light'),
+        'show_toggle': t.get('show_toggle', True),
+        'theme_colors': colors,
+        'theme_text_color': color_text(colors['secondary_color']),
+    }
 
 
 @app.route('/')
@@ -119,6 +132,9 @@ def get_progress(course_id):
     if 'progress' not in session:
         return jsonify({})
     return jsonify({'completed': session['progress'].get(course_id, [])})
+
+
+loader.load_addons(app, store)
 
 
 if __name__ == '__main__':

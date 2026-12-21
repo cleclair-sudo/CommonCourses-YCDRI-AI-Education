@@ -196,12 +196,14 @@ function renderSite() {
     f.hero_tip.value = p.hero_tip || '';
     f.theme_default.value = t.default || 'light';
     f.show_toggle.checked = t.show_toggle !== false;
+    f.primary_color.value = t.primary_color || '#800000';
+    f.secondary_color.value = t.secondary_color || '#ffffff';
 }
 
 async function saveSite(e) {
     e.preventDefault();
     const f = e.target.elements;
-    await api('/admin/api/config', 'PUT', {
+    const result = await api('/admin/api/config', 'PUT', {
         project: {
             title: f.title.value,
             subtitle: f.subtitle.value,
@@ -211,8 +213,13 @@ async function saveSite(e) {
         theme: {
             default: f.theme_default.value,
             show_toggle: f.show_toggle.checked,
+            primary_color: f.primary_color.value,
+            secondary_color: f.secondary_color.value,
         },
     });
+    document.documentElement.style.setProperty('--brand-primary', f.primary_color.value);
+    document.documentElement.style.setProperty('--brand-secondary', f.secondary_color.value);
+    document.documentElement.style.setProperty('--brand-text', result.text_color);
     toast('Site settings saved');
 }
 

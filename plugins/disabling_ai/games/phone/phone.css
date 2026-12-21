@@ -72,7 +72,7 @@ body {
     box-shadow: none;
 }
 .ph-page .btn-primary:hover {
-    background: var(--color-secondary);
+    background: var(--color-primary-hover);
     box-shadow: none;
     transform: none;
 }
@@ -89,10 +89,10 @@ body {
 .ph-guide {
     flex: 1 1 340px;
     max-width: 460px;
-    background: #f7f4ec;
-    color: #2b2200;
-    border: 1px solid #c9b991;
-    border-left: 5px solid #9a6b22;
+    background: var(--color-bg-secondary);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    border-left: 5px solid var(--color-primary);
     border-radius: 8px;
     padding: 24px;
     position: sticky;
@@ -101,13 +101,13 @@ body {
 .ph-step {
     margin: 0 0 6px;
     font-weight: bold;
-    color: #8a5a00;
+    color: var(--color-primary);
     text-transform: uppercase;
     font-size: 16px;
     letter-spacing: 1px;
 }
-.ph-guide h2 { font-size: 26px; line-height: 1.35; margin: 0 0 12px; color: #2b2200; }
-.ph-why { color: #5a4a1a; font-size: 19px; line-height: 1.5; }
+.ph-guide h2 { font-size: 26px; line-height: 1.35; margin: 0 0 12px; color: var(--color-text); }
+.ph-why { color: var(--color-text-secondary); font-size: 19px; line-height: 1.5; }
 .ph-oops {
     background: #fff;
     color: #8a3b00;

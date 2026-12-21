@@ -15,7 +15,7 @@ body {
 }
 
 .course-container .btn-primary:hover {
-    background: var(--color-secondary);
+    background: var(--color-primary-hover);
     box-shadow: none;
     transform: none;
 }
@@ -47,7 +47,7 @@ body {
 }
 
 .back-button:hover {
-    color: var(--color-secondary);
+    color: var(--color-primary-hover);
 }
 
 .header-title {
@@ -242,6 +242,7 @@ body {
 .module-item.active {
     background: var(--color-primary);
     border-color: var(--color-primary);
+    color: var(--color-on-primary);
 }
 
 .module-item.completed {
@@ -279,8 +280,8 @@ body {
 }
 
 .module-item.active .module-number {
-    background: rgba(255, 255, 255, 0.2);
-    color: white;
+    background: color-mix(in srgb, var(--color-on-primary) 20%, transparent);
+    color: var(--color-on-primary);
 }
 
 .module-item.completed .module-number {
@@ -299,7 +300,7 @@ body {
 }
 
 .module-item.active .module-name {
-    color: white;
+    color: var(--color-on-primary);
 }
 
 /* Activity Panel */
@@ -350,7 +351,7 @@ body {
 .option.selected {
     background: var(--color-primary);
     border-color: var(--color-primary);
-    color: white;
+    color: var(--color-on-primary);
 }
 
 .option.correct {

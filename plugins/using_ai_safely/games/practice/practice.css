@@ -180,15 +180,15 @@
 .suggestion-choice {
     min-height: 2.75rem;
     padding: .5rem 1rem;
-    border-color: #1d4ed8;
+    border-color: var(--color-primary);
     border-radius: 2rem;
-    background: #1d4ed8;
-    color: #fff;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
     text-align: left;
 }
 
 .suggestion-choice:hover:not(:disabled) {
-    background: #1e40af;
+    background: var(--color-primary-hover);
 }
 
 .suggestion-choice:focus-visible {

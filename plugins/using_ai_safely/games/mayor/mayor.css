@@ -1,40 +1,36 @@
 /* City Skylines Style Game */
 
 :root {
-    --bg-primary: #0d1117;
-    --bg-secondary: #161b22;
-    --accent-blue: #58a6ff;
+    --bg-primary: var(--color-bg);
+    --bg-secondary: var(--color-bg-secondary);
+    --accent-blue: var(--color-primary);
     --accent-green: #3fb950;
     --accent-red: #da3633;
     --accent-yellow: #d29922;
     --accent-orange: #d1662c;
     --accent-purple: #7d4fc8;
-    --text-primary: #c9d1d9;
-    --text-muted: #8b949e;
-    --grid: #30363d;
+    --text-primary: var(--color-text);
+    --text-muted: var(--color-text-secondary);
+    --grid: var(--color-border);
 }
 
 /* light mode - follows the site toggle */
 [data-theme="light"] {
-    --bg-primary: #f6f8fa;
-    --bg-secondary: #ffffff;
-    --accent-blue: #0969da;
+    --bg-primary: var(--color-bg);
+    --bg-secondary: var(--color-bg-secondary);
+    --accent-blue: var(--color-primary);
     --accent-green: #1a7f37;
     --accent-red: #cf222e;
     --accent-yellow: #9a6700;
     --accent-orange: #bc4c00;
     --accent-purple: #8250df;
-    --text-primary: #1f2328;
-    --text-muted: #57606a;
-    --grid: #d0d7de;
+    --text-primary: var(--color-text);
+    --text-muted: var(--color-text-secondary);
+    --grid: var(--color-border);
 }
 
 [data-theme="light"] .canvas-wrapper { background: linear-gradient(135deg, #eef3f8, #dde5ee); }
-[data-theme="light"] .speed-btn,
-[data-theme="light"] .restart-btn,
-[data-theme="light"] .year-notification { color: #fff; }
-[data-theme="light"] .speed-btn:hover,
-[data-theme="light"] .restart-btn:hover { background: #2da44e; }
+[data-theme="light"] .speed-btn.paused { color: #fff; }
 [data-theme="light"] .public-complaint { color: #a40e26; }
 [data-theme="light"] .public-demand { color: #953800; }
 [data-theme="light"] .public-concern { color: #6639ba; }
@@ -271,8 +267,8 @@ body, html {
 
 .speed-btn {
     padding: 14px 28px;
-    background: var(--accent-green);
-    color: #000;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
     border: none;
     border-radius: 4px;
     cursor: pointer;
@@ -281,8 +277,14 @@ body, html {
     transition: all 0.2s;
 }
 
+.game-speed-btn {
+    padding: 10px 12px;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
 .speed-btn:hover {
-    background: #3fb950;
+    background: var(--color-primary-hover);
 }
 
 .speed-btn.paused {
@@ -378,7 +380,7 @@ body, html {
 .intro-card h3 span {
     width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
     display: grid; place-items: center;
-    background: var(--accent-blue); color: #fff; font-size: 17px;
+    background: var(--accent-blue); color: var(--color-on-primary); font-size: 17px;
 }
 .intro-card h3 em { margin-left: auto; font-style: normal; font-size: 28px; color: var(--accent-blue); }
 .intro-card p { margin: 0 0 8px; }
@@ -812,8 +814,8 @@ body, html {
 }
 
 .restart-btn {
-    background: var(--accent-green);
-    color: #000;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
     border: none;
     align-self: center;
     padding: 10px 32px;
@@ -825,7 +827,7 @@ body, html {
 }
 
 .restart-btn:hover {
-    background: #3fb950;
+    background: var(--color-primary-hover);
     transform: scale(1.05);
 }
 
@@ -842,7 +844,7 @@ body, html {
 
 .next-btn {
     background: var(--accent-blue);
-    color: #fff;
+    color: var(--color-on-primary);
     text-decoration: none;
     padding: 10px 32px;
     font-size: 16px;
@@ -852,6 +854,7 @@ body, html {
 }
 
 .next-btn:hover {
+    color: var(--color-on-primary);
     transform: scale(1.05);
 }
 
@@ -861,8 +864,8 @@ body, html {
     top: 20px;
     left: 50%;
     transform: translateX(-50%);
-    background: linear-gradient(135deg, var(--accent-blue), rgba(88, 166, 255, 0.8));
-    color: #000;
+    background: var(--accent-blue);
+    color: var(--color-on-primary);
     padding: 12px 30px;
     border-radius: 20px;
     font-weight: bold;

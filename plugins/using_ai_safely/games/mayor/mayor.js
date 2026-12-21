@@ -59,6 +59,7 @@ class CitySkylinesSim {
         this.maxYears = 5;
         this.gameState = 'intro'; // Start with intro
         this.paused = false;
+        this.speedMultiplier = 1;
         // timing - all in real seconds
         this.gameSecs = 600;
         this.yearSecs = 90;         // one game year. big issues get checked once per year
@@ -678,7 +679,7 @@ class CitySkylinesSim {
         this.hum.set(live ? this.stats.noise / 100 : 0);
 
         if (live) {
-            this.yearElapsed += elapsed;
+            this.yearElapsed += elapsed * this.speedMultiplier;
             if (this.smallIssueIdx === 0 && this.yearElapsed >= this.firstIssueSecs) {
                 this.addSmallIssue();
                 return;
@@ -874,6 +875,7 @@ class CitySkylinesSim {
         this.gameState = 'playing';
         this.paused = false;
         this.yearElapsed = 0;
+        this.setSpeed(1);
         this.startedAt = Date.now();
         this.startedAtMonotonic = performance.now();
         this.lastUpdateTime = performance.now();
@@ -881,23 +883,38 @@ class CitySkylinesSim {
         document.getElementById('intro')?.remove();
         this.yearTimer = setInterval(() => this.update(performance.now()), 100);
         this.endTimer = setTimeout(() => this.finishIfTimeUp(), this.gameSecs * 1000);
-        this.residentMessageTimer = setInterval(() => {
-            if (this.finishIfTimeUp()) return;
-            if (!this.paused && !this.pendingDecision && this.gameState === 'playing') {
-                this.addResidentMessage();
-            }
-        }, this.residentMsgSecs * 1000);
-        this.smallIssueTimer = setInterval(() => {
-            if (this.finishIfTimeUp()) return;
-            if (!this.paused && !this.pendingDecision && this.gameState === 'playing' && this.smallIssueIdx > 0) {
-                this.addSmallIssue();
-            }
-        }, this.smallIssueSecs * 1000);
+        this.startEventTimers();
         this.addSmallIssue();
         this.updateUI();
         this.updateTimeLeft();
         this.showYearUpdate();
         this.addResidentMessage();
+    }
+
+    setSpeed(multiplier) {
+        this.speedMultiplier = multiplier;
+        const button = document.getElementById('gameSpeedBtn');
+        button.textContent = `${multiplier}× SPEED`;
+        button.setAttribute('aria-label', `Simulation speed: ${multiplier}×`);
+        button.setAttribute('aria-pressed', String(multiplier === 2));
+    }
+
+    startEventTimers() {
+        clearInterval(this.residentMessageTimer);
+        this.residentMessageTimer = setInterval(() => {
+            if (this.finishIfTimeUp()) return;
+            if (!this.paused && !this.pendingDecision && this.gameState === 'playing') {
+                this.addResidentMessage();
+            }
+        }, this.residentMsgSecs * 1000 / this.speedMultiplier);
+
+        clearInterval(this.smallIssueTimer);
+        this.smallIssueTimer = setInterval(() => {
+            if (this.finishIfTimeUp()) return;
+            if (!this.paused && !this.pendingDecision && this.gameState === 'playing' && this.smallIssueIdx > 0) {
+                this.addSmallIssue();
+            }
+        }, this.smallIssueSecs * 1000 / this.speedMultiplier);
     }
 
     timeLeft() {
@@ -1384,8 +1401,8 @@ class CitySkylinesSim {
         const elapsed = this.lastFrameTime === null ? 0 : Math.min((timestamp - this.lastFrameTime) / 1000, 0.1);
         this.lastFrameTime = timestamp;
         if (!this.paused && !this.pendingDecision && this.gameState === 'playing') {
-            this.messageClock += elapsed * 1000;
-            this.updateWalkers(elapsed);
+            this.messageClock += elapsed * 1000 * this.speedMultiplier;
+            this.updateWalkers(elapsed * this.speedMultiplier);
         }
 
         // Clear canvas with gradient
@@ -1442,12 +1459,18 @@ document.addEventListener('DOMContentLoaded', () => {
     sim = new CitySkylinesSim('cityCanvas');
     
     const btn = document.getElementById('speedBtn');
+    const gameSpeedBtn = document.getElementById('gameSpeedBtn');
     const quit = document.getElementById('quitBtn');
     // big PLAY under the instructions starts it, top button is just pause after that
     document.getElementById('introPlay').addEventListener('click', e => {
         sim.startGame();
-        btn.style.display = quit.style.display = '';
+        gameSpeedBtn.style.display = btn.style.display = quit.style.display = '';
         if (e.detail === 0) document.getElementById('topWarningTitle').focus();
+    });
+    gameSpeedBtn.addEventListener('click', () => {
+        if (sim.gameState !== 'playing' || sim.finishIfTimeUp()) return;
+        sim.setSpeed(sim.speedMultiplier === 1 ? 2 : 1);
+        sim.startEventTimers();
     });
     quit.addEventListener('click', () => {
         if (sim.gameState !== 'playing') return;

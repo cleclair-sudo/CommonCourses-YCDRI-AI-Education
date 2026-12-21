@@ -67,7 +67,7 @@
     flex-shrink: 0;
     border-radius: 50%;
     background: var(--color-primary);
-    color: white;
+    color: var(--color-on-primary);
     font-size: 1.4rem;
 }
 
@@ -138,7 +138,7 @@
 .user-message {
     align-self: flex-end;
     background: var(--color-primary);
-    color: white;
+    color: var(--color-on-primary);
 }
 
 .resource-message {
@@ -238,7 +238,7 @@
 .choice-button.primary {
     border-color: var(--color-primary);
     background: var(--color-primary);
-    color: white;
+    color: var(--color-on-primary);
 }
 
 .choice-button:hover:not(:disabled),

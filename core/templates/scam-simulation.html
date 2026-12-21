@@ -13,7 +13,6 @@
         <a href="/course/{{ course.id }}" class="scam-back">← Back to course</a>
         {% if show_toggle %}<button class="theme-toggle" id="themeToggle" type="button"></button>{% endif %}
         <h1>Spot the AI Scam: Maine Edition</h1>
-        <p>Some messages in this game are legitimate and some are scams. Decide what to do, then verify using a channel you already trust. Scammers can use AI to sound convincing, but you usually can’t tell just by looking or listening.</p>
         <p class="scam-note">This is an offline practice phone. Nothing is actually sent, called, or opened online. Use made-up details only on practice pages; entries are cleared and never saved or sent. Your course progress is saved when you finish.</p>
     </header>
 
@@ -24,24 +23,10 @@
         </div>
         <h2 id="caseTitle" tabindex="-1"></h2>
         <div class="scam-play-layout">
-            <div class="scam-guide">
-                <p class="scam-situation" id="caseSituation"></p>
-                <h3>What to do</h3>
-                <p id="taskPrompt"></p>
-                <p class="guide-help" id="guideHelp"></p>
-                <details id="hintBox">
-                    <summary>Need a hint?</summary>
-                    <p id="hintText"></p>
-                </details>
-                <h3>How AI could be involved</h3>
-                <p id="aiExplanation"></p>
-                <p class="device-status" id="deviceStatus" role="status" hidden></p>
-                <div class="scam-feedback" id="caseFeedback" role="status" aria-live="polite" hidden>
-                    <h3 id="feedbackTitle" tabindex="-1"></h3>
-                    <p id="feedbackText"></p>
-                    <button class="scam-choice scam-next" id="continueButton" type="button"></button>
-                </div>
-            </div>
+            <section class="scam-timeline" aria-labelledby="timelineTitle">
+                <h3 id="timelineTitle">Your timeline</h3>
+                <ol id="timeline" aria-live="polite" aria-relevant="additions"></ol>
+            </section>
             <div class="scam-device" id="caseDevice" aria-label="Practice device" tabindex="-1">
                 <div class="device-shell" id="deviceScreen"></div>
             </div>
@@ -78,13 +63,13 @@
             <a class="scam-choice scam-link" href="/course/{{ course.id }}">Back to course</a>
         </div>
     </section>
-    <dialog class="phone-dialog" id="phoneDialog" aria-labelledby="phoneDialogTitle" aria-describedby="phoneDialogText">
-        <h2 id="phoneDialogTitle"></h2>
-        <p id="phoneDialogText"></p>
-        <div class="phone-dialog-actions">
-            <button type="button" id="phoneDialogCancel">Cancel</button>
-            <button type="button" id="phoneDialogConfirm"></button>
-        </div>
+    <dialog class="scam-intro" id="introDialog" aria-labelledby="introTitle">
+        <h2 id="introTitle">How to play</h2>
+        <p>Investigate six messages, calls and letters. Some are legitimate and some are scams. Explore the clues, choose a response and practice checking through a trusted source.</p>
+        <p>Scammers can use AI to sound convincing, but you usually can’t tell just by looking or listening.</p>
+        <form method="dialog">
+            <button class="scam-choice scam-next" type="submit" autofocus>Start playing</button>
+        </form>
     </dialog>
     <noscript><p>This practice activity needs JavaScript to run.</p></noscript>
 </main>

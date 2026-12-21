@@ -5,9 +5,14 @@
 }
 
 :root {
-    --color-primary: #6366f1;
-    --color-secondary: #8b5cf6;
-    --color-accent: #ec4899;
+    --brand-primary: #800000;
+    --brand-secondary: #ffffff;
+    --brand-text: #000000;
+    --color-primary: color-mix(in srgb, var(--brand-primary) 45%, white);
+    --color-secondary: var(--brand-secondary);
+    --color-primary-hover: color-mix(in srgb, var(--color-primary) 80%, white);
+    --color-on-primary: #111111;
+    --color-accent: var(--color-primary);
     --color-success: #10b981;
     --color-warning: #f59e0b;
     --color-error: #ef4444;
@@ -24,17 +29,17 @@
     --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* light mode - softer bg, dark text, darker purple so links/buttons stay readable */
 [data-theme="light"] {
-    --color-primary: #4f46e5;
-    --color-secondary: #7c3aed;
-    --color-bg: #f8fafc;
-    --color-bg-end: #eef2ff;
-    --color-bg-secondary: #ffffff;
-    --color-bg-tertiary: #f1f5f9;
-    --color-text: #1e293b;
-    --color-text-secondary: #475569;
-    --color-border: #cbd5e1;
+    --color-primary: var(--brand-primary);
+    --color-primary-hover: var(--brand-primary);
+    --color-on-primary: var(--brand-secondary);
+    --color-bg: var(--brand-secondary);
+    --color-bg-end: var(--brand-secondary);
+    --color-bg-secondary: var(--brand-secondary);
+    --color-bg-tertiary: color-mix(in srgb, var(--brand-secondary) 94%, var(--brand-primary));
+    --color-text: var(--brand-text);
+    --color-text-secondary: var(--brand-text);
+    --color-border: color-mix(in srgb, var(--brand-secondary) 70%, var(--brand-primary));
     --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.08);
     --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.1);
     --shadow-lg: 0 12px 30px rgba(15, 23, 42, 0.12);
@@ -105,7 +110,8 @@ a {
 }
 
 a:hover {
-    color: var(--color-secondary);
+    color: var(--color-primary-hover);
+    text-decoration: underline;
 }
 
 /* Buttons */
@@ -123,14 +129,16 @@ a:hover {
 }
 
 .btn-primary {
-    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
-    color: white;
-    box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    box-shadow: var(--shadow-sm);
 }
 
 .btn-primary:hover {
+    color: var(--color-on-primary);
+    text-decoration: none;
     transform: translateY(-2px);
-    box-shadow: 0 0 30px rgba(99, 102, 241, 0.5);
+    box-shadow: var(--shadow-md);
 }
 
 .btn-secondary {
@@ -166,10 +174,7 @@ a:hover {
 .hero-title {
     font-size: 3.5rem;
     font-weight: 800;
-    background: linear-gradient(135deg, #6366f1 0%, #ec4899 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    color: var(--color-primary);
     margin-bottom: 1rem;
     letter-spacing: -0.02em;
 }

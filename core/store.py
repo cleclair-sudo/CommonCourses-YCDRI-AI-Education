@@ -8,6 +8,8 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 DEFAULT_USER = 'admin'
 DEFAULT_PASS = 'admin'
+DEFAULT_PRIMARY_COLOR = '#800000'
+DEFAULT_SECONDARY_COLOR = '#ffffff'
 
 # fields on a course the admin is allowed to override
 COURSE_FIELDS = ('title', 'subtitle', 'description', 'color', 'icon')

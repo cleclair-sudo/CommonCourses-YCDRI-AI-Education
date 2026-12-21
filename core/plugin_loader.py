@@ -1,4 +1,4 @@
-"""Finds every plugins/<name>/course.py and hooks it into the app"""
+"""Loads course plugins and optional server-side plugin startup hooks."""
 import importlib.util
 from pathlib import Path
 
@@ -28,6 +28,25 @@ class PluginLoader:
             return []
         return [f for f in sorted(self.dir.iterdir())
                 if f.is_dir() and not f.name.startswith('_') and (f / 'course.py').exists()]
+
+    def load_addons(self, app, store):
+        if not self.dir.exists():
+            return
+
+        # Underscored folders can provide add-ons without becoming courses.
+        for path in sorted(self.dir.glob('*/plugin.py')):
+            spec = importlib.util.spec_from_file_location(
+                f"plugin_{path.parent.name}_startup", path
+            )
+            if spec is None or spec.loader is None:
+                raise ImportError(f"Cannot load plugin startup hook: {path}")
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            init_app = getattr(mod, 'init_app', None)
+            if not callable(init_app):
+                raise TypeError(f"{path} must define init_app(app, store, loader)")
+            init_app(app, store, self)
+            print(f"[plugins] started add-on {path.parent.name}")
 
     def _import(self, folder):
         # unique module name, otherwise every plugin is just "course"

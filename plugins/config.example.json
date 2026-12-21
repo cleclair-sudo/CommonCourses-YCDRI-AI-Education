@@ -7,7 +7,9 @@
   },
   "theme": {
     "default": "light",
-    "show_toggle": true
+    "show_toggle": true,
+    "primary_color": "#800000",
+    "secondary_color": "#ffffff"
   },
   "app": {
     "name": "Interactive Education Platform",

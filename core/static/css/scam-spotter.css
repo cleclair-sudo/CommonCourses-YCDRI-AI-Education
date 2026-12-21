@@ -15,10 +15,10 @@
 }
 
 .scam-game {
-    max-width: 1050px;
+    max-width: 1440px;
     margin: 0 auto;
-    padding: 1.5rem;
-    font-size: 1.1rem;
+    padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 3rem;
+    font-size: 1.05rem;
 }
 
 .scam-header {
@@ -31,12 +31,14 @@
 
 .scam-header h1 {
     clear: both;
-    margin: .75rem 0 .4rem;
-    line-height: 1.25;
+    margin: .35rem 0;
+    font-size: clamp(1.25rem, 2vw, 2rem);
+    line-height: 1.15;
 }
 
 .scam-header p {
-    margin: .4rem 0;
+    margin: .25rem 0;
+    line-height: 1.35;
 }
 
 .scam-back {
@@ -47,11 +49,13 @@
 
 .scam-note {
     color: var(--color-text-secondary);
-    font-size: 1rem;
+    font-size: .9em;
 }
 
 .scam-card {
-    padding: clamp(1.25rem, 4vw, 2rem);
+    display: flex;
+    flex-direction: column;
+    padding: clamp(.75rem, 2vw, 1.5rem);
     border: 1px solid var(--color-border);
     border-radius: 1rem;
     background: var(--color-bg-secondary);
@@ -79,73 +83,66 @@
 
 .scam-play-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 410px);
-    gap: 1.5rem;
+    grid-template-columns: minmax(18rem, 1fr) minmax(0, 24rem);
+    gap: clamp(1.25rem, 3vw, 2.5rem);
     align-items: start;
     margin-top: 1rem;
 }
 
-.scam-guide {
-    position: sticky;
-    top: 1rem;
+.scam-timeline {
     min-width: 0;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: .75rem;
+    background: var(--color-bg-tertiary);
 }
 
-.scam-guide h3 {
-    margin: 1.25rem 0 .35rem;
+.scam-timeline h3 {
+    margin-bottom: .75rem;
     font-size: 1.1rem;
 }
 
-.guide-help {
-    margin: 1rem 0;
-    color: var(--color-text-secondary);
-    font-size: 1rem;
+.scam-timeline ol {
+    max-height: 36rem;
+    overflow-y: auto;
+    padding-left: 1.5rem;
 }
 
-.scam-guide details {
-    margin: 1rem 0;
-    padding: .8rem 1rem;
-    border: 1px solid var(--color-border);
-    border-radius: .6rem;
-    background: var(--color-bg-tertiary);
+.scam-timeline li {
+    padding: .35rem 0 .35rem .25rem;
 }
 
-.scam-guide summary {
+.scam-timeline li::marker {
+    color: var(--color-primary);
     font-weight: 700;
-    cursor: pointer;
-}
-
-.scam-guide details p {
-    margin-top: .65rem;
-}
-
-.scam-situation {
-    margin-bottom: 1rem;
 }
 
 .device-status {
-    margin-bottom: 1rem;
+    margin: 0;
     padding: .75rem 1rem;
     border-left: 3px solid var(--color-primary);
     background: var(--color-bg-tertiary);
+    color: var(--color-text);
 }
 
 .scam-device {
-    padding: 1rem;
+    display: grid;
+    place-items: start center;
+    padding: clamp(.5rem, 2vw, 1.25rem);
     border-radius: 1rem;
-    background: #e4e9f1;
+    background: var(--color-bg-tertiary);
     color: #1d2736;
 }
 
 .scam-device .device-shell {
     display: grid;
     grid-template-rows: 2.4rem minmax(0, 1fr) 2.75rem;
-    width: min(100%, 375px);
-    aspect-ratio: 375 / 812;
+    width: min(100%, 340px);
+    height: 680px;
     margin: 0 auto;
     overflow: hidden;
-    border: 8px solid #171b22;
-    border-radius: 2.7rem;
+    border: 14px solid #111;
+    border-radius: 48px;
     background: #fff;
     box-shadow: 0 18px 38px rgba(15, 23, 42, .3), 0 0 0 2px #8995a3;
 }
@@ -156,6 +153,7 @@
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
+    overflow-wrap: anywhere;
     background: #fff;
     font-size: 1rem;
     line-height: 1.5;
@@ -184,8 +182,8 @@
 }
 
 .phone-notch {
-    width: 5.5rem;
-    height: 1.25rem;
+    width: 100px;
+    height: 26px;
     border-radius: 1rem;
     background: #171b22;
 }
@@ -1009,7 +1007,7 @@
 .scam-device input:focus-visible,
 .scam-device textarea:focus-visible,
 .phone-screen:focus-visible,
-.scam-guide summary:focus-visible,
+.phone-tools summary:focus-visible,
 .scam-choice:focus-visible,
 .scam-back:focus-visible,
 .scam-resources a:focus-visible {
@@ -1034,25 +1032,64 @@
     background: var(--color-bg-tertiary);
 }
 
+.scam-decision-list {
+    display: grid;
+    gap: .6rem;
+    margin-top: .75rem;
+}
+
+.scam-decision-list .scam-choice {
+    width: 100%;
+}
+
+.phone-tools {
+    padding: 1rem;
+    border-top: 1px solid #dce1e8;
+    background: #f7f9fc;
+    color: #1d2736;
+}
+
+.phone-tools h3,
+.phone-feedback h3 {
+    margin: 0 0 .5rem;
+    font-size: 1rem;
+}
+
+.phone-tools details {
+    margin-top: .75rem;
+    padding: .75rem;
+    border: 1px solid #c7d2df;
+    border-radius: .5rem;
+    background: #fff;
+}
+
+.phone-tools summary {
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.phone-tools details p {
+    margin-top: .5rem;
+}
+
 .scam-choice:disabled {
     cursor: default;
     opacity: .7;
 }
 
-.scam-feedback {
-    margin-top: 1.25rem;
-    padding: 1rem;
-    border-radius: .6rem;
-    background: var(--color-bg-tertiary);
-}
-
-.scam-feedback h3,
 .scam-results h3 {
     margin-bottom: .35rem;
 }
 
 .scam-results h3 {
     margin-top: 1.25rem;
+}
+
+.scam-results {
+    display: block;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    color: var(--color-text);
 }
 
 .scam-results #saveStatus {
@@ -1062,17 +1099,18 @@
 .scam-next {
     margin-top: 1rem;
     background: var(--color-primary);
-    color: #fff;
+    color: var(--color-on-primary);
 }
 
 .scam-next:hover {
-    background: var(--color-secondary);
-    color: #fff;
+    background: var(--color-primary-hover);
+    color: var(--color-on-primary);
 }
 
 .scam-progress {
+    flex: 0 0 auto;
     height: .55rem;
-    margin-top: 1.5rem;
+    margin-top: .75rem;
     overflow: hidden;
     border-radius: 1rem;
     background: var(--color-bg-tertiary);
@@ -1111,36 +1149,29 @@
     text-decoration: none;
 }
 
-.phone-dialog {
-    width: min(90vw, 25rem);
-    max-height: 90vh;
-    margin: auto;
-    padding: 1.5rem;
-    border: 1px solid var(--color-border);
-    border-radius: 1rem;
-    background: var(--color-bg-secondary);
-    color: var(--color-text);
-    box-shadow: var(--shadow-lg);
+.phone-prompt,
+.phone-feedback {
+    padding: 1.25rem;
+    color: #1d2736;
 }
 
-.phone-dialog::backdrop {
-    background: rgba(15, 23, 42, .65);
-}
-
-.phone-dialog h2 {
+.phone-prompt h2,
+.phone-feedback h2 {
     margin-bottom: .5rem;
     font-size: 1.25rem;
 }
 
-.phone-dialog-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
+.phone-feedback h3 {
+    margin-top: 1rem;
+}
+
+.phone-prompt-actions {
+    display: grid;
     gap: .75rem;
     margin-top: 1.25rem;
 }
 
-.phone-dialog-actions button {
+.phone-prompt-actions button {
     min-height: 2.75rem;
     padding: .5rem .9rem;
     border: 2px solid var(--color-primary);
@@ -1152,28 +1183,77 @@
     cursor: pointer;
 }
 
-.phone-dialog-actions button:focus-visible {
+.phone-prompt-actions button:focus-visible {
     outline: 3px solid #e8a000;
     outline-offset: 2px;
+}
+
+.scam-intro {
+    width: min(90vw, 36rem);
+    max-height: 90vh;
+    overflow-y: auto;
+    margin: auto;
+    padding: 1.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    background: var(--color-bg-secondary);
+    color: var(--color-text);
+    box-shadow: var(--shadow-lg);
+}
+
+.scam-intro::backdrop {
+    background: rgba(15, 23, 42, .65);
+}
+
+.scam-intro h2,
+.scam-intro p {
+    margin-bottom: .75rem;
 }
 
 @media (max-width: 800px) {
     .scam-play-layout {
         grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
     }
 
-    .scam-guide {
-        position: static;
+    .scam-device {
+        padding: .5rem;
+        order: -1;
+    }
+
+    .scam-timeline ol {
+        max-height: 15rem;
+    }
+}
+
+@media (max-width: 760px) {
+    .scam-device .device-shell {
+        width: min(100%, 300px);
+        height: 600px;
     }
 }
 
 @media (max-width: 560px) {
     .scam-game {
-        padding: 1rem;
+        padding: .5rem;
+        font-size: 1rem;
+    }
+
+    .scam-header {
+        margin-bottom: .5rem;
+    }
+
+    .scam-header .theme-toggle {
+        padding: .4rem .7rem;
+        font-size: .85rem;
+    }
+
+    .scam-card {
+        padding: .65rem;
     }
 
     .scam-device {
-        padding: .75rem;
+        padding: .35rem;
     }
 
     .mail-layout {

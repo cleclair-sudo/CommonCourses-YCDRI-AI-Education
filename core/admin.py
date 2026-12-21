@@ -6,11 +6,24 @@ from functools import wraps
 from flask import (Blueprint, abort, jsonify, redirect, render_template,
                    request, session, url_for)
 
+from core.store import DEFAULT_PRIMARY_COLOR, DEFAULT_SECONDARY_COLOR
+
 HEX = re.compile(r'^#[0-9a-fA-F]{6}$')
 
 # too many bad logins from one ip and they sit out for a bit
 MAX_FAILS = 5
 LOCKOUT_SECS = 60
+
+
+def color_luminance(color):
+    channels = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+              for c in channels]
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+
+def color_text(background):
+    return '#000000' if color_luminance(background) > 0.179 else '#ffffff'
 
 
 def make_admin(store, loader, all_courses):
@@ -198,14 +211,29 @@ def make_admin(store, loader, all_courses):
 
         theme = dict(cfg.get('theme', {}))
         t = data.get('theme', {})
+        if not isinstance(t, dict):
+            return jsonify({'error': 'theme must be an object'}), 400
         if t.get('default') in ('light', 'dark'):
             theme['default'] = t['default']
         if 'show_toggle' in t:
             theme['show_toggle'] = bool(t['show_toggle'])
+        for key in ('primary_color', 'secondary_color'):
+            if key in t:
+                color = t[key]
+                if not isinstance(color, str) or not HEX.fullmatch(color):
+                    return jsonify({'error': f'{key} should look like #800000'}), 400
+                theme[key] = color.lower()
+        primary = theme.get('primary_color', DEFAULT_PRIMARY_COLOR)
+        secondary = theme.get('secondary_color', DEFAULT_SECONDARY_COLOR)
+        if not all(isinstance(c, str) and HEX.fullmatch(c) for c in (primary, secondary)):
+            return jsonify({'error': 'Theme colors must be six-digit hex colors.'}), 400
+        light, dark = sorted((color_luminance(primary), color_luminance(secondary)), reverse=True)
+        if (light + 0.05) / (dark + 0.05) < 4.5:
+            return jsonify({'error': 'Choose primary and secondary colors with more contrast.'}), 400
         cfg['theme'] = theme
 
         store.save_config(cfg)
-        return jsonify({'ok': True})
+        return jsonify({'ok': True, 'text_color': color_text(secondary)})
 
     @bp.route('/api/account', methods=['PUT'])
     @need_login
