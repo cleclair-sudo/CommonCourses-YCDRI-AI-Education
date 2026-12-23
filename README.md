@@ -83,6 +83,14 @@ The platform uses an auto-discovery plugin system:
 
 Go to `http://localhost:5000/admin` and sign in with `admin` / `admin` (change it on the Account tab - the dashboard will nag you until you do). From there you can rename courses, drag them into a new order, pick colors/icons, hide courses, rename/reorder modules, edit the homepage text and theme, and hot-reload plugin course data. See [ADMIN.md](ADMIN.md).
 
+## Deploying
+
+Run `python app.py` locally as before, or use `docker compose up --build` and visit `http://localhost:5000`. The Docker image uses Railway's `PORT` when available and falls back to port `5000` for local use.
+
+To deploy on Railway, create a project from this GitHub repository and use the root `Dockerfile`. Add a persistent volume mounted at `/app/plugins`. The container startup script copies the shipped course plugins into that volume and keeps admin data and site settings there across redeployments.
+
+Change the default admin login from `admin` / `admin` before making the site public.
+
 ## Project Structure
 
 ```

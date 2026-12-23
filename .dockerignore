@@ -1,0 +1,11 @@
+.git
+.gitignore
+__pycache__/
+**/__pycache__/
+*.py[cod]
+python/
+flask_session/
+server.log
+data/
+plugins/config.json
+plugins/.persisted-data/

@@ -1,4 +1,5 @@
 /plugins/config.json
+plugins/.persisted-data/
 /data/
 __pycache__/
 *.pyc
