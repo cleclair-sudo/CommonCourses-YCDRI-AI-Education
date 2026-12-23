@@ -276,6 +276,18 @@
     color: #fff;
 }
 
+.footer-project {
+    padding: 1.5rem 0 2rem;
+    border-top: 1px solid #8e6e7c;
+    color: #f2e8ec;
+    font-size: 0.95rem;
+}
+
+.footer-project h2 {
+    margin-bottom: 0.5rem;
+    font-size: 1.15rem;
+}
+
 .ycdri-home a:focus-visible,
 .ycdri-home button:focus-visible {
     outline: 3px solid #e8a000;

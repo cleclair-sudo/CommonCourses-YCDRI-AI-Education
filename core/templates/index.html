@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}York County Digital Risk Initiative{% endblock %}
+{% block title %}AI: On Your Terms | York County Digital Risk Initiative{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
@@ -22,12 +22,12 @@
         </div>
     </header>
 
-    <section class="hero" aria-labelledby="projectTitle">
+    <section class="hero" aria-labelledby="heroTitle">
         <div class="home-width hero-content">
             <p class="hero-kicker">York County, Maine</p>
-            <h1 class="hero-title" id="projectTitle">Help for York County residents facing online risks</h1>
-            <p class="hero-subtitle" id="projectSubtitle">Accessible, barrier-free education and tools to help you stay safe online.</p>
-            <p class="hero-description" id="projectDescription">A collaboration between McArthur Library and the Maine Connectivity Authority, with learning opportunities throughout York County.</p>
+            <h1 class="hero-title" id="heroTitle">AI: On Your Terms</h1>
+            <p class="hero-subtitle">Accessible, barrier-free education and tools to help you stay safe online.</p>
+            <p class="hero-description">A collaboration between McArthur Library and the Maine Connectivity Authority, with learning opportunities throughout York County.</p>
         </div>
     </section>
 
@@ -61,6 +61,11 @@
         <div class="home-width footer-inner">
             <p>York County Digital Risk Initiative is a collaboration between McArthur Library and the Maine Connectivity Authority.</p>
             <a href="https://mcarthurlibrary.org/ycdri">About YCDRI</a>
+        </div>
+        <div class="home-width footer-project">
+            <h2 id="projectTitle">CommonCourses: Open Source Education with Plugin Support</h2>
+            <p id="projectSubtitle">Visit the Github page for more information.</p>
+            <p id="projectDescription">Developed by Corie LeClair | Southern Maine Technology Initiative &amp; McArthur Library, ME</p>
         </div>
     </footer>
 </main>
