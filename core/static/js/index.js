@@ -61,7 +61,7 @@ function buildCard(course) {
         <p class="course-description">${course.description}</p>
         <div class="course-meta">
             <span class="module-count">📚 ${course.modules_count} modules</span>
-            <span class="cta-arrow">→</span>
+            <span class="cta-arrow">Open course →</span>
         </div>
     `;
 

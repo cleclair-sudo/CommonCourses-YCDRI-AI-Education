@@ -1,24 +1,24 @@
 .ycdri-home {
-    --home-accent: #d386a4;
-    --home-rule: #850039;
-    --home-background: #18161a;
-    --home-panel: #201d22;
-    --home-border: #453b42;
-    --home-text: #f5f1f3;
-    --home-muted: #d1c9ce;
+    --home-accent: #f08aa8;
+    --home-rule: #860234;
+    --home-background: #17161a;
+    --home-panel: #29262d;
+    --home-border: #9c9099;
+    --home-text: #f8f6f7;
+    --home-muted: #e0dadd;
     min-height: 100vh;
-    border-top: 6px solid var(--home-rule);
     background: var(--home-background);
     color: var(--home-text);
+    font: 17px/1.65 'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif;
 }
 
 [data-theme="light"] .ycdri-home {
-    --home-accent: #850039;
-    --home-background: #fff;
+    --home-accent: #860234;
+    --home-background: #f5f2f3;
     --home-panel: #fff;
-    --home-border: #d8cbd1;
-    --home-text: #211b1f;
-    --home-muted: #51454b;
+    --home-border: #8d7e84;
+    --home-text: #222;
+    --home-muted: #494147;
 }
 
 .home-width {
@@ -27,6 +27,7 @@
 }
 
 .site-header {
+    background: var(--home-panel);
     border-bottom: 1px solid var(--home-border);
 }
 
@@ -45,7 +46,8 @@
 
 .site-brand {
     color: var(--home-text);
-    font: 700 1.3rem/1.2 Georgia, 'Times New Roman', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
 }
 
 .site-nav {
@@ -69,14 +71,17 @@
 }
 
 .home-theme-toggle {
+    background: var(--home-panel);
+    border-color: var(--home-border);
+    color: var(--home-text);
     white-space: nowrap;
 }
 
 .ycdri-home .hero {
     margin: 0;
-    padding: clamp(4rem, 9vw, 7rem) 0;
-    border-bottom: 1px solid var(--home-border);
-    text-align: left;
+    padding: clamp(3rem, 6vw, 5rem) 0;
+    background: var(--home-rule);
+    text-align: center;
 }
 
 .ycdri-home .hero-content {
@@ -92,18 +97,26 @@
     text-transform: uppercase;
 }
 
+.hero-kicker {
+    color: #fff;
+}
+
 .ycdri-home .hero-title {
     max-width: 900px;
-    margin: 0.7rem 0 1.4rem;
-    color: var(--home-text);
-    font: 700 clamp(2.5rem, 6vw, 4.5rem)/1.08 Georgia, 'Times New Roman', serif;
-    letter-spacing: -0.035em;
+    margin: 0.7rem auto 1.4rem;
+    background: none;
+    color: #fff;
+    -webkit-text-fill-color: currentColor;
+    font: 700 clamp(2.1rem, 5.5vw, 3.4rem)/1.2 'Segoe UI', system-ui, sans-serif;
+    letter-spacing: normal;
 }
 
 .ycdri-home .hero-subtitle,
 .ycdri-home .hero-description {
     max-width: 780px;
-    color: var(--home-muted);
+    margin-left: auto;
+    margin-right: auto;
+    color: #fff;
 }
 
 .ycdri-home .hero-subtitle {
@@ -132,7 +145,8 @@
 .section-heading h2,
 .community-card h2 {
     color: var(--home-text);
-    font: 700 clamp(1.6rem, 3vw, 2.1rem)/1.2 Georgia, 'Times New Roman', serif;
+    font-size: clamp(1.6rem, 3vw, 2.1rem);
+    line-height: 1.2;
 }
 
 .section-heading p,
@@ -153,13 +167,15 @@
 }
 
 .ycdri-home .course-card {
+    display: flex;
+    flex-direction: column;
     min-height: 100%;
-    padding: 1.6rem;
+    padding: 2rem;
     border: 1px solid var(--home-border);
     border-left: 4px solid var(--course-color, var(--home-accent));
-    border-radius: 0.25rem;
+    border-radius: 10px;
     background: var(--home-panel);
-    box-shadow: none;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
     color: var(--home-text);
     text-decoration: none;
 }
@@ -177,7 +193,7 @@
 
 .ycdri-home .course-card h3 {
     color: var(--home-text);
-    font-family: Georgia, 'Times New Roman', serif;
+    font-family: inherit;
 }
 
 .ycdri-home .course-subtitle-text,
@@ -187,11 +203,17 @@
 }
 
 .ycdri-home .course-meta {
+    margin-top: auto;
     border-color: var(--home-border);
 }
 
 .ycdri-home .cta-arrow {
-    color: var(--home-accent);
+    padding: 0.55rem 0.9rem;
+    border-radius: 6px;
+    background: var(--home-rule);
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 600;
 }
 
 .course-tip {
@@ -209,9 +231,11 @@
 }
 
 .community-card {
-    padding: 1.6rem;
+    padding: 2rem;
     border: 1px solid var(--home-border);
+    border-radius: 10px;
     background: var(--home-panel);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
 }
 
 .community-card h2 {
@@ -223,19 +247,33 @@
 }
 
 .community-card a {
+    display: inline-block;
+    padding: 0.7rem 1rem;
+    border-radius: 6px;
+    background: var(--home-rule);
+    color: #fff;
     font-weight: 700;
 }
 
+.community-card a:hover {
+    background: #640127;
+    color: #fff;
+}
+
 .site-footer {
-    border-top: 1px solid var(--home-border);
+    background: #2a0a17;
 }
 
 .footer-inner {
     min-height: 88px;
     justify-content: space-between;
     gap: 1.5rem;
-    color: var(--home-muted);
+    color: #f2e8ec;
     font-size: 0.95rem;
+}
+
+.site-footer a {
+    color: #fff;
 }
 
 .ycdri-home a:focus-visible,
