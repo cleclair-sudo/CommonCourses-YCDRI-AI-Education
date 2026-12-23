@@ -22,7 +22,7 @@ function applyConfig(config) {
         // Update page elements
         if (proj.title) {
             document.getElementById('projectTitle').textContent = proj.title;
-            document.title = `${proj.title} - Pick Your Path`;
+            document.title = `${proj.title} | York County Digital Risk Initiative`;
         }
         if (proj.subtitle) {
             document.getElementById('projectSubtitle').textContent = proj.subtitle;

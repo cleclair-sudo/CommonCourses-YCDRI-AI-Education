@@ -1,31 +1,68 @@
 {% extends "base.html" %}
 
-{% block title %}AI Adventure - Pick Your Path{% endblock %}
+{% block title %}York County Digital Risk Initiative{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
 {% endblock %}
 
 {% block content %}
-<main class="container">
-    {% if show_toggle %}
-    <button class="theme-toggle corner" id="themeToggle" type="button"></button>
-    {% endif %}
-    <div class="hero">
-        <div class="hero-content">
-            <h1 class="hero-title" id="projectTitle">AI Adventure</h1>
-            <p class="hero-subtitle" id="projectSubtitle">Three paths to explore artificial intelligence</p>
-            <p class="hero-description" id="projectDescription">Choose what interests you and dive in. You can explore all of them!</p>
+<main class="ycdri-home">
+    <header class="site-header">
+        <div class="home-width header-inner">
+            <a class="site-brand" href="https://ycdri.org/">York County Digital Risk Initiative</a>
+            <nav class="site-nav" aria-label="Main navigation">
+                <a href="#courses">Courses</a>
+                <a href="#programs">Programs</a>
+                <a href="#help">Getting help</a>
+                {% if show_toggle %}
+                <button class="theme-toggle home-theme-toggle" id="themeToggle" type="button"></button>
+                {% endif %}
+            </nav>
         </div>
-    </div>
+    </header>
 
-    <div class="courses-grid">
-        <div id="coursesContainer"></div>
-    </div>
+    <section class="hero" aria-labelledby="projectTitle">
+        <div class="home-width hero-content">
+            <p class="hero-kicker">York County, Maine</p>
+            <h1 class="hero-title" id="projectTitle">Help for York County residents facing online risks</h1>
+            <p class="hero-subtitle" id="projectSubtitle">Accessible, barrier-free education and tools to help you stay safe online.</p>
+            <p class="hero-description" id="projectDescription">A collaboration between McArthur Library and the Maine Connectivity Authority, with learning opportunities throughout York County.</p>
+        </div>
+    </section>
 
-    <div class="footer-info">
-        <p id="heroTip">💡 Pro tip: Start with what interests YOU most!</p>
-    </div>
+    <section class="home-section home-width" id="courses" aria-labelledby="coursesTitle">
+        <div class="section-heading">
+            <h2 id="coursesTitle">Online courses</h2>
+            <p>You will be asked for an access code.</p>
+        </div>
+        <div class="courses-grid">
+            <div id="coursesContainer"></div>
+        </div>
+        <p class="course-tip" id="heroTip">Explore at your own pace. You can return to this page any time.</p>
+    </section>
+
+    <section class="community-section home-width">
+        <article class="community-card" id="programs">
+            <p class="section-kicker">Learn together</p>
+            <h2>Programs and events</h2>
+            <p>Explore hands-on sessions and upcoming events from the York County Digital Risk Initiative.</p>
+            <a href="https://ycdri.org/#programs">See programs and upcoming dates <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="community-card" id="help">
+            <p class="section-kicker">Here to help</p>
+            <h2>Getting help</h2>
+            <p>Find information about transportation support, ride reimbursement, and one-on-one technology help.</p>
+            <a href="https://ycdri.org/#help">Find support <span aria-hidden="true">→</span></a>
+        </article>
+    </section>
+
+    <footer class="site-footer">
+        <div class="home-width footer-inner">
+            <p>York County Digital Risk Initiative is a collaboration between McArthur Library and the Maine Connectivity Authority.</p>
+            <a href="https://mcarthurlibrary.org/ycdri">About YCDRI</a>
+        </div>
+    </footer>
 </main>
 
 <script src="{{ url_for('static', filename='js/index.js') }}"></script>
