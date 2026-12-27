@@ -567,6 +567,12 @@ body {
     font-size: 1rem;
 }
 
+.sa-privacy-note {
+    margin: .5rem 0;
+    color: var(--color-text-secondary);
+    line-height: 1.5;
+}
+
 .sa-bar {
     height: 8px;
     background: var(--color-border);

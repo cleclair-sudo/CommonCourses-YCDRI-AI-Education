@@ -56,9 +56,10 @@ class DisablingAIPlugin(CoursePlugin):
                     'id': 'module_4',
                     'title': 'My AI-Free Plan',
                     'icon': '📝',
-                    'content': 'Answer 14 quick questions about the phone, computer and apps you use and what worries you most. You\'ll get a printable plan showing exactly where to turn AI off, how to avoid it where you can\'t, and where to get help.',
+                    'content': 'Answer nine optional questions about your devices, apps and preferences. Get a printable plan with steps for managing AI and finding help.',
                     'activity_type': 'self_assessment',
                     'plan_title': 'Your AI-Free Plan',
+                    'privacy_note': 'Your answers make a plan in this browser and are not included in saved course progress. You can skip any question.',
                     'questions': [
                         {'q': 'How do you feel about AI?', 'options': [
                             {'text': 'I want nothing to do with it', 'tags': ['lvl_strict']},
@@ -72,44 +73,34 @@ class DisablingAIPlugin(CoursePlugin):
                             {'text': '☎️ A flip phone or basic phone', 'tags': ['info_basic']},
                             {'text': 'I don\'t have a cell phone', 'tags': []},
                         ]},
-                        {'q': 'Which computers or tablets do you use?', 'multi': True, 'options': [
+                        {'q': 'Which computers, tablets or writing apps do you use? (pick all that apply)', 'multi': True, 'options': [
                             {'text': '🪟 Windows computer', 'tags': ['off_windows']},
                             {'text': '💻 Mac', 'tags': ['off_mac']},
                             {'text': '📲 iPad', 'tags': ['off_ipad']},
                             {'text': '🌐 Chromebook', 'tags': ['off_chromebook']},
+                            {'text': 'Microsoft Word, Excel or PowerPoint', 'tags': ['off_office']},
+                            {'text': 'Google Docs', 'tags': ['off_gdocs']},
                             {'text': 'None of these', 'tags': []},
                         ]},
-                        {'q': 'Which email do you use?', 'multi': True, 'options': [
+                        {'q': 'Which email or search tools do you use? (pick all that apply)', 'multi': True, 'options': [
                             {'text': 'Gmail', 'tags': ['off_gmail']},
                             {'text': 'Outlook, Hotmail or Live', 'tags': ['off_outlook']},
                             {'text': 'Yahoo or AOL', 'tags': ['off_yahoo']},
+                            {'text': 'Google Search', 'tags': ['off_google']},
+                            {'text': 'Microsoft Edge or Bing', 'tags': ['off_bing']},
+                            {'text': 'DuckDuckGo', 'tags': ['info_ddg']},
                             {'text': 'Something else / I\'m not sure', 'tags': ['help_family']},
-                            {'text': 'I don\'t use email', 'tags': []},
+                            {'text': 'I don\'t use these', 'tags': []},
                         ]},
-                        {'q': 'Which of these do you use?', 'multi': True, 'options': [
+                        {'q': 'Which other apps or devices do you use? (pick all that apply)', 'multi': True, 'options': [
                             {'text': 'Facebook or Messenger', 'tags': ['off_meta']},
                             {'text': 'Instagram', 'tags': ['off_meta']},
                             {'text': 'WhatsApp', 'tags': ['off_meta']},
                             {'text': 'YouTube', 'tags': ['off_youtube']},
+                            {'text': 'Amazon Echo (Alexa)', 'tags': ['off_alexa']},
+                            {'text': 'Google Nest or Home speaker', 'tags': ['off_nest']},
+                            {'text': 'A smart TV', 'tags': ['off_tv']},
                             {'text': 'None of these', 'tags': []},
-                        ]},
-                        {'q': 'How do you usually search the internet?', 'options': [
-                            {'text': 'Google (or Chrome)', 'tags': ['off_google']},
-                            {'text': 'Microsoft Edge or Bing', 'tags': ['off_bing']},
-                            {'text': 'DuckDuckGo', 'tags': ['info_ddg']},
-                            {'text': 'I\'m not sure', 'tags': ['off_google']},
-                            {'text': 'I don\'t search online', 'tags': []},
-                        ]},
-                        {'q': 'Do you have any of these at home?', 'multi': True, 'options': [
-                            {'text': '🔵 Amazon Echo (Alexa)', 'tags': ['off_alexa']},
-                            {'text': '🔴 Google Nest or Google Home speaker', 'tags': ['off_nest']},
-                            {'text': '📺 A smart TV (Samsung, LG, Roku, Fire TV...)', 'tags': ['off_tv']},
-                            {'text': 'None of these', 'tags': []},
-                        ]},
-                        {'q': 'Do you write letters or documents on the computer?', 'options': [
-                            {'text': 'Yes, in Microsoft Word', 'tags': ['off_office']},
-                            {'text': 'Yes, in Google Docs', 'tags': ['off_gdocs']},
-                            {'text': 'Not really', 'tags': []},
                         ]},
                         {'q': 'What worries you most about AI?', 'multi': True, 'options': [
                             {'text': '🔒 My private info being collected', 'tags': ['worry_privacy']},
@@ -136,18 +127,6 @@ class DisablingAIPlugin(CoursePlugin):
                             {'text': 'Calling a support line', 'tags': ['help_phone']},
                             {'text': 'Written steps I can follow', 'tags': ['help_print']},
                             {'text': 'A family member or friend', 'tags': ['help_family']},
-                        ]},
-                        {'q': 'Survey Question: How helpful was this survey for you?', 'options': [
-                            {'text': 'Very helpful', 'tags': ['survey_very_helpful']},
-                            {'text': 'Somewhat helpful', 'tags': ['survey_somewhat_helpful']},
-                            {'text': 'Not very helpful', 'tags': ['survey_not_very_helpful']},
-                            {'text': 'Not at all helpful', 'tags': ['survey_not_at_all_helpful']},
-                        ]},
-                        {'q': 'Survey Question: How would you rank your presenter? 1 being the best, 4 being the worst', 'options': [
-                            {'text': '1 - Best', 'tags': ['survey_rank_1']},
-                            {'text': '2', 'tags': ['survey_rank_2']},
-                            {'text': '3', 'tags': ['survey_rank_3']},
-                            {'text': '4 - Worst', 'tags': ['survey_rank_4']},
                         ]},
                     ],
                     'sections': [

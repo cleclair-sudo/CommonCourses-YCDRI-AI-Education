@@ -193,7 +193,6 @@ function renderSite() {
     f.title.value = p.title || '';
     f.subtitle.value = p.subtitle || '';
     f.description.value = p.description || '';
-    f.hero_tip.value = p.hero_tip || '';
     f.theme_default.value = t.default || 'light';
     f.show_toggle.checked = t.show_toggle !== false;
     f.primary_color.value = t.primary_color || '#800000';
@@ -208,7 +207,6 @@ async function saveSite(e) {
             title: f.title.value,
             subtitle: f.subtitle.value,
             description: f.description.value,
-            hero_tip: f.hero_tip.value,
         },
         theme: {
             default: f.theme_default.value,

@@ -150,8 +150,7 @@
 }
 
 .section-heading p,
-.community-card > p:not(.section-kicker),
-.course-tip {
+.community-card > p:not(.section-kicker) {
     color: var(--home-muted);
 }
 
@@ -214,13 +213,6 @@
     color: #fff;
     font-size: 0.95rem;
     font-weight: 600;
-}
-
-.course-tip {
-    margin-top: 1.5rem;
-    padding: 1rem 1.2rem;
-    border-left: 3px solid var(--home-accent);
-    background: var(--home-panel);
 }
 
 .community-section {

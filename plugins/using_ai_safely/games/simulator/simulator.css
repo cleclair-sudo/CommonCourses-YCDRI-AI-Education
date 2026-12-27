@@ -146,33 +146,9 @@
     background: #205a36;
     color: #fff;
     border: 1px solid #17462a;
+    font-size: 1.1rem;
+    line-height: 1.6;
     white-space: pre-line;
-}
-
-.flyer-example {
-    max-width: 320px;
-    margin: .75rem 0 0;
-    overflow: hidden;
-    border: 1px solid var(--color-border);
-    border-radius: .5rem;
-    background: var(--color-bg);
-}
-
-.flyer-example img,
-.flyer-example video {
-    display: block;
-    width: 100%;
-    height: auto;
-}
-
-.flyer-example figcaption {
-    display: grid;
-    gap: .15rem;
-    padding: .75rem;
-}
-
-.flyer-example small {
-    color: var(--color-text-secondary);
 }
 
 .tasks-heading {
@@ -327,7 +303,7 @@
 .resource-note {
     color: var(--color-text-secondary);
     margin: .5rem 0 0;
-    font-size: .85rem;
+    font-size: 1rem;
     line-height: 1.5;
 }
 

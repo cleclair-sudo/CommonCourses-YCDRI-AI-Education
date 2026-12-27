@@ -254,6 +254,7 @@ class CourseExperience {
         box.innerHTML = `
             <p class="sa-progress">Question ${i + 1} of ${m.questions.length}${q.multi ? ' - pick all that apply' : ''}</p>
             <div class="sa-bar"><div style="width: ${(i / m.questions.length) * 100}%"></div></div>
+            ${i === 0 && m.privacy_note ? `<p class="sa-privacy-note">${m.privacy_note}</p>` : ''}
         `;
 
         q.options.forEach((o, j) => {
@@ -284,6 +285,14 @@ class CourseExperience {
             back.addEventListener('click', () => this.askQ(i - 1));
             nav.appendChild(back);
         }
+        const skip = document.createElement('button');
+        skip.className = 'btn btn-secondary';
+        skip.textContent = 'Skip this question';
+        skip.addEventListener('click', () => {
+            this.answers[i] = [];
+            this.nextQ(i);
+        });
+        nav.appendChild(skip);
         const next = document.createElement('button');
         if (q.multi) {
             next.className = 'btn btn-primary';

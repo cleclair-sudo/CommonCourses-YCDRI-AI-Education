@@ -339,9 +339,13 @@ const SCENES = [
     }
 ];
 
-// first quiz option is the right one (they get shuffled)
-// points lost for tapping a decoy or missing a quiz question
-const OOPS = 25;
+const QUICK_SCENE_APPS = [
+    'Google Search',
+    'Gmail',
+    'iPhone Lock Screen',
+    'Facebook',
+    'Patient Portal'
+];
 
 const QUIZ = {
     'Google Search': { q: 'What\'s the quickest way to get plain Google results without the AI summary?',
@@ -391,8 +395,11 @@ const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).
 class Hunt {
     constructor() {
         this.$ = id => document.getElementById(id);
-        this.$('goBtn').onclick = e => this.start(e.detail === 0);
-        this.$('againBtn').onclick = e => this.start(e.detail === 0);
+        this.mode = 'quick';
+        this.scenes = SCENES;
+        this.$('goBtn').onclick = e => this.start(e.detail === 0, 'quick');
+        this.$('goAllBtn').onclick = e => this.start(e.detail === 0, 'all');
+        this.$('againBtn').onclick = e => this.start(e.detail === 0, this.mode);
         this.$('giveBtn').onclick = e => this.giveUp(e.detail === 0);
         this.$('nextBtn').onclick = e => this.stage === 'found' && this.hasQuiz
             ? this.quiz(e.detail === 0) : this.next(e.detail === 0);
@@ -407,7 +414,11 @@ class Hunt {
         this.$('quiz').addEventListener('click', e => this.answer(e));
     }
 
-    start(focus) {
+    start(focus, mode) {
+        this.mode = mode;
+        this.scenes = mode === 'quick'
+            ? QUICK_SCENE_APPS.map(app => SCENES.find(scene => scene.app === app))
+            : SCENES;
         this.n = 0;
         this.pts = 0;
         this.found = 0;   // found on their own
@@ -420,15 +431,14 @@ class Hunt {
     }
 
     load(focus) {
-        const s = this.sc = SCENES[this.n];
+        const s = this.sc = this.scenes[this.n];
         this.got = new Set();
         this.foundOnScreen = 0;
-        this.wrong = 0;
         this.gaveUp = false;
         this.stage = 'hunt';
         this.ais = Object.keys(s.spots).filter(k => s.spots[k].ai);
         this.total += this.ais.length;
-        this.$('sceneNum').textContent = `Screen ${this.n + 1} of ${SCENES.length}: ${s.app}${s.hard ? ' - Expert' : ''}`;
+        this.$('sceneNum').textContent = `Screen ${this.n + 1} of ${this.scenes.length}: ${s.app}${s.hard ? ' - Expert' : ''}`;
         this.$('sceneTask').textContent = s.hard
             ? `Expert screen! No sparkles here - the AI hides behind friendly names. Find the ${this.ais.length} hidden AI features.`
             : `Find the ${this.ais.length} hidden AI features. Tap anything you think is AI.`;
@@ -483,11 +493,6 @@ class Hunt {
         setTimeout(() => p.remove(), 1000);
     }
 
-    // lose points for a wrong tap, but never go below 0
-    ouch() {
-        this.pts = Math.max(0, this.pts - OOPS);
-    }
-
     mark(id, missed) {
         const el = this.$('page').querySelector(`[data-id="${id}"]`);
         if (el) el.classList.add(missed ? 'missed' : 'found');
@@ -502,11 +507,7 @@ class Hunt {
         if (!sp) return;
 
         if (!sp.ai) {
-            this.wrong++;
-            this.ouch();
-            this.pop(e, `-${OOPS}`, true);
-            this.dots();
-            this.say(`<b>-${OOPS}</b> ${sp.text}`, false);
+            this.say(`<b>Not AI.</b> ${sp.text}`, false);
             return;
         }
         if (this.got.has(id)) return;
@@ -534,15 +535,15 @@ class Hunt {
     }
 
     done(focus) {
-        // 3 stars = found everything with at most 1 wrong tap
-        const st = this.gaveUp ? 1 : this.wrong <= 1 ? 3 : 2;
+        // Full self-discovery earns 3 stars; showing the remaining answers earns 1.
+        const st = this.gaveUp ? 1 : 3;
         this.stars.push(st);
         this.hasQuiz = !!QUIZ[this.sc.app] && Math.random() < 0.3;
         this.stage = this.hasQuiz ? 'found' : 'ready';
         this.$('sceneTask').innerHTML = `${this.gaveUp ? 'Screen done!' : 'You found them all!'} <span class="hd-stars">${'⭐'.repeat(st)}${'☆'.repeat(3 - st)}</span>`;
         this.$('giveBtn').hidden = true;
         this.$('nextBtn').hidden = false;
-        const nextLabel = this.n < SCENES.length - 1 ? 'Next screen →' : 'See my results →';
+        const nextLabel = this.n < this.scenes.length - 1 ? 'Next screen →' : 'See my results →';
         this.$('nextBtn').textContent = this.hasQuiz ? '🧠 Pop quiz →' : nextLabel;
         this.$('page').querySelectorAll('[data-id]').forEach(target => { target.tabIndex = -1; });
         if (focus) this.$('nextBtn').focus();
@@ -572,21 +573,21 @@ class Hunt {
             if (o.dataset.ok === 'true') o.classList.add('right');
         });
         if (ok) { this.pts += 50; this.pop(e, '+50'); }
-        else { b.classList.add('wrong'); this.ouch(); this.pop(e, `-${OOPS}`, true); }
+        else b.classList.add('wrong');
         this.dots();
         const w = this.$('why');
         w.hidden = false;
-        w.innerHTML = `<b>${ok ? 'Right! +50' : `Not quite. -${OOPS}`}</b> ${QUIZ[this.sc.app].why}`;
+        w.innerHTML = `<b>${ok ? 'Right! +50' : 'Not quite.'}</b> ${QUIZ[this.sc.app].why}`;
         this.$('nextBtn').hidden = false;
-        this.$('nextBtn').textContent = this.n < SCENES.length - 1 ? 'Next screen →' : 'See my results →';
+        this.$('nextBtn').textContent = this.n < this.scenes.length - 1 ? 'Next screen →' : 'See my results →';
         if (e.detail === 0) this.$('nextBtn').focus();
     }
 
     next(focus) {
         this.n++;
-        if (this.n < SCENES.length) return this.load(focus);
+        if (this.n < this.scenes.length) return this.load(focus);
 
-        const got = this.stars.reduce((a, b) => a + b, 0), max = SCENES.length * 3;
+        const got = this.stars.reduce((a, b) => a + b, 0), max = this.scenes.length * 3;
         const [, rank, blurb] = RANKS.find(r => got / max >= r[0]);
         this.$('hunt').hidden = true;
         this.$('finish').hidden = false;
@@ -594,7 +595,7 @@ class Hunt {
         this.$('score').textContent = `${this.pts} points · ${got} of ${max} stars`;
         this.$('blurb').textContent = `You spotted ${this.found} of ${this.total} hidden AI features on your own. ${blurb}`;
         if (focus) this.$('rank').focus();
-        this.$('sheet').innerHTML = SCENES.map((s, i) =>
+        this.$('sheet').innerHTML = this.scenes.map((s, i) =>
             `<div class="hd-sheet-app"><h3>${s.app} <span class="hd-stars">${this.stars[i]} of 3 stars</span></h3>${Object.values(s.spots).filter(x => x.ai)
                 .map(x => `<p><b>${x.name}:</b> ${x.off}</p>`).join('')}</div>`).join('');
         if (typeof saveProgress === 'function') {

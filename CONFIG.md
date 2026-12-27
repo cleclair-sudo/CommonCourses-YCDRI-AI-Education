@@ -11,8 +11,7 @@ Copy `plugins/config.example.json` to `plugins/config.json`, then edit the copy:
   "project": {
     "title": "AI Adventure",
     "subtitle": "Three paths to explore artificial intelligence",
-    "description": "Choose what interests you and dive in. You can explore all of them!",
-    "hero_tip": "💡 Pro tip: Start with what interests YOU most!"
+    "description": "Choose what interests you and dive in. You can explore all of them!"
   },
   "theme": {
     "default": "light",
@@ -34,7 +33,7 @@ Changes take effect immediately after restarting the server.
 
 ### Project Settings (`config.project`)
 
-These settings control what users see on the homepage:
+These settings control the project information shown in the homepage footer:
 
 #### `title` (string)
 The main title/name of your platform.
@@ -50,11 +49,6 @@ A short tagline describing what your platform offers.
 A longer description shown below the subtitle, explaining what users can do.
 - **Default:** `"Choose what interests you and dive in. You can explore all of them!"`
 - **Example:** `"Learn at your own pace with interactive lessons and real-world projects"`
-
-#### `hero_tip` (string)
-A helpful tip shown at the bottom of the homepage.
-- **Default:** `"💡 Pro tip: Start with what interests YOU most!"`
-- **Example:** `"💡 Tip: Complete courses in any order to earn achievements!"`
 
 ### Theme Settings (`config.theme`)
 
@@ -91,8 +85,7 @@ Who maintains this platform.
   "project": {
     "title": "Lincoln High Computer Science",
     "subtitle": "Learn AI & Programming",
-    "description": "Complete our interactive courses to master modern computer science concepts.",
-    "hero_tip": "🎓 Pro tip: Teachers can track your progress on the dashboard!"
+    "description": "Complete our interactive courses to master modern computer science concepts."
   },
   "app": {
     "name": "Lincoln High Learning Platform",
@@ -109,8 +102,7 @@ Who maintains this platform.
   "project": {
     "title": "TechCorp Academy",
     "subtitle": "Internal Training Platform",
-    "description": "Required courses for all employees. Complete training to earn certifications.",
-    "hero_tip": "⚡ Remember: Completion is required for annual reviews!"
+    "description": "Required courses for all employees. Complete training to earn certifications."
   },
   "app": {
     "name": "TechCorp Employee Academy",
@@ -127,8 +119,7 @@ Who maintains this platform.
   "project": {
     "title": "Code for Good",
     "subtitle": "Free Tech Education for Everyone",
-    "description": "Learn programming, AI, and digital skills completely free. Join our community!",
-    "hero_tip": "🚀 All courses are free and open to everyone!"
+    "description": "Learn programming, AI, and digital skills completely free. Join our community!"
   },
   "app": {
     "name": "Code for Good Platform",
@@ -159,8 +150,7 @@ Returns:
   "project": {
     "title": "AI Adventure",
     "subtitle": "Three paths to explore artificial intelligence",
-    "description": "Choose what interests you and dive in. You can explore all of them!",
-    "hero_tip": "💡 Pro tip: Start with what interests YOU most!"
+    "description": "Choose what interests you and dive in. You can explore all of them!"
   },
   "app": {
     "name": "Interactive Education Platform",

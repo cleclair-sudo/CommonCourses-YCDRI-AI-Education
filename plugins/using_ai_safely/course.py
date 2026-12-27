@@ -32,19 +32,15 @@ class UsingAISafelyPlugin(CoursePlugin):
                 {
                     'id': 'module_1',
                     'title': 'AI Resource Usage Simulator',
-                    'subtitle': 'See what happens when you use AI for different tasks',
-                    'content': 'Every AI task uses computing resources. Choose tasks to explore published examples of energy and resource use.',
+                    'subtitle': 'Explore example estimates of AI resource use through everyday choices',
+                    'content': 'Choose whether an AI helper would be useful for a few everyday tasks, then see illustrative resource estimates.',
                     'activity_type': 'resource_simulator',
                     'game_url': '/game/ai-usage',
                     'button_text': 'Start Simulator',
                     'tasks': [
                         {'id': 'task_1', 'icon': '📧'},
-                        {'id': 'task_2', 'icon': '🖼️'},
-                        {'id': 'task_3', 'icon': '❓'},
-                        {'id': 'task_4', 'icon': '🤔'},
-                        {'id': 'task_5', 'icon': '🎬'},
-                        {'id': 'task_6', 'icon': '🌐'},
-                        {'id': 'task_7', 'icon': '🎥'}
+                        {'id': 'task_2', 'icon': '📖'},
+                        {'id': 'task_3', 'icon': '🌧️'}
                     ],
                     'summary': 'AI resource use varies by task, model and location. Consider when AI is useful and what other options you have.'
                 },
@@ -77,9 +73,9 @@ class UsingAISafelyPlugin(CoursePlugin):
                     'id': 'module_3',
                     'title': 'AI Self-Assessment',
                     'icon': '📝',
-                    'content': '12 quick questions. Get your own plan for using AI, where to turn it off, and how.',
+                    'content': 'Answer seven optional questions to get a personal plan for using AI safely and managing features.',
                     'activity_type': 'self_assessment',
-                    # each answer adds "tags" - the tags pick which advice shows up in the plan at the end
+                    'privacy_note': 'Your answers make a plan in this browser and are not included in saved course progress. You can skip any question.',
                     'questions': [
                         {'q': 'How often do you use AI tools like ChatGPT, Copilot, Siri or Alexa?', 'options': [
                             {'text': 'Never', 'tags': ['lvl_new']},
@@ -104,42 +100,21 @@ class UsingAISafelyPlugin(CoursePlugin):
                             {'text': '📖 Explaining things I don\'t understand', 'tags': ['use_learn']},
                             {'text': '🍲 Recipes, trips, lists and planning', 'tags': ['use_plan']},
                             {'text': '🖼️ Fixing up old photos', 'tags': ['use_photos']},
-                            {'text': '🩺 Health questions', 'tags': ['avoid_health']},
-                            {'text': '💵 Money, bills or taxes', 'tags': ['avoid_money']},
                             {'text': 'Nothing - I\'d rather not use AI', 'tags': ['use_none']}]},
-                        {'q': 'Have you ever asked AI (or would you) about symptoms or medications?', 'options': [
-                            {'text': 'Yes, often', 'tags': ['avoid_health']},
-                            {'text': 'Once or twice', 'tags': ['avoid_health']},
-                            {'text': 'No', 'tags': []}]},
-                        {'q': 'Would you let AI help you with banking, investments or taxes?', 'options': [
-                            {'text': 'Yes', 'tags': ['avoid_money']},
-                            {'text': 'Maybe', 'tags': ['avoid_money']},
-                            {'text': 'No', 'tags': []}]},
                         {'q': 'When AI gives you an answer, do you check it somewhere else?', 'options': [
                             {'text': 'Always', 'tags': ['safe_good_check']},
                             {'text': 'Sometimes', 'tags': ['safe_verify']},
                             {'text': 'Never - it sounds right', 'tags': ['safe_verify']},
                             {'text': 'I don\'t use AI', 'tags': []}]},
-                        {'q': 'Have you typed personal details into a chatbot? (Social Security or Medicare number, bank info, address, medical records)', 'options': [
-                            {'text': 'Yes', 'tags': ['safe_private']},
-                            {'text': 'Not sure', 'tags': ['safe_private']},
-                            {'text': 'No', 'tags': []}]},
-                        {'q': 'Have you gotten a call or message that sounded like a family member asking for money - or do you worry about it?', 'options': [
-                            {'text': 'Yes, it happened to me', 'tags': ['safe_voice']},
-                            {'text': 'I worry about it', 'tags': ['safe_voice']},
-                            {'text': 'No', 'tags': []}]},
-                        {'q': 'How sure are you that you can spot a fake AI photo, video or news story?', 'options': [
-                            {'text': 'Very sure', 'tags': []},
-                            {'text': 'Somewhat sure', 'tags': ['safe_fakes']},
-                            {'text': 'Not sure at all', 'tags': ['safe_fakes']}]},
-                        {'q': 'Do AI features pop up that you never asked for? ("Ask Meta AI", AI summaries, Copilot)', 'options': [
-                            {'text': 'Yes, and it bugs me', 'tags': ['off_general']},
-                            {'text': 'Yes, but I don\'t mind', 'tags': []},
-                            {'text': 'I haven\'t noticed', 'tags': ['off_general']}]},
-                        {'q': 'How do you feel about companies using your chats to train their AI?', 'options': [
-                            {'text': 'I don\'t want that', 'tags': ['off_training']},
-                            {'text': 'I\'m not sure', 'tags': ['off_training']},
-                            {'text': 'I don\'t mind', 'tags': []}]}
+                        {'q': 'Which topics would you prefer not to rely on AI for? (pick all that apply)', 'multi': True, 'options': [
+                            {'text': 'Health advice or medication questions', 'tags': ['avoid_health']},
+                            {'text': 'Banking, investments or taxes', 'tags': ['avoid_money']},
+                            {'text': 'Private details like passwords or account numbers', 'tags': ['safe_private']}]},
+                        {'q': 'What else would you like tips about? (pick all that apply)', 'multi': True, 'options': [
+                            {'text': 'Scams using a familiar voice', 'tags': ['safe_voice']},
+                            {'text': 'Fake photos, videos or news', 'tags': ['safe_fakes']},
+                            {'text': 'AI features that appear when I did not ask for them', 'tags': ['off_general']},
+                            {'text': 'Whether my chats are used to train AI', 'tags': ['off_training']}]}
                     ],
                     'sections': [
                         {'id': 'use', 'title': '✅ Good ways for you to use AI'},

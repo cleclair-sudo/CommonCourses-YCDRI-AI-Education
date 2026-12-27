@@ -29,9 +29,6 @@ function applyConfig(config) {
         if (proj.description) {
             document.getElementById('projectDescription').textContent = proj.description;
         }
-        if (proj.hero_tip) {
-            document.getElementById('heroTip').textContent = proj.hero_tip;
-        }
     }
 }
 

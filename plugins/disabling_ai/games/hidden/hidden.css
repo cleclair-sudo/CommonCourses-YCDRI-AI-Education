@@ -1,5 +1,7 @@
 /* Spot the Hidden AI - layout/instructions box come from phone.css */
 
+.hidden-ai-page .ph-guide { position: static; }
+
 .hd-count { font-size: 20px; margin: 4px 0 12px; }
 
 .hd-fb {

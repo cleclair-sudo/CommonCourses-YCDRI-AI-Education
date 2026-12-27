@@ -1,63 +1,24 @@
-const WATER_PER_WH = 1.15;
-const IMAGE_ENERGY = 2.907;
-const TRANSCRIPTION_ENERGY = 3.8;
-const VIDEO_ENERGY = 25;
-const BOTTLE_ML = 500;
-const AA_BATTERY_WH = 3.75;
-const CARBON_PER_MILE = 400;
-
 const BENCHMARKS = {
     text: {
         water: 0.26, energy: 0.24, carbon: 0.03
-    },
-    image: {
-        water: IMAGE_ENERGY * WATER_PER_WH, energy: IMAGE_ENERGY, carbon: null
-    },
-    transcription: {
-        water: TRANSCRIPTION_ENERGY * WATER_PER_WH, energy: TRANSCRIPTION_ENERGY, carbon: 1.7
-    },
-    video: {
-        water: VIDEO_ENERGY * WATER_PER_WH, energy: VIDEO_ENERGY, carbon: 12
     }
 };
 
 const TASKS = [
     {
-        id: 'task_1', benchmark: 'text', name: 'Email a client about a meeting', other: 'Write it yourself',
-        prompt: 'Draft a short email to a client to schedule a meeting.',
-        reply: 'Example draft: Hi, are you available to meet next week? Let me know what works for you. Thanks!'
+        id: 'task_1', benchmark: 'text', name: 'Write a friendly invitation', other: 'Write it yourself',
+        prompt: 'Draft a short, friendly note inviting a neighbor to have tea.',
+        reply: 'Example draft: Would you like to come over for tea sometime this week? Let me know what day works for you!'
     },
     {
-        id: 'task_2', benchmark: 'image', name: 'Make a flyer for a company event', other: 'Make it yourself',
-        prompt: 'Create a flyer for our company community garden event.',
-        reply: 'Here is a sample flyer made ahead of time for this activity. No image was generated during your turn.',
-        example: 'flyerExample'
+        id: 'task_2', benchmark: 'text', name: 'Explain a word', other: 'Look it up or ask someone',
+        prompt: 'Explain the word "reservation" in simple language.',
+        reply: 'Example answer: A reservation is an arrangement to save a place or time for you, such as a table at a restaurant.'
     },
     {
-        id: 'task_3', benchmark: 'text', name: 'Look up a meeting term', other: 'Look it up yourself',
-        prompt: 'What does "agenda" mean in a meeting?',
-        reply: 'Example answer: An agenda is a list of topics to discuss during a meeting.'
-    },
-    {
-        id: 'task_4', benchmark: 'text', name: 'Explain workplace phishing risks', other: 'Use other sources',
-        prompt: 'Explain phishing risks to coworkers and suggest ways to spot suspicious emails.',
-        reply: 'Example answer: Phishing emails try to trick people into sharing information or opening harmful links. Check the sender, be wary of urgent requests and verify unusual requests another way.'
-    },
-    {
-        id: 'task_5', benchmark: 'transcription', name: 'Transcribe a 10-minute meeting recording', other: 'Transcribe it yourself',
-        prompt: 'Transcribe this meeting recording.',
-        reply: 'Example transcript: "We will follow up with the client next week." No recording was uploaded or transcribed here.'
-    },
-    {
-        id: 'task_6', benchmark: 'text', name: 'Translate a work document', other: 'Use another option',
-        prompt: 'Translate this work document into Spanish.',
-        reply: 'Example translation: "Good morning" becomes "Buenos días." No document was uploaded here.'
-    },
-    {
-        id: 'task_7', benchmark: 'video', name: 'Create a video ad for Facebook', other: 'Make it yourself',
-        prompt: 'Create a 6-second video ad for our company community garden event to post on Facebook.',
-        reply: 'Here is a sample using stock footage. No video was generated in this activity.',
-        example: 'videoExample'
+        id: 'task_3', benchmark: 'text', name: 'Plan a rainy-day activity', other: 'Use your own ideas',
+        prompt: 'Suggest three low-cost indoor activities for a rainy afternoon.',
+        reply: 'Example answer: Try a puzzle, listen to a favorite album, or call a friend. Choose what sounds enjoyable to you.'
     }
 ];
 
@@ -112,7 +73,7 @@ class ResourceSimulator {
             waterKnown: 0, carbonKnown: 0, waterMissing: 0, carbonMissing: 0
         };
         this.chat.innerHTML = '';
-        this.addMessage('Your boss has given you a list of tasks. Choose whether to use AI or handle each one another way.');
+        this.addMessage('Choose whether an AI helper or another method would suit each task.');
         this.drawTasks();
     }
 
@@ -161,7 +122,7 @@ class ResourceSimulator {
         if (choice === 'other') {
             this.done.set(task.id, choice);
             this.addMessage(`${task.name}: ${task.other}.`, 'user');
-            this.addMessage('No AI usage added for this choice.');
+            this.addMessage('No AI estimate is calculated for this choice. Other methods still use resources.');
             this.drawTasks();
             this.checkFinished();
             if (keyboard) this.focusNext();
@@ -244,10 +205,10 @@ class ResourceSimulator {
             this.typeMessage([{ text: task.reply }], 'assistant', () => {
                 this.addToTotals(added);
                 const parts = [
-                    { text: 'Simulated resources used:', bold: true },
+                    { text: 'Estimated AI resources for this example:', bold: true },
                     { text: `\n${this.formatResources(added)}\n\n` },
-                    { text: 'Sum of examples so far:', bold: true },
-                    { text: `\n${this.formatTotals()}` }
+                    { text: 'Total for selected AI examples:', bold: true },
+                    { text: `\n${this.formatTotals()}\n\nOther methods also use resources.` }
                 ];
                 this.typeMessage(parts, 'resource', () => {
                     this.running = false;
@@ -327,43 +288,20 @@ class ResourceSimulator {
     }
 
     formatResources(resources) {
-        const water = resources.water === null ? 'not available' : this.formatWater(resources.water);
-        const carbon = resources.carbon === null ? 'not available' : this.formatCarbon(resources.carbon);
-        return `Water: ${water}\nEnergy: ${this.formatEnergy(resources.energy)}\nCarbon: ${carbon}`;
+        const water = resources.water === null ? 'not available' : `~${resources.water.toFixed(2)} mL`;
+        const carbon = resources.carbon === null ? 'not available' : `~${resources.carbon.toFixed(2)} g CO₂e`;
+        return `Energy: ~${resources.energy.toFixed(2)} Wh\nWater: ${water}\nCarbon: ${carbon}`;
     }
 
     formatTotals() {
         const totals = this.totals;
         const water = totals.waterKnown
-            ? this.formatWater(totals.water) + (totals.waterMissing ? ' (partial)' : '')
+            ? `~${totals.water.toFixed(2)} mL` + (totals.waterMissing ? ' (partial)' : '')
             : 'not available';
         const carbon = totals.carbonKnown
-            ? this.formatCarbon(totals.carbon) + (totals.carbonMissing ? ' (partial)' : '')
+            ? `~${totals.carbon.toFixed(2)} g CO₂e` + (totals.carbonMissing ? ' (partial)' : '')
             : 'not available';
-        return `Water: ${water}\nEnergy: ${this.formatEnergy(totals.energy)}\nCarbon: ${carbon}`;
-    }
-
-    formatWater(water) {
-        const percent = this.formatPercent(water / BOTTLE_ML);
-        return `~${+water.toFixed(2)} mL (~${percent}% of a standard water bottle)`;
-    }
-
-    formatEnergy(energy) {
-        const percent = this.formatPercent(energy / AA_BATTERY_WH);
-        return `~${+energy.toFixed(2)} Wh (~${percent}% of an AA battery's energy)`;
-    }
-
-    formatCarbon(carbon) {
-        const inches = carbon / CARBON_PER_MILE * 63360;
-        const distance = inches < 12
-            ? `${+inches.toFixed(1)} inches`
-            : `${+(inches / 12).toFixed(1)} feet`;
-        return `~${+carbon.toFixed(2)} g CO₂e (similar to tailpipe CO₂ from driving ~${distance})`;
-    }
-
-    formatPercent(fraction) {
-        const percent = fraction * 100;
-        return percent < 1 ? +percent.toFixed(2) : +percent.toFixed(1);
+        return `Energy: ~${totals.energy.toFixed(2)} Wh\nWater: ${water}\nCarbon: ${carbon}`;
     }
 
     addMessage(text, sender = 'assistant', typing = false) {
@@ -389,7 +327,9 @@ class ResourceSimulator {
             const name = document.createElement('strong');
             const choice = document.createElement('p');
             name.textContent = task.name;
-            choice.textContent = usedAI ? 'Used AI' : `${task.other} (no AI usage added)`;
+            choice.textContent = usedAI
+                ? 'Used AI'
+                : `${task.other}. AI estimates not calculated; other methods still use resources.`;
             item.append(name, choice);
             if (usedAI) {
                 const resources = document.createElement('p');
@@ -401,7 +341,7 @@ class ResourceSimulator {
         });
         this.summaryTotals.textContent = aiCount
             ? this.formatTotals()
-            : 'Water: 0 mL\nEnergy: 0 Wh\nCarbon: 0 g CO₂e';
+            : 'No AI estimates to show. The other methods still use resources.';
         this.messageStatus.textContent = 'All tasks are done.';
         this.viewSummaryButton.hidden = false;
         this.summary.showModal();

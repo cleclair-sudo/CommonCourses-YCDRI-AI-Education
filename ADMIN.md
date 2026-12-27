@@ -24,7 +24,7 @@ Forgot the password? Stop the server, delete `data/admin.json`, start it again. 
 Blank fields fall back to whatever the plugin's `course.py` says. Everything is stored as a layer *on top of* the plugin in `data/overrides.json`, so pulling a plugin update won't wipe your changes.
 
 ### Site tab
-Homepage title, subtitle, description, footer tip, default theme and whether the light/dark toggle shows. This writes `plugins/config.json` (same file described in [CONFIG.md](CONFIG.md)), and the change is live immediately - no restart.
+Footer title, subtitle, description, default theme and whether the light/dark toggle shows. This writes `plugins/config.json` (same file described in [CONFIG.md](CONFIG.md)), and the change is live immediately - no restart.
 
 ### Plugins tab
 Lists loaded plugins with version and game pages. Drag plugins to reorder them; this also changes the course order on the homepage. **Reload course data** re-runs every `course.py` and refreshes course content without a restart. Brand new plugin folders still need a restart because Flask can't register new routes after boot.
