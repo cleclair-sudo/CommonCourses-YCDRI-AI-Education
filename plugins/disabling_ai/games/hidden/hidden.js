@@ -538,7 +538,7 @@ class Hunt {
         // Full self-discovery earns 3 stars; showing the remaining answers earns 1.
         const st = this.gaveUp ? 1 : 3;
         this.stars.push(st);
-        this.hasQuiz = !!QUIZ[this.sc.app] && Math.random() < 0.3;
+        this.hasQuiz = !!QUIZ[this.sc.app] && Math.random() < 0.25;
         this.stage = this.hasQuiz ? 'found' : 'ready';
         this.$('sceneTask').innerHTML = `${this.gaveUp ? 'Screen done!' : 'You found them all!'} <span class="hd-stars">${'⭐'.repeat(st)}${'☆'.repeat(3 - st)}</span>`;
         this.$('giveBtn').hidden = true;
